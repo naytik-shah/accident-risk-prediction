@@ -1,0 +1,250 @@
+# Maharashtra Accident & Landslide Risk Map
+
+AI-based, **live** accident and landslide risk for Maharashtra. Eighteen fixed
+hotspots (city junctions, expressways, ghat roads) plus an 87-cell statewide
+weather grid are scored from live weather (Open-Meteo), live traffic (TomTom)
+and a trained ML severity model, then painted as a statewide risk surface.
+Every score comes with a plain-English explanation of *why*.
+
+Built as a college PBL project. Stack: **React (Vite) · Express · MongoDB ·
+FastAPI (scikit-learn) · Leaflet + OpenStreetMap**.
+
+---
+
+## Features
+
+- **Statewide risk surface.** Live scores from 18 locations and 87 grid cells,
+  interpolated (IDW) and clipped to the Maharashtra border.
+- **Explainable scores.** Each location has a one-line summary ("Moderate,
+  mainly from dense fog and ghat hairpins") and a ranked list of the factors
+  and how many points each one adds.
+- **Landslide mode.** A rule-based landslide score (24 h rainfall × slope
+  factor) for the 6 ghat zones.
+- **Detail view.** Score breakdown, live condition tiles (rain, visibility,
+  traffic, wind, light, temperature), trend of recent refreshes, and the
+  model's class probabilities and exact inputs.
+- **Demo-mode live refresh.** A toggle re-fetches everything every 3 minutes.
+  When it's off, data loads once on open or when you refresh by hand.
+- **Degrades gracefully:**
+  - Weather down → that location shows "unavailable" rather than a stale number.
+  - Traffic or model down → its weight is shared across the other parts.
+- **iOS / Apple Weather-style UI.** Light and dark mode, a draggable bottom
+  sheet on mobile, and deep links (`/#malshej-ghat`).
+
+---
+
+## Architecture
+
+```
+React (Vite, :5173)
+   │  /api  (Vite dev proxy)
+   ▼
+Express (:5000) ──► Open-Meteo   (1 batched call for 18 points, 1 for the grid)
+   │           ──► TomTom Flow  (1 call per location)
+   │           ──► FastAPI (:8000)  POST /predict, /predict/batch
+   ▼
+MongoDB (:27017, Docker)  ← Location + RiskSnapshot collections
+```
+
+- **FastAPI** loads `risk_model.pkl` once and is stateless: features go in, a
+  score comes out.
+- **Express** owns every route and the database, fetches live data, builds the
+  feature vectors, applies the scoring rules and stores a snapshot per refresh.
+- **Traffic, weather hazard, road hazard and landslide are rule-based.** None
+  of them is a trained feature.
+
+---
+
+## How the scores work
+
+### Accident risk (0–100)
+
+```
+accident_risk = 0.35 × weather + 0.20 × road + 0.20 × traffic + 0.25 × model
+```
+
+| Part | Source | What raises it |
+|---|---|---|
+| Weather | Open-Meteo (live) | rain intensity, wet road, low visibility, night / twilight, thunderstorm, strong gusts |
+| Road & location | static per location | ghat hairpins, junction, bridge, speed limit, road type, pedestrian crossing, steep slope |
+| Traffic | TomTom (live) | slowdown vs free-flow speed, road closures |
+| ML model | FastAPI `/predict` | `P(Serious)×50 + P(Fatal)×100` |
+
+Bands: **Low** <30 · **Moderate** 30–50 · **High** 50–70 · **Severe** ≥70.
+
+### Landslide risk (6 ghat zones)
+
+```
+landslide = min(100, rainfall_24h_mm / 100 × slopeRiskFactor × 100)
+```
+
+Bands: **Low** <25 · **Moderate** 25–50 · **High** 50–75 · **Severe** ≥75.
+
+### Honest caveats (useful for the viva)
+
+- **The training data carries almost no signal.** The Kaggle *India Road
+  Accident Dataset* (3,000 rows) is near-uniform: severity doesn't vary with
+  weather, and 5-fold CV accuracy is **0.33, i.e. chance**. The model's output
+  only spans 39–58 across all possible inputs. So it is served live as the
+  spec requires, but acts as a disclosed **baseline** (25%), never stretched.
+- **Maharashtra-only data was too small.** It has 89 rows, so the model is
+  trained on the full national set.
+- **Rule values are illustrative defaults.** Point values, weights, the
+  100 mm/24 h landslide mark and the slope factors are not calibrated.
+- **Coordinates were pin-verified.** Each location was checked with OSM
+  Nominatim and snapped onto the road segment that TomTom reads traffic for.
+
+Full formulas and API contracts: [`docs/TRD.md`](docs/TRD.md).
+
+---
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20+
+- Python 3.11+
+- Docker Desktop (running, for MongoDB)
+- A free [TomTom API key](https://developer.tomtom.com/) (optional; without
+  one, traffic is marked unavailable and its weight is shared across the
+  other parts)
+
+> The npm scripts use Windows paths for the Python venv
+> (`ml-service\.venv\Scripts\python`). On macOS/Linux, replace that path with
+> `ml-service/.venv/bin/python` in the root `package.json`.
+
+### 1. Install
+
+```bash
+npm run setup
+```
+
+This installs the root, server and client packages, then creates
+`ml-service/.venv` and installs `ml-service/requirements.txt`.
+
+### 2. Configure
+
+```bash
+cp server/.env.example server/.env
+```
+
+Then edit `server/.env` and set `TOMTOM_API_KEY`. The other defaults work
+locally:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `5000` | Express port |
+| `MONGO_URI` | `mongodb://localhost:27017/accident_risk` | MongoDB |
+| `ML_SERVICE_URL` | `http://localhost:8000` | FastAPI model service |
+| `TOMTOM_API_KEY` | — | TomTom Traffic Flow |
+| `CLIENT_ORIGIN` | `http://localhost:5173` | CORS |
+
+### 3. Run
+
+```bash
+npm run dev
+```
+
+This starts MongoDB (`docker compose up -d`), then runs the model service
+(:8000), API (:5000) and web app (:5173) together. Open
+**http://localhost:5173**.
+
+The 18 locations are seeded automatically when the server starts.
+
+### Other scripts
+
+| Command | What it does |
+|---|---|
+| `npm run db` | Start MongoDB only |
+| `npm run dev:ml` / `dev:api` / `dev:web` | Run one service on its own |
+| `npm run train` | Re-execute `notebooks/train_model.ipynb`, rewriting `ml-service/risk_model.pkl` and `model_meta.json` |
+| `npm --prefix server run seed` | Re-seed the 18 locations |
+
+---
+
+## API
+
+**Express** (`http://localhost:5000/api`)
+
+| Method | Route | Description |
+|---|---|---|
+| GET | `/health` | Server, Mongo and model-service status |
+| GET | `/locations` | The fixed 18 locations |
+| GET | `/risk` | Latest stored snapshot per location + grid (no recompute) |
+| POST | `/risk/refresh` | Fetch live data, recompute all 18 + grid, store snapshots |
+| GET | `/risk/:slug/history?limit=10` | Recent scores for the trend line |
+| GET | `/boundary` | Maharashtra border GeoJSON |
+
+**FastAPI** (`http://localhost:8000`)
+
+| Method | Route | Description |
+|---|---|---|
+| GET | `/health` | Model name, CV accuracy, feature list |
+| POST | `/predict` | One feature row → `{risk_score, predicted_class, class_probs}` |
+| POST | `/predict/batch` | Array of rows → array of predictions |
+
+Example `/predict` body:
+
+```json
+{
+  "weather_condition": "Rainy",
+  "lighting": "Dark",
+  "road_type": "State Highway",
+  "road_condition": "Wet",
+  "traffic_control": "None",
+  "location_detail": "Curve",
+  "speed_limit": 60
+}
+```
+
+---
+
+## Project structure
+
+```
+├── client/                  React (Vite) + Tailwind + Motion + react-leaflet
+│   └── src/
+│       ├── components/      RiskMap, Hero, LocationList, LocationDetailPanel, Sheet, Legend, Icon
+│       │   └── reactbits/   CountUp, BlurText (from reactbits.dev)
+│       ├── hooks/           useRiskData (fetch + live refresh), useMedia
+│       ├── lib/             risk.js (levels, colours, sky gradients), surface.js (IDW renderer)
+│       └── api/             fetch wrappers for the Express API
+├── server/                  Express + Mongoose
+│   ├── config/              env config, the 18 locations
+│   ├── data/                maharashtra.geo.json (border)
+│   ├── models/              Location, RiskSnapshot
+│   ├── routes/              risk.js
+│   └── services/            weather, traffic, model, scoring, grid, riskEngine
+├── ml-service/              FastAPI + scikit-learn
+│   ├── main.py
+│   ├── risk_model.pkl
+│   └── model_meta.json
+├── notebooks/               train_model.ipynb (+ .py source)
+├── docs/                    PRD.md, TRD.md, CLAUDE.md
+├── accident_prediction_india.csv
+└── docker-compose.yml       MongoDB
+```
+
+---
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| "Backend unreachable" pill | API not running. Check the `npm run dev` output. Is Docker Desktop running? |
+| "Model service offline" pill | FastAPI isn't up. Run `npm run dev:ml` and check the venv is installed. |
+| Traffic tile says "No TomTom data" | Missing or invalid `TOMTOM_API_KEY`, or no coverage at that point. The score still works. |
+| A location shows "unavailable" | Open-Meteo didn't respond for that refresh. Press refresh. |
+| Port already in use | Stop whatever is on 5173 / 5000 / 8000, or change `PORT` in `server/.env`. |
+
+---
+
+## Data & credits
+
+- Accident data: Kaggle, *India Road Accident Dataset (Predictive Analysis)*
+- Weather: [Open-Meteo](https://open-meteo.com/) (free, no key)
+- Traffic: [TomTom Traffic Flow API](https://developer.tomtom.com/traffic-api)
+- Map tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
+- State border: [geoBoundaries](https://www.geoboundaries.org/) IND ADM1
+  (DataMeet / ECI), CC BY 2.5 IN, simplified
+- UI components: [React Bits](https://reactbits.dev/) (CountUp, BlurText)

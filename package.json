@@ -1,0 +1,17 @@
+{
+  "name": "accident-risk-prediction",
+  "private": true,
+  "description": "AI-Based Dynamic Accident & Landslide Risk Prediction, Maharashtra",
+  "scripts": {
+    "setup": "npm install && npm --prefix server install && npm --prefix client install && python -m venv ml-service/.venv && ml-service\\.venv\\Scripts\\python -m pip install -r ml-service/requirements.txt",
+    "db": "docker compose up -d",
+    "dev": "npm run db && concurrently -k -n ml,api,web -c magenta,blue,green \"npm:dev:ml\" \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:ml": "cd ml-service && .venv\\Scripts\\python -m uvicorn main:app --port 8000",
+    "dev:api": "npm --prefix server run dev",
+    "dev:web": "npm --prefix client run dev",
+    "train": "cd notebooks && ..\\ml-service\\.venv\\Scripts\\python -m jupyter nbconvert --to notebook --execute --inplace train_model.ipynb"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

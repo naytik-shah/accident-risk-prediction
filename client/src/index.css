@@ -1,0 +1,242 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist', system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Geist', system-ui, sans-serif;
+
+  --color-ios-green: #30d158;
+  --color-ios-yellow: #ffd60a;
+  --color-ios-orange: #ff9f0a;
+  --color-ios-red: #ff453a;
+  --color-ios-blue: #0a84ff;
+  --color-ios-purple: #bf5af2;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #eef1f6;
+  --glass: rgba(248, 249, 252, 0.74);
+  --glass-strong: rgba(255, 255, 255, 0.9);
+  --hairline: rgba(20, 24, 40, 0.1);
+  --label: #0b0d12;
+  --label-2: rgba(22, 26, 38, 0.62);
+  --label-3: rgba(22, 26, 38, 0.32);
+  --fill: rgba(118, 124, 140, 0.14);
+  --mask: rgba(238, 241, 246, 0.72);
+  --outline: rgba(10, 20, 40, 0.55);
+  --shadow: 0 24px 60px -18px rgba(20, 30, 60, 0.35), 0 2px 6px rgba(20, 30, 60, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #05070c;
+    --glass: rgba(18, 20, 27, 0.72);
+    --glass-strong: rgba(30, 32, 40, 0.92);
+    --hairline: rgba(255, 255, 255, 0.09);
+    --label: #f5f6fa;
+    --label-2: rgba(235, 238, 245, 0.62);
+    --label-3: rgba(235, 238, 245, 0.3);
+    --fill: rgba(140, 145, 160, 0.2);
+    --mask: rgba(4, 6, 10, 0.66);
+    --outline: rgba(255, 255, 255, 0.7);
+    --shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--label);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.012em;
+  overflow: hidden;
+  font-feature-settings: 'ss01', 'cv11';
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: saturate(190%) blur(30px);
+  -webkit-backdrop-filter: saturate(190%) blur(30px);
+  border: 0.5px solid var(--hairline);
+  box-shadow: var(--shadow);
+}
+.text-label-2 {
+  color: var(--label-2);
+}
+.text-label-3 {
+  color: var(--label-3);
+}
+.bg-fill {
+  background: var(--fill);
+}
+
+/* Translucent module on top of a sky gradient (Apple Weather). */
+.module {
+  background: rgba(255, 255, 255, 0.11);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.module-divider {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.on-sky {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.on-sky-2 {
+  color: rgba(255, 255, 255, 0.72);
+}
+.on-sky-3 {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* ---------- Map ---------- */
+.leaflet-container {
+  background: var(--bg);
+  font-family: var(--font-sans);
+}
+/* Muted OSM base so the risk surface carries the colour. Only the tile pane is
+   filtered; overlays keep their true colours. */
+.leaflet-tile-pane {
+  filter: grayscale(0.85) brightness(1.06) contrast(0.88);
+}
+@media (prefers-color-scheme: dark) {
+  .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) grayscale(0.9) brightness(0.72) contrast(1.05);
+  }
+}
+.risk-surface {
+  mix-blend-mode: multiply;
+}
+@media (prefers-color-scheme: dark) {
+  .risk-surface {
+    mix-blend-mode: normal;
+  }
+}
+.pin .count {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #111318;
+  color: #fff;
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 0 0 1.5px #fff;
+}
+.leaflet-control-attribution {
+  background: var(--glass) !important;
+  backdrop-filter: blur(12px);
+  color: var(--label-3) !important;
+  border-radius: 8px 0 0 0;
+  font-size: 10px;
+}
+.leaflet-control-attribution a {
+  color: var(--label-2) !important;
+}
+.leaflet-tooltip.ios-tip {
+  background: var(--glass-strong);
+  backdrop-filter: blur(20px);
+  color: var(--label);
+  border: 0.5px solid var(--hairline);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.35);
+  font-weight: 600;
+  font-size: 12.5px;
+  padding: 5px 10px;
+}
+.leaflet-tooltip.ios-tip::before {
+  display: none;
+}
+
+/* Score pins */
+.pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font: 700 12px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  box-shadow: 0 0 0 2.5px #fff, 0 6px 16px -4px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+@media (prefers-color-scheme: dark) {
+  .pin {
+    box-shadow: 0 0 0 2.5px #111318, 0 6px 16px -4px rgba(0, 0, 0, 0.7);
+  }
+}
+.pin:hover {
+  transform: scale(1.12);
+}
+.pin.is-selected {
+  transform: scale(1.3);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 9px rgba(255, 255, 255, 0.28), 0 10px 24px -6px rgba(0, 0, 0, 0.5);
+}
+.pin.is-dim {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--fill);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  animation: shimmer 1.4s infinite;
+}

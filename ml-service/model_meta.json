@@ -1,0 +1,70 @@
+{
+  "model": "logreg",
+  "cv_accuracy": 0.3267,
+  "trained_rows": 3000,
+  "features": [
+    "weather_condition",
+    "lighting",
+    "road_type",
+    "road_condition",
+    "traffic_control",
+    "location_detail",
+    "speed_limit"
+  ],
+  "categorical": [
+    "weather_condition",
+    "lighting",
+    "road_type",
+    "road_condition",
+    "traffic_control",
+    "location_detail"
+  ],
+  "numeric": [
+    "speed_limit"
+  ],
+  "categories": {
+    "weather_condition": [
+      "Clear",
+      "Foggy",
+      "Hazy",
+      "Rainy",
+      "Stormy"
+    ],
+    "lighting": [
+      "Dark",
+      "Dawn",
+      "Daylight",
+      "Dusk"
+    ],
+    "road_type": [
+      "National Highway",
+      "State Highway",
+      "Urban Road",
+      "Village Road"
+    ],
+    "road_condition": [
+      "Damaged",
+      "Dry",
+      "Under Construction",
+      "Wet"
+    ],
+    "traffic_control": [
+      "None",
+      "Police Checkpost",
+      "Signals",
+      "Signs"
+    ],
+    "location_detail": [
+      "Bridge",
+      "Curve",
+      "Intersection",
+      "Straight Road"
+    ]
+  },
+  "classes": [
+    "High",
+    "Low",
+    "Medium"
+  ],
+  "score_formula": "P(Medium)*50 + P(High)*100"
+}

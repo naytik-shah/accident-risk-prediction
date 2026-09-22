@@ -1,0 +1,61 @@
+import { Router } from 'express';
+import mongoose from 'mongoose';
+import Location from '../models/Location.js';
+import RiskSnapshot from '../models/RiskSnapshot.js';
+import { refreshAll } from '../services/riskEngine.js';
+import { mlHealth } from '../services/model.js';
+import { BOUNDARY, latestGrid } from '../services/grid.js';
+
+const router = Router();
+
+const wrap = (fn) => (req, res, next) => fn(req, res).catch(next);
+
+async function latestPerLocation() {
+  const locations = await Location.find().lean();
+  const latest = await RiskSnapshot.aggregate([
+    { $sort: { createdAt: -1 } },
+    { $group: { _id: '$slug', doc: { $first: '$$ROOT' } } },
+  ]);
+  const bySlug = Object.fromEntries(latest.map((l) => [l._id, l.doc]));
+  return locations.map((location) => ({ location, snapshot: bySlug[location.slug] ?? null }));
+}
+
+router.get('/health', wrap(async (req, res) => {
+  res.json({
+    server: 'ok',
+    mongo: mongoose.connection.readyState === 1 ? 'up' : 'down',
+    ml: await mlHealth(),
+  });
+}));
+
+router.get('/locations', wrap(async (req, res) => {
+  res.json(await Location.find().lean());
+}));
+
+// Latest stored snapshot per location — no recompute.
+router.get('/risk', wrap(async (req, res) => {
+  res.json({ updatedAt: new Date(), items: await latestPerLocation(), grid: latestGrid().cells });
+}));
+
+// Fetch live data + recompute all 18 locations (TRD §8).
+router.post('/risk/refresh', wrap(async (req, res) => {
+  await refreshAll();
+  res.json({ updatedAt: new Date(), items: await latestPerLocation(), grid: latestGrid().cells });
+}));
+
+// Maharashtra border (simplified geoBoundaries ADM1) for the map mask + surface clip.
+router.get('/boundary', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=86400').json(BOUNDARY);
+});
+
+router.get('/risk/:slug/history', wrap(async (req, res) => {
+  const limit = Math.min(50, Number(req.query.limit) || 10);
+  const docs = await RiskSnapshot.find({ slug: req.params.slug })
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .select('createdAt riskScore landslideScore status')
+    .lean();
+  res.json(docs.reverse());
+}));
+
+export default router;
