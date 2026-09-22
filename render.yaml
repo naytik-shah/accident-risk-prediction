@@ -1,0 +1,31 @@
+# Render Blueprint — deploys the two services on the free plan.
+# Render dashboard → New → Blueprint → pick this repo. You'll be asked for the
+# values marked `sync: false` (they're secrets, never committed).
+services:
+  # FastAPI model service (TRD §1): loads risk_model.pkl, exposes /predict.
+  - type: web
+    name: maharashtra-risk-ml
+    runtime: python
+    plan: free
+    rootDir: ml-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+
+  # Express API + the built React app on one URL.
+  - type: web
+    name: maharashtra-risk
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix server ci && npm --prefix client ci --include=dev && npm --prefix client run build
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGO_URI # MongoDB Atlas connection string
+        sync: false
+      - key: TOMTOM_API_KEY
+        sync: false
+      - key: ML_SERVICE_URL # public URL of maharashtra-risk-ml, e.g. https://maharashtra-risk-ml.onrender.com
+        sync: false

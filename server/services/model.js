@@ -19,7 +19,7 @@ export async function predict(features) {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(features),
-    timeoutMs: 5000,
+    timeoutMs: 20000, // generous: a sleeping free-tier model service takes a while to wake
   });
 }
 
@@ -37,6 +37,17 @@ export async function predictBatch(rows) {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(rows),
-    timeoutMs: 8000,
+    timeoutMs: 30000,
   });
+}
+
+/**
+ * Free hosting sleeps idle services. Ping the model service on boot (with a
+ * long timeout so the cold start completes) and every 10 minutes while this
+ * server is awake, so user requests rarely hit a sleeping model.
+ */
+export function wakeModelService() {
+  const ping = () => fetchJson(`${config.mlServiceUrl}/health`, { timeoutMs: 90000 }).catch(() => {});
+  ping();
+  setInterval(ping, 10 * 60 * 1000).unref();
 }

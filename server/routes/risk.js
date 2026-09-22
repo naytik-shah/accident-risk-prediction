@@ -39,9 +39,20 @@ router.get('/risk', wrap(async (req, res) => {
   res.json({ updatedAt: new Date(), items: await latestPerLocation(), grid: latestGrid().cells });
 }));
 
+// Public deployment guard: a full refresh costs 18 TomTom calls, so recompute
+// at most once a minute — later requests get the fresh stored results.
+const REFRESH_MIN_MS = 60 * 1000;
+let lastRefresh = 0;
+
 // Fetch live data + recompute all 18 locations (TRD §8).
 router.post('/risk/refresh', wrap(async (req, res) => {
-  await refreshAll();
+  if (Date.now() - lastRefresh > REFRESH_MIN_MS) {
+    lastRefresh = Date.now();
+    await refreshAll().catch((err) => {
+      lastRefresh = 0;
+      throw err;
+    });
+  }
   res.json({ updatedAt: new Date(), items: await latestPerLocation(), grid: latestGrid().cells });
 }));
 
@@ -55,8 +66,25 @@ router.get('/districts', (req, res) => {
   res.set('Cache-Control', 'public, max-age=86400').json(DISTRICTS);
 });
 
+// Each probe costs one TomTom call: cap it per visitor (40 taps / 10 min).
+const PROBE_LIMIT = 40;
+const PROBE_WINDOW_MS = 10 * 60 * 1000;
+const probeHits = new Map();
+function probeAllowed(ip) {
+  const now = Date.now();
+  const hits = (probeHits.get(ip) ?? []).filter((t) => now - t < PROBE_WINDOW_MS);
+  if (hits.length >= PROBE_LIMIT) return false;
+  hits.push(now);
+  probeHits.set(ip, hits);
+  if (probeHits.size > 5000) probeHits.delete(probeHits.keys().next().value);
+  return true;
+}
+
 // Tap-anywhere: score any point in Maharashtra on demand (not stored).
 router.get('/probe', async (req, res, next) => {
+  if (!probeAllowed(req.ip)) {
+    return res.status(429).json({ error: 'Too many taps — please wait a few minutes and try again.' });
+  }
   try {
     res.json(await probe(Number(req.query.lat), Number(req.query.lng)));
   } catch (err) {

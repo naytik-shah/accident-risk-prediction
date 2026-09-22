@@ -1,22 +1,36 @@
 import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { config } from './config/index.js';
 import { seedLocations } from './db.js';
 import riskRoutes from './routes/risk.js';
+import { wakeModelService } from './services/model.js';
 
 const app = express();
+app.set('trust proxy', 1); // behind Render's proxy: real client IPs for rate limiting
 app.use(cors({ origin: config.clientOrigin }));
 app.use(express.json());
 app.use('/api', riskRoutes);
+
+// Production: serve the built React app from the same origin (no CORS, one URL).
+const dist = fileURLToPath(new URL('../client/dist', import.meta.url));
+if (existsSync(dist)) {
+  app.use(express.static(dist, { maxAge: '1h', index: false }));
+  app.use((req, res, next) => (req.method === 'GET' && !req.path.startsWith('/api') ? res.sendFile(`${dist}/index.html`) : next()));
+}
 
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: err.message });
 });
 
-await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 5000 });
+// Free hosting sleeps idle services: start waking the model service right away.
+wakeModelService();
+
+await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 10000 });
 await seedLocations();
 app.listen(config.port, () => {
-  console.log(`API on http://localhost:${config.port}  (ML: ${config.mlServiceUrl})`);
+  console.log(`API on http://localhost:${config.port}  (ML: ${config.mlServiceUrl})${existsSync(dist) ? ' · serving client/dist' : ''}`);
 });

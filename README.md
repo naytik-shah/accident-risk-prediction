@@ -188,7 +188,29 @@ The 18 locations are seeded automatically when the server starts.
 
 ---
 
-## API
+## Deploy (free: Render + MongoDB Atlas)
+
+`render.yaml` describes both services. One-time setup:
+
+1. **MongoDB Atlas.** Create a free M0 cluster, add a database user, allow
+   network access from `0.0.0.0/0`, and copy the connection string
+   (`mongodb+srv://…/accident_risk`).
+2. **Render.** Go to New → **Blueprint**, pick this GitHub repo and fill in:
+   - `MONGO_URI`: the Atlas string
+   - `TOMTOM_API_KEY`: your key
+   - `ML_SERVICE_URL`: leave a placeholder, deploy, then set it to the
+     model service's URL (e.g. `https://maharashtra-risk-ml.onrender.com`)
+     and redeploy `maharashtra-risk`.
+3. **Stadia Maps.** In your Stadia dashboard, add the app's domain
+   (e.g. `maharashtra-risk.onrender.com`) to your property's allowed domains,
+   or the map tiles won't load.
+
+Free services sleep after ~15 min idle, so the first visit takes ~1 minute
+while both wake up; the model service is pinged on boot to speed this up.
+Public-link safeguards: tap-to-score is limited to 40 taps / 10 min per
+visitor, and full refreshes to one per minute (TomTom free quota).
+
+
 
 **Express** (`http://localhost:5000/api`)
 
