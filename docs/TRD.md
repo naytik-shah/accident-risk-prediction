@@ -88,7 +88,7 @@ dataset has ~no signal), so a multiplier on top of it could never read "Low".
 The final score is a weighted sum of four explainable 0–100 parts:
 
 ```
-accident_risk = 0.35·weather + 0.20·road + 0.20·traffic + 0.25·model
+accident_risk = 0.30·weather + 0.20·road + 0.15·traffic + 0.15·history + 0.20·model
 ```
 
 | Part | Source | How it's scored (points, capped at 100) |
@@ -96,6 +96,7 @@ accident_risk = 0.35·weather + 0.20·road + 0.20·traffic + 0.25·model
 | weather | Open-Meteo, live | rain min(mm/h ÷ 10, 1)×45 · else wet road (≥0.5 mm in 3 h) 10 · visibility clamp((5000−m)/4500)×25 · night 15 / dawn-dusk 8 · thunderstorm 15 · gusts clamp((km/h−40)/40)×10 |
 | road | static, per location | geometry: ghat curve 40 / junction 30 / bridge 20 / straight 10 · speed clamp((limit−30)/60)×25 · road type NH 15 / SH 12 / urban 8 / village 10 · pedestrian crossing 10 · unsignalised junction 10 · landslide slope factor×20 |
 | traffic | TomTom, live | clamp(slowdown ÷ 0.6)×100 where slowdown = (free − current)/free · road closure = 100 |
+| history | official district data (§4b) | deaths per lakh people: min(dpl/20,1)×80 · black spots 2021–23: min(n/80,1)×20 |
 | model | FastAPI `/predict` | `P(Serious)×50 + P(Fatal)×100`, used as-is (no stretching) |
 
 - **Traffic is still never a model feature** — it's a separate part added
@@ -114,6 +115,46 @@ accident_risk = 0.35·weather + 0.20·road + 0.20·traffic + 0.25·model
 
 Code: `server/services/scoring.js`.
 
+## 4b. District history — official data
+
+`server/data/districts.geo.json`, built by `server/data/build_districts.py`
+from raw tables in `server/data/raw/`:
+
+| Table | Source | Check |
+|---|---|---|
+| `mh_crashes_2022.csv` | *Maharashtra Road Crash Report 2022*, Highway Traffic Police — annexure "Crashes Report 2022" (45 police units; scanned PDF, transcribed) | sums = printed totals: 33,383 crashes · 15,224 deaths · 19,540 grievous · 7,699 minor |
+| `mh_blackspots_2021_23.csv` | *Maharashtra Black Spot 2021–2023*, Highway Traffic Police | total 779 |
+| `mh_population_2011.csv` | Census of India 2011 (Thane/Palghar split applied) | total 112,374,333 |
+| boundaries | geoBoundaries IND ADM2 (ODbL 1.0), simplified | 35 units |
+
+Police units are merged into districts (city + rural commissionerates).
+Approximations: Navi Mumbai → Thane; Mira-Bhayander–Vasai-Virar → Palghar;
+Mumbai City + Suburban are one police unit, so one "Mumbai" district (35
+units total). Deaths per lakh range 3.0 (Mumbai) – 19.7 (Chandrapur). Black
+spots have no coordinates in the source, so they're used as district counts.
+
+## 4c. Tap anywhere — on-demand probe
+
+`GET /api/probe?lat&lng` scores any point inside Maharashtra (400 outside):
+
+1. **TomTom flow** at the point → nearest road segment: snap to it if ≤1.5 km,
+   live speed/closure, and its geometry. (1 call per tap.)
+2. **Nominatim reverse** (OSM) → road name, class (motorway/trunk → NH,
+   primary/secondary → SH, else urban/village) and `state_district` (preferred
+   over our simplified polygons near borders). Throttled to 1 req/s.
+3. **Open-Meteo elevation** along ±1.5 km of the road (≈250 m steps) →
+   gradient % and relief; **curvature** (°/km) from the geometry.
+   - `Curve` if curvature ≥150°/km, or ≥60°/km on a hill road
+   - hill road if gradient ≥4% or relief ≥120 m → landslide score enabled with
+     `slopeRiskFactor = clamp(gradient/10, 0.3, 0.9)`
+   - `Intersection`/`Bridge` from the road name (chowk, circle, naka, phata /
+     bridge, setu, pul, flyover)
+4. **Open-Meteo weather** (cached per ~5 km cell for 10 min) → same features,
+   model call and composite as the fixed locations.
+
+Speed limit ≈ TomTom free-flow speed rounded to 10 km/h. Results are cached 5
+min per ~100 m. Not stored in Mongo (no trend for probes).
+
 ## 4a. Statewide coverage — live weather grid
 
 87 points on a 0.55° (~60 km) grid inside the Maharashtra border
@@ -121,8 +162,8 @@ Code: `server/services/scoring.js`.
 simplified to ~1,600 vertices). Each refresh they get live Open-Meteo weather
 (one batched call, cached 10 min to stay in the free quota) and the model via
 `POST /predict/batch`, scored with the same composite using a generic road
-profile (State Highway, straight, 60 km/h) and traffic assumed free-flowing
-(no TomTom calls). Grid cells only paint the map; the 18 locations remain the
+profile (State Highway, straight, 60 km/h), traffic assumed free-flowing
+(no TomTom calls) and the cell's district history. Grid cells only paint the map; the 18 locations remain the
 clickable detail points.
 
 ## 5. Landslide score — rule-based, NOT a model feature
@@ -182,6 +223,8 @@ feature list.
 - `GET  /api/risk` — latest stored snapshot per location (no recompute)
 - `POST /api/risk/refresh` — fetch live data, recompute all 18 + the grid, store snapshots (concurrent calls share one run); response includes `grid`
 - `GET  /api/boundary` — Maharashtra border GeoJSON
+- `GET  /api/districts` — districts with 2022 crash history (§4b)
+- `GET  /api/probe?lat=&lng=` — score any point on demand (§4c)
 - `GET  /api/risk/:slug/history?limit=10` — trend
 
 ## 7. Frontend / heatmap architecture
@@ -204,7 +247,11 @@ feature list.
   right-hand drawer (a bottom sheet on mobile) with every reason, a
   weather / road / traffic breakdown, the landslide rule, live conditions and
   the trend. The ML baseline isn't shown in the UI; it's documented here (§4).
-- **Deep links:** `/#slug`, `/#slug/details`, `/?view=heat`. Esc closes the
+- **Live | Districts** switch in the toolbar. Live: tap any road → probe pin
+  + the same card (§4c). Districts: choropleth of deaths per lakh, tap a
+  district (or pick from the ranked list) for its card.
+- **Deep links:** `/#slug`, `/#slug/details`, `/?view=heat`,
+  `/?probe=lat,lng`, `/?view=districts&district=Nashik`. Esc closes the
   drawer, then the card, then heatmap view.
 
 ## 8. Live-refresh design

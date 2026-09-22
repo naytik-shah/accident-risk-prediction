@@ -5,6 +5,8 @@ import RiskSnapshot from '../models/RiskSnapshot.js';
 import { refreshAll } from '../services/riskEngine.js';
 import { mlHealth } from '../services/model.js';
 import { BOUNDARY, latestGrid } from '../services/grid.js';
+import { DISTRICTS } from '../services/districts.js';
+import { probe, ProbeError } from '../services/probe.js';
 
 const router = Router();
 
@@ -46,6 +48,21 @@ router.post('/risk/refresh', wrap(async (req, res) => {
 // Maharashtra border (simplified geoBoundaries ADM1) for the map mask + surface clip.
 router.get('/boundary', (req, res) => {
   res.set('Cache-Control', 'public, max-age=86400').json(BOUNDARY);
+});
+
+// District crash history (2022) + black spots (2021–23) for the Districts view.
+router.get('/districts', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=86400').json(DISTRICTS);
+});
+
+// Tap-anywhere: score any point in Maharashtra on demand (not stored).
+router.get('/probe', async (req, res, next) => {
+  try {
+    res.json(await probe(Number(req.query.lat), Number(req.query.lng)));
+  } catch (err) {
+    if (err instanceof ProbeError) return res.status(err.status).json({ error: err.message });
+    next(err);
+  }
 });
 
 router.get('/risk/:slug/history', wrap(async (req, res) => {

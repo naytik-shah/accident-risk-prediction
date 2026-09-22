@@ -10,7 +10,7 @@ export const congestionFactorFor = (freeFlow, current) =>
  * TomTom Flow Segment Data for the road nearest the point.
  * Never throws — returns { available: false, reason } on any failure (TRD §4).
  */
-export async function fetchTraffic({ lat, lng }) {
+export async function fetchTraffic({ lat, lng }, { geometry = false } = {}) {
   if (!config.tomtomKey) return { available: false, reason: 'No TomTom API key configured' };
   const url = `${BASE}?point=${lat},${lng}&unit=KMPH&key=${config.tomtomKey}`;
   try {
@@ -24,6 +24,8 @@ export async function fetchTraffic({ lat, lng }) {
       roadClosure: f.roadClosure,
       frc: f.frc,
       congestionFactor: Math.round(congestionFactorFor(f.freeFlowSpeed, f.currentSpeed) * 1000) / 1000,
+      // Matched road segment (only for tap-anywhere probes; not stored in snapshots).
+      ...(geometry ? { geometry: (f.coordinates?.coordinate ?? []).map((c) => [c.latitude, c.longitude]) } : {}),
     };
   } catch (err) {
     return { available: false, reason: err.message.replace(config.tomtomKey, '***') };

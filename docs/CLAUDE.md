@@ -20,16 +20,18 @@ choice isn't covered by either file, stop and ask rather than assuming.
   composite score *after* `/predict` runs (`TRD.md` §4), never sent into the model.
 - **Landslide risk is entirely rule-based** — rainfall × static slope
   factor (`TRD.md` §5). Not part of the trained model, no dataset for it.
-- **Locations are the fixed 18 in `PRD.md` §4** — no free-text geocoding,
-  no dynamic location search.
+- **Locations: the fixed 18 in `PRD.md` §4 + tap-anywhere probes.** Any
+  point in Maharashtra can be scored on demand by tapping the map (not
+  stored). Still no free-text geocoding or location search.
 - **No auth, no admin panel, no notifications, no user accounts.**
 - **Map: Leaflet + Stadia Alidade Smooth tiles (OSM data)** (+ Leaflet.heat
   for landslide mode; the statewide accident surface is an IDW canvas overlay
   clipped to the border — `TRD.md` §7). No Mapbox/Google Maps. Stadia is
   key-free on localhost only.
 - **Live refresh is toggle-gated** (`TRD.md` §8) — not always-on polling.
-- **Accident score is a weighted composite** (`TRD.md` §4): weather 35 ·
-  road 20 · traffic 20 · model 25. The dataset has ~no signal (CV accuracy ≈
+- **Accident score is a weighted composite** (`TRD.md` §4): weather 30 ·
+  road 20 · traffic 15 · district history 15 · model 20. History is real
+  official data (`TRD.md` §4b). The dataset has ~no signal (CV accuracy ≈
   chance, model output 39–58), so the model is a disclosed baseline, never
   stretched. Every score ships with its ranked reasons; the UI shows only
   weather/road/traffic reasons (the ML baseline is documented, not displayed).

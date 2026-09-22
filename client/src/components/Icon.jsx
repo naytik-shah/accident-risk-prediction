@@ -90,6 +90,14 @@ const PATHS = {
     </>
   ),
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  warning: <path d="M12 4 2.5 20h19zM12 10v4.5M12 17.4v.1" />,
+  tap: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+    </>
+  ),
+  grid: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
   arrowR: <path d="M5 12h14M13 6l6 6-6 6" />,
   list: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
   chevronL: <path d="M15 5l-7 7 7 7" />,

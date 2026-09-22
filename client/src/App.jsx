@@ -3,16 +3,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import RiskMap from './components/RiskMap';
 import Rail from './components/Rail';
 import Toolbar from './components/Toolbar';
-import Popover from './components/Popover';
+import Popover, { PopoverError, PopoverLoading } from './components/Popover';
+import DistrictCard from './components/DistrictCard';
 import DetailDrawer from './components/DetailDrawer';
 import BottomSheet from './components/BottomSheet';
 import Legend from './components/Legend';
 import Icon from './components/Icon';
 import { useRiskData } from './hooks/useRiskData';
 import { useIsDesktop } from './hooks/useMedia';
-import { getBoundary } from './api/client';
+import { getBoundary, getDistricts, probeAt } from './api/client';
 
 const ease = { type: 'spring', stiffness: 380, damping: 38 };
+const isProbe = (key) => typeof key === 'string' && key.startsWith('probe:');
+// Demo links, read once: ?view=heat | ?view=districts[&district=Nashik] | ?probe=lat,lng
+const QUERY = new URLSearchParams(window.location.search);
 
 function StatusPill({ health, error }) {
   let msg = null;
@@ -39,51 +43,126 @@ export default function App() {
   const data = useRiskData();
   const { items, grid, updatedAt, health, error } = data;
   const [mode, setMode] = useState('accident');
+  const [view, setViewState] = useState(() => (QUERY.get('view') === 'districts' ? 'districts' : 'live'));
   const [boundary, setBoundary] = useState(null);
-  const [heatOnly, setHeatOnlyState] = useState(() => new URLSearchParams(window.location.search).get('view') === 'heat');
+  const [districts, setDistricts] = useState(null);
+  const [heatOnly, setHeatOnlyState] = useState(() => QUERY.get('view') === 'heat');
   const [railOpen, setRailOpen] = useState(true);
   const [sheetExpanded, setSheetExpanded] = useState(false);
-  // Selection mirrors the URL hash (#malshej-ghat) so a location can be deep-linked during a demo.
-  // `#slug/details` also opens the details panel.
+  // Selection: a fixed location slug, or "probe:<n>" for a tapped road.
+  // Mirrors the URL hash (#malshej-ghat, #malshej-ghat/details) for demos.
   const [selectedSlug, setSelectedSlug] = useState(() => window.location.hash.slice(1).split('/')[0] || null);
   const [detailsOpen, setDetailsOpen] = useState(() => window.location.hash.endsWith('/details'));
+  const [probe, setProbe] = useState(null); // { key, tapped, item?, error? }
+  const [district, setDistrict] = useState(null); // { props, latlng }
+  const probeSeq = useRef(0);
 
   useEffect(() => {
     getBoundary().then(setBoundary).catch(() => setBoundary(null));
+    getDistricts().then(setDistricts).catch(() => setDistricts(null));
   }, []);
 
   useEffect(() => {
-    window.history.replaceState(null, '', selectedSlug ? `#${selectedSlug}${detailsOpen ? '/details' : ''}` : window.location.pathname);
+    const hash = selectedSlug && !isProbe(selectedSlug) ? `#${selectedSlug}${detailsOpen ? '/details' : ''}` : '';
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
   }, [selectedSlug, detailsOpen]);
 
-  const selected = items.find((i) => i.location.slug === selectedSlug) ?? null;
+  const selected = isProbe(selectedSlug)
+    ? probe?.key === selectedSlug
+      ? probe.item ?? null
+      : null
+    : items.find((i) => i.location.slug === selectedSlug) ?? null;
+
+  const clearSelection = useCallback(() => {
+    setSelectedSlug(null);
+    setDetailsOpen(false);
+    setProbe(null);
+  }, [setDetailsOpen]);
 
   const select = useCallback(
     (slug) => {
+      setProbe(null);
       setSelectedSlug(slug);
       if (!desktop) setSheetExpanded(false);
     },
     [desktop],
   );
-  const clearSelection = useCallback(() => {
-    setSelectedSlug(null);
-    setDetailsOpen(false);
+
+  // Tap anywhere (Live view): score the road under the tap on demand.
+  const onTap = useCallback(
+    async (latlng) => {
+      const key = `probe:${++probeSeq.current}`;
+      setDetailsOpen(false);
+      setProbe({ key, tapped: { lat: latlng.lat, lng: latlng.lng } });
+      setSelectedSlug(key);
+      if (!desktop) setSheetExpanded(false);
+      try {
+        const item = await probeAt(latlng.lat, latlng.lng);
+        setProbe((p) => (p?.key === key ? { ...p, item } : p));
+      } catch (err) {
+        setProbe((p) => (p?.key === key ? { ...p, error: err.message } : p));
+      }
+    },
+    [desktop, setDetailsOpen],
+  );
+
+  // Demo link: /?probe=19.34,73.79 scores that point on load.
+  const demoProbed = useRef(false);
+  useEffect(() => {
+    if (demoProbed.current) return;
+    demoProbed.current = true;
+    const q = QUERY.get('probe');
+    const [lat, lng] = (q ?? '').split(',').map(Number);
+    if (Number.isFinite(lat) && Number.isFinite(lng)) onTap({ lat, lng });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  // A popup closing (map click, switching pins) only clears if it's still the
-  // current one — and not when it was hidden because the details drawer opened.
-  const detailsRef = useRef(detailsOpen);
-  detailsRef.current = detailsOpen;
-  const onPopupClose = useCallback((slug) => {
-    if (detailsRef.current) return;
-    setSelectedSlug((cur) => (cur === slug ? null : cur));
-  }, []);
+
+  // Demo link: /?view=districts&district=Nashik opens that district's card.
+  const demoDistrict = useRef(false);
+  useEffect(() => {
+    const name = QUERY.get('district');
+    if (!districts || !name || demoDistrict.current) return;
+    demoDistrict.current = true;
+    const f = districts.features.find((x) => x.properties.name.toLowerCase() === name.toLowerCase());
+    if (f) onDistrictSelect(f.properties, null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [districts]);
+
+  const onDistrictSelect = useCallback(
+    (props, latlng) => {
+      // From the list there's no click point: use the district's own centre.
+      let at = latlng;
+      let bounds = null;
+      if (!at && districts) {
+        const f = districts.features.find((x) => x.properties.name === props.name);
+        const pts = f.geometry.coordinates.flatMap((p) => p[0]);
+        at = { lat: pts.reduce((s, p) => s + p[1], 0) / pts.length, lng: pts.reduce((s, p) => s + p[0], 0) / pts.length };
+        const ys = pts.map((p) => p[1]);
+        const xs = pts.map((p) => p[0]);
+        bounds = [
+          [Math.min(...ys), Math.min(...xs)],
+          [Math.max(...ys), Math.max(...xs)],
+        ];
+      }
+      setDistrict({ props, latlng: at, fly: !latlng, bounds });
+      if (!desktop) setSheetExpanded(false);
+    },
+    [districts, desktop],
+  );
+
   useEffect(() => {
     if (!selectedSlug) setDetailsOpen(false);
-  }, [selectedSlug]);
+  }, [selectedSlug, setDetailsOpen]);
 
   const setHeatOnly = (on) => {
     setHeatOnlyState(on);
     if (on) clearSelection();
+  };
+  const setView = (v) => {
+    setViewState(v);
+    clearSelection();
+    setDistrict(null);
+    setHeatOnlyState(false);
   };
   const openDetails = () => {
     setDetailsOpen(true);
@@ -95,13 +174,14 @@ export default function App() {
       if (e.key !== 'Escape') return;
       if (detailsOpen) setDetailsOpen(false);
       else if (selectedSlug) clearSelection();
+      else if (district) setDistrict(null);
       else if (heatOnly) setHeatOnlyState(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [detailsOpen, selectedSlug, heatOnly, clearSelection]);
+  }, [detailsOpen, selectedSlug, district, heatOnly, clearSelection, setDetailsOpen]);
 
-  const showDrawer = Boolean(detailsOpen && selected && !heatOnly);
+  const showDrawer = Boolean(detailsOpen && selected && !heatOnly && view === 'live');
   const pad = useMemo(
     () =>
       desktop
@@ -110,7 +190,38 @@ export default function App() {
     [desktop, railOpen, heatOnly, showDrawer],
   );
 
-  const popup = selected ? <Popover item={selected} mode={mode} onDetails={openDetails} onClose={clearSelection} /> : null;
+  // What the map should anchor its popover to, and what goes in it.
+  let focus = null;
+  let popup = null;
+  if (view === 'districts' && district) {
+    focus = { key: `district:${district.props.name}`, kind: 'district', ...district.latlng, fly: district.fly, bounds: district.bounds };
+    popup = <DistrictCard district={district.props} onClose={() => setDistrict(null)} />;
+  } else if (view === 'live' && isProbe(selectedSlug) && probe?.key === selectedSlug) {
+    const at = probe.item?.location ?? probe.tapped;
+    // `ready` re-keys the popover when the result lands so it auto-pans into view at full size.
+    focus = { key: probe.key, kind: 'probe', lat: at.lat, lng: at.lng, fly: false, ready: Boolean(probe.item || probe.error) };
+    popup = probe.error ? (
+      <PopoverError message={probe.error} onClose={clearSelection} />
+    ) : probe.item ? (
+      <Popover item={probe.item} mode={mode} onDetails={openDetails} onClose={clearSelection} />
+    ) : (
+      <PopoverLoading onClose={clearSelection} />
+    );
+  } else if (view === 'live' && selected) {
+    focus = { key: selected.location.slug, kind: 'location', lat: selected.location.lat, lng: selected.location.lng, fly: true };
+    popup = <Popover item={selected} mode={mode} onDetails={openDetails} onClose={clearSelection} />;
+  }
+
+  const railProps = {
+    items,
+    mode,
+    selectedSlug,
+    onSelect: select,
+    view,
+    districts,
+    selectedDistrict: district?.props.name,
+    onDistrictSelect: (d) => onDistrictSelect(d, null),
+  };
 
   return (
     <main className="relative h-full w-full overflow-hidden">
@@ -118,10 +229,17 @@ export default function App() {
         items={items}
         grid={grid}
         boundary={boundary}
+        districts={districts}
+        view={view}
         mode={mode}
         selectedSlug={selectedSlug}
         onSelect={select}
-        onPopupClose={onPopupClose}
+        onTap={onTap}
+        onBlankClick={() => setDistrict(null)}
+        onDistrictSelect={onDistrictSelect}
+        selectedDistrict={district?.props.name}
+        probe={view === 'live' ? probe : null}
+        focus={focus}
         popup={popup}
         hidePopup={showDrawer}
         heatOnly={heatOnly}
@@ -129,7 +247,7 @@ export default function App() {
       />
 
       <div className={`absolute z-[600] ${desktop ? 'top-4 right-4' : 'top-3 right-3 left-3 flex justify-center'}`}>
-        <Toolbar {...data} mode={mode} setMode={setMode} heatOnly={heatOnly} setHeatOnly={setHeatOnly} compact={!desktop} />
+        <Toolbar {...data} view={view} setView={setView} mode={mode} setMode={setMode} heatOnly={heatOnly} setHeatOnly={setHeatOnly} compact={!desktop} />
       </div>
 
       <StatusPill health={health} error={error} />
@@ -148,14 +266,12 @@ export default function App() {
                 : `absolute bottom-6 z-[500] transition-[right] duration-300 ${showDrawer ? 'right-[436px]' : 'right-4'}`
             }
           >
-            <Legend mode={mode} large={heatOnly} />
+            <Legend mode={view === 'districts' ? 'districts' : mode} large={heatOnly} />
           </motion.div>
         )}
       </AnimatePresence>
 
-      {desktop && !heatOnly && (
-        <Rail items={items} mode={mode} selectedSlug={selectedSlug} onSelect={select} open={railOpen} setOpen={setRailOpen} />
-      )}
+      {desktop && !heatOnly && <Rail {...railProps} open={railOpen} setOpen={setRailOpen} />}
 
       {desktop && (
         <AnimatePresence>
@@ -179,7 +295,7 @@ export default function App() {
           {showDrawer ? (
             <DetailDrawer item={selected} updatedAt={updatedAt} onClose={() => setDetailsOpen(false)} />
           ) : (
-            <Rail items={items} mode={mode} selectedSlug={selectedSlug} onSelect={select} mobile />
+            <Rail {...railProps} mobile />
           )}
         </BottomSheet>
       )}

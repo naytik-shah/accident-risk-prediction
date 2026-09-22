@@ -3,6 +3,10 @@ import Icon from './Icon';
 import { timeAgo } from '../lib/risk';
 import { useNow } from '../hooks/useMedia';
 
+const VIEWS = [
+  { value: 'live', label: 'Live' },
+  { value: 'districts', label: 'Districts' },
+];
 const MODES = [
   { value: 'accident', label: 'Accident' },
   { value: 'landslide', label: 'Landslide' },
@@ -14,7 +18,7 @@ function countdown(ms) {
 }
 
 /** Floating top-right control strip: mode, live refresh (TRD §8), refresh, heatmap view. */
-export default function Toolbar({ mode, setMode, heatOnly, setHeatOnly, live, setLive, refresh, refreshing, updatedAt, nextRefreshAt, compact }) {
+export default function Toolbar({ view, setView, mode, setMode, heatOnly, setHeatOnly, live, setLive, refresh, refreshing, updatedAt, nextRefreshAt, compact }) {
   const now = useNow(1000);
   const status = refreshing
     ? 'Updating…'
@@ -24,7 +28,8 @@ export default function Toolbar({ mode, setMode, heatOnly, setHeatOnly, live, se
 
   return (
     <div className="card flex items-center gap-1.5 rounded-full p-1.5 pl-2">
-      <Segmented id="mode" options={MODES} value={mode} onChange={setMode} />
+      {!heatOnly && <Segmented id="view" options={VIEWS} value={view} onChange={setView} />}
+      {view === 'live' && <Segmented id="mode" options={MODES} value={mode} onChange={setMode} />}
       {!heatOnly && (
         <>
           <div className="mx-1 h-5 w-px bg-[var(--line-2)]" />
@@ -45,7 +50,8 @@ export default function Toolbar({ mode, setMode, heatOnly, setHeatOnly, live, se
           </IconButton>
         </>
       )}
-      <div className="mx-0.5 h-5 w-px bg-[var(--line-2)]" />
+      {view === 'live' && <div className="mx-0.5 h-5 w-px bg-[var(--line-2)]" />}
+      {view === 'live' && (
       <button
         type="button"
         onClick={() => setHeatOnly(!heatOnly)}
@@ -56,6 +62,7 @@ export default function Toolbar({ mode, setMode, heatOnly, setHeatOnly, live, se
         <Icon name={heatOnly ? 'close' : 'layers'} size={15} stroke={2} />
         {heatOnly ? 'Exit heatmap' : compact ? '' : 'Heatmap'}
       </button>
+      )}
     </div>
   );
 }

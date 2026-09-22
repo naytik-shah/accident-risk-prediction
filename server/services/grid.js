@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { fetchWeatherForAll } from './weather.js';
 import { buildFeatures, predictBatch } from './model.js';
-import { composite, modelComponent, roadHazard, weatherHazard } from './scoring.js';
+import { composite, historyHazard, modelComponent, roadHazard, weatherHazard } from './scoring.js';
+import { districtFor } from './districts.js';
 
 // Statewide coverage: a regular grid of points inside the Maharashtra border.
 // Each cell gets live weather + the model, scored with the same composite as
@@ -73,7 +74,13 @@ export async function refreshGrid() {
   }
   const road = roadHazard(GENERIC_ROAD);
   const cells = ok.map((c, i) => {
-    const s = composite({ model: modelComponent(preds[i]), weather: weatherHazard(c.w), traffic: FREE_FLOW, road });
+    const s = composite({
+      model: modelComponent(preds[i]),
+      weather: weatherHazard(c.w),
+      traffic: FREE_FLOW,
+      road,
+      history: historyHazard(districtFor(c.lat, c.lng)),
+    });
     return {
       lat: c.lat,
       lng: c.lng,

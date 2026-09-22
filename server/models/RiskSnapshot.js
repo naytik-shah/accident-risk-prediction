@@ -17,6 +17,7 @@ const riskSnapshotSchema = new mongoose.Schema({
 
   traffic: Mixed,          // { currentSpeed, freeFlowSpeed, congestionFactor }
   trafficAvailable: { type: Boolean, default: false },
+  district: Mixed,         // district crash history used for the score (TRD §4)
 
   riskScore: { type: Number, default: null },  // composite, TRD §4
   components: Mixed,       // { model, weather, traffic, road } → { score, weight, contribution, factors }

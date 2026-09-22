@@ -2,7 +2,7 @@ import L from '../lib/leaflet';
 import 'leaflet.heat';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { GeoJSON, ImageOverlay, MapContainer, Marker, Pane, Polygon, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
-import { levelFor, rampRGB, scoreFor } from '../lib/risk';
+import { districtValue, levelFor, rampRGB, scoreFor } from '../lib/risk';
 import { renderSurface } from '../lib/surface';
 import { useIsDark } from '../hooks/useMedia';
 
@@ -40,6 +40,7 @@ const GLYPH = {
   Bridge: '<path d="M2 10h20M4 10v9M20 10v9M4 10c3 5 13 5 16 0"/>',
   'Straight Road': '<path d="M9 3 5 21M15 3l4 18M12 6v2M12 11v2M12 16v2"/>',
   mountain: '<path d="M2 20 9 8l4 6 2.5-3.5L22 20z"/>',
+  tap: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
   cluster: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><circle cx="12" cy="16" r="3"/>',
 };
 const svg = (g) =>
@@ -83,24 +84,114 @@ function LandslideHeat({ points }) {
   return null;
 }
 
-function Camera({ selected, heatOnly, pad }) {
+function Camera({ fly, resetKey, pad }) {
   const map = useMap();
   const first = useRef(true);
+  const opts = { paddingTopLeft: [pad.left, pad.top], paddingBottomRight: [pad.right, pad.bottom] };
   useEffect(() => {
-    const opts = { paddingTopLeft: [pad.left, pad.top], paddingBottomRight: [pad.right, pad.bottom] };
-    if (selected && !heatOnly) {
-      const z = Math.max(map.getZoom(), 9);
-      map.flyTo([selected.lat, selected.lng], z, { duration: 0.8, easeLinearity: 0.2 });
-    } else if (first.current) {
-      map.fitBounds(MAHARASHTRA_BOUNDS, opts);
-    } else if (!selected) {
-      map.flyToBounds(MAHARASHTRA_BOUNDS, { ...opts, duration: 0.8 });
-    }
+    if (first.current) map.fitBounds(MAHARASHTRA_BOUNDS, opts);
+    else map.flyToBounds(MAHARASHTRA_BOUNDS, { ...opts, duration: 0.8 });
     first.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, selected, heatOnly, pad.left, pad.right, pad.bottom]);
+  }, [map, resetKey]);
+  useEffect(() => {
+    if (!fly) return;
+    if (fly.bounds) map.flyToBounds(fly.bounds, { ...opts, duration: 0.8 });
+    else map.flyTo([fly.lat, fly.lng], Math.max(map.getZoom(), 9), { duration: 0.8, easeLinearity: 0.2 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, fly?.key]);
   return null;
 }
+
+// Keep the popover card on screen: pan so the anchor sits where a ~300×300 card
+// above it fits inside the visible map (clear of the rail, drawer and sheet).
+function PopupPan({ focus, pad }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!focus) return undefined;
+    const t = setTimeout(() => {
+      map.panInside([focus.lat, focus.lng], {
+        paddingTopLeft: [pad.left + 170, pad.top + (focus.kind === 'district' ? 180 : 330)],
+        paddingBottomRight: [pad.right + 170, pad.bottom + (focus.kind === 'district' ? 180 : 60)],
+      });
+    }, 60);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, focus?.key, focus?.ready]);
+  return null;
+}
+
+// Map taps: in Live view they score the road under the finger; in Districts
+// view a tap on empty map clears the selection. Popovers are opened/closed
+// only through React state (Leaflet's own auto-close is disabled).
+function TapHandler({ onTap }) {
+  useMapEvents({
+    click: (e) => {
+      // Taps on the popover card (e.g. "More details"), pins or controls must
+      // not also count as a tap on the road underneath. The card is a React
+      // portal, so React handles the click first and may already have removed
+      // the card from the DOM — hence the flag set in capture phase below.
+      if (e.originalEvent?.[IN_POPUP]) return;
+      const t = e.originalEvent?.target;
+      if (t?.closest?.('.leaflet-popup, .leaflet-marker-icon, .leaflet-control')) return;
+      onTap?.(e.latlng);
+    },
+  });
+  return null;
+}
+
+const IN_POPUP = Symbol('inPopup');
+const markInPopup = (e) => {
+  e.nativeEvent[IN_POPUP] = true;
+};
+
+// Keep clicks/scrolls inside the popover card from reaching the map
+// (React's own onClick still fires — only the map ignores them).
+const isolatePopup = {
+  add: (e) => {
+    const el = e.target.getElement();
+    if (!el) return;
+    L.DomEvent.disableClickPropagation(el);
+    L.DomEvent.disableScrollPropagation(el);
+  },
+};
+
+function Districts({ data, onSelect, selectedName, dark }) {
+  const base = (name) => (name === selectedName ? 0.85 : 0.62);
+  const style = (f) => {
+    const sel = f.properties.name === selectedName;
+    return {
+      fillColor: `rgb(${rampRGB(districtValue(f.properties.deathsPerLakh)).join(',')})`,
+      fillOpacity: base(f.properties.name),
+      color: sel ? (dark ? '#ffffff' : '#111113') : dark ? '#1b1b1d' : '#ffffff',
+      weight: sel ? 2.2 : 1,
+    };
+  };
+  return (
+    <GeoJSON
+      key={`${selectedName}-${dark}`}
+      data={data}
+      style={style}
+      bubblingMouseEvents={false}
+      eventHandlers={{
+        click: (e) => onSelect(e.propagatedFrom.feature.properties, e.latlng),
+        mouseover: (e) => e.propagatedFrom.setStyle({ fillOpacity: 0.85 }),
+        mouseout: (e) => e.propagatedFrom.setStyle({ fillOpacity: base(e.propagatedFrom.feature.properties.name) }),
+      }}
+    />
+  );
+}
+
+const probeIcon = (loading, color, score) =>
+  L.divIcon({
+    className: '',
+    iconSize: [60, 62],
+    iconAnchor: [30, 17],
+    html: `<div class="pin is-selected">
+      <div class="pin-disc">${loading ? '<span class="probe-spin"></span>' : svg(GLYPH.tap)}</div>
+      <div class="pin-pill"><span class="pin-dot" style="background:${loading ? 'var(--text-3)' : color}"></span>${loading ? '…' : score == null ? '–' : Math.round(score)}</div>
+    </div>`,
+  });
 
 // Pins are ~56px wide and ~60px tall (disc + score pill).
 const CLUSTER_X = 58;
@@ -184,13 +275,33 @@ const Pins = memo(function Pins({ items, mode, selectedSlug, onSelect }) {
   });
 });
 
-export default function RiskMap({ items, grid, boundary, mode, selectedSlug, onSelect, onPopupClose, popup, hidePopup, heatOnly, pad }) {
+export default function RiskMap({
+  items,
+  grid,
+  boundary,
+  districts,
+  view,
+  mode,
+  selectedSlug,
+  onSelect,
+  onTap,
+  onBlankClick,
+  onDistrictSelect,
+  selectedDistrict,
+  probe,
+  focus,
+  popup,
+  hidePopup,
+  heatOnly,
+  pad,
+}) {
   const dark = useIsDark();
   const rings = useMemo(() => boundary?.geometry.coordinates.map((p) => p[0]) ?? null, [boundary]);
+  const live = view === 'live';
 
   // Statewide IDW surface: live grid cells + the 18 scored locations.
   const surface = useMemo(() => {
-    if (!rings || mode !== 'accident') return null;
+    if (!rings || mode !== 'accident' || !live) return null;
     const points = [
       ...grid.map((c) => ({ lat: c.lat, lng: c.lng, value: c.score })),
       ...items.filter((i) => i.snapshot?.riskScore != null).map((i) => ({ lat: i.location.lat, lng: i.location.lng, value: i.snapshot.riskScore })),
@@ -200,7 +311,7 @@ export default function RiskMap({ items, grid, boundary, mode, selectedSlug, onS
     // Heatmap view: the full continuous surface.
     const alphaFor = heatOnly ? (v) => Math.min(1, 0.4 + (v / 70) * 0.6) : (v) => Math.min(1, Math.max(0.05, (v - 20) / 40));
     return renderSurface({ points, rings, alphaFor });
-  }, [rings, grid, items, mode, heatOnly]);
+  }, [rings, grid, items, mode, heatOnly, live]);
 
   const landslidePoints = useMemo(
     () =>
@@ -211,7 +322,9 @@ export default function RiskMap({ items, grid, boundary, mode, selectedSlug, onS
   );
 
   const holes = useMemo(() => (rings ? rings.map((r) => r.map(([x, y]) => [y, x])) : []), [rings]);
-  const selected = items.find((i) => i.location.slug === selectedSlug) ?? null;
+  const ps = probe?.item?.snapshot;
+  const probeScore = ps ? (mode === 'landslide' && ps.landslideScore != null ? ps.landslideScore : ps.riskScore) : null;
+  const probeMode = ps && mode === 'landslide' && ps.landslideScore != null ? 'landslide' : 'accident';
 
   return (
     <MapContainer
@@ -261,25 +374,46 @@ export default function RiskMap({ items, grid, boundary, mode, selectedSlug, onS
         </Pane>
       )}
 
-      {mode === 'landslide' && <LandslideHeat points={landslidePoints} />}
-      <Camera selected={selected?.location ?? null} heatOnly={heatOnly} pad={pad} />
+      {!live && districts && (
+        <Pane name="districts" style={{ zIndex: 390 }}>
+          <Districts data={districts} onSelect={onDistrictSelect} selectedName={selectedDistrict} dark={dark} />
+        </Pane>
+      )}
 
-      {!heatOnly && <Pins items={items} mode={mode} selectedSlug={selectedSlug} onSelect={onSelect} />}
+      {live && mode === 'landslide' && <LandslideHeat points={landslidePoints} />}
+      <Camera fly={focus?.fly ? focus : null} resetKey={`${view}-${heatOnly}`} pad={pad} />
+      {!heatOnly && <TapHandler onTap={live ? onTap : onBlankClick} />}
+      {!heatOnly && focus && !focus.fly && !hidePopup && <PopupPan focus={focus} pad={pad} />}
 
-      {!heatOnly && selected && !hidePopup && (
+      {live && !heatOnly && <Pins items={items} mode={mode} selectedSlug={selectedSlug} onSelect={onSelect} />}
+
+      {live && !heatOnly && probe && (
+        <Marker
+          position={probe.item ? [probe.item.location.lat, probe.item.location.lng] : [probe.tapped.lat, probe.tapped.lng]}
+          icon={probeIcon(!probe.item, probeScore == null ? '#71717a' : levelFor(probeScore, probeMode).color, probeScore)}
+          zIndexOffset={2000}
+          interactive={false}
+        />
+      )}
+
+      {!heatOnly && focus && popup && !hidePopup && (
         <Popup
-          key={selected.location.slug}
-          position={[selected.location.lat, selected.location.lng]}
+          key={`${focus.key}${focus.ready ? ':ready' : ''}`}
+          position={[focus.lat, focus.lng]}
           className="risk-popup"
           closeButton={false}
-          offset={[0, -26]}
+          offset={[0, focus.kind === 'district' ? 0 : -26]}
           autoPanPaddingTopLeft={[pad.left + 16, 90]}
           autoPanPaddingBottomRight={[pad.right + 16, pad.bottom + 16]}
           maxWidth={320}
           minWidth={300}
-          eventHandlers={{ remove: () => onPopupClose(selected.location.slug) }}
+          autoPan={false}
+          eventHandlers={isolatePopup}
+          autoClose={false}
+          closeOnClick={false}
+          closeOnEscapeKey={false}
         >
-          {popup}
+          <div onClickCapture={markInPopup}>{popup}</div>
         </Popup>
       )}
     </MapContainer>

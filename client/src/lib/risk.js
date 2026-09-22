@@ -59,7 +59,11 @@ export function rampRGB(v) {
   }
   return hex(RAMP[RAMP.length - 1][1]);
 }
-export const rampCss = () => `linear-gradient(90deg, ${RAMP.map(([s, c]) => `${c} ${s}%`).join(', ')})`;
+/** CSS gradient of the ramp from 0 to `max` (e.g. 80 for the district scale). */
+export const rampCss = (max = 100) => {
+  const stops = RAMP.filter(([v]) => v < max).map(([v, c]) => `${c} ${(v / max) * 100}%`);
+  return `linear-gradient(90deg, ${[...stops, `rgb(${rampRGB(max).join(',')}) 100%`].join(', ')})`;
+};
 
 export function timeAgo(date, now = Date.now()) {
   if (!date) return '—';
@@ -76,4 +80,9 @@ export const PARTS = [
   { key: 'weather', label: 'Weather', icon: 'cloud' },
   { key: 'road', label: 'Road & location', icon: 'road' },
   { key: 'traffic', label: 'Traffic', icon: 'car' },
+  { key: 'history', label: 'District history', icon: 'chart' },
 ];
+
+// District choropleth: deaths per lakh people (2022) on the same colour ramp
+// (≈20/lakh reads as high).
+export const districtValue = (deathsPerLakh) => Math.min(100, deathsPerLakh * 4);

@@ -3,23 +3,35 @@ import RiskSnapshot from '../models/RiskSnapshot.js';
 import { fetchWeatherForAll } from './weather.js';
 import { fetchTraffic } from './traffic.js';
 import { buildFeatures, predict } from './model.js';
-import { composite, landslide, modelComponent, roadHazard, trafficHazard, weatherHazard } from './scoring.js';
+import { composite, historyHazard, landslide, modelComponent, roadHazard, trafficHazard, weatherHazard } from './scoring.js';
+import { districtByName, districtFor } from './districts.js';
 import { refreshGrid } from './grid.js';
 
-async function computeOne(location, weather) {
+/**
+ * Score one place from already-fetched live inputs. Shared by the 18 fixed
+ * locations and tap-anywhere probes.
+ */
+export async function scorePlace(location, weather, traffic) {
+  // Probes pass the district OSM reports (more precise than our simplified borders).
+  const district = districtByName(location.districtName) ?? districtFor(location.lat, location.lng);
   const snap = {
     location: location._id,
     slug: location.slug,
     status: 'ok',
     weather,
-    trafficAvailable: false,
+    traffic,
+    trafficAvailable: Boolean(traffic?.available),
+    district: district && {
+      name: district.name,
+      deathsPerLakh: district.deathsPerLakh,
+      deaths: district.deaths,
+      crashes: district.crashes,
+      blackspots: district.blackspots,
+      rank: district.rank,
+    },
     landslide: null,
     landslideScore: null,
   };
-
-  const traffic = await fetchTraffic(location);
-  snap.traffic = traffic;
-  snap.trafficAvailable = traffic.available;
 
   if (weather.error) {
     // Weather is a required model input → no score rather than a stale/fake one (TRD §9).
@@ -47,6 +59,7 @@ async function computeOne(location, weather) {
     weather: weatherHazard(weather),
     traffic: trafficHazard(traffic),
     road: roadHazard(location),
+    history: historyHazard(district),
   });
   snap.riskScore = result.score;
   snap.components = result.components;
@@ -62,8 +75,10 @@ export function refreshAll() {
   if (!inFlight) {
     inFlight = (async () => {
       const locations = await Location.find().lean();
-      const [weather] = await Promise.all([fetchWeatherForAll(locations)]);
-      const snaps = await Promise.all(locations.map((loc, i) => computeOne(loc, weather[i])));
+      const weather = await fetchWeatherForAll(locations);
+      const snaps = await Promise.all(
+        locations.map(async (loc, i) => scorePlace(loc, weather[i], await fetchTraffic(loc))),
+      );
       const [saved] = await Promise.all([RiskSnapshot.insertMany(snaps), refreshGrid().catch(() => null)]);
       return saved;
     })().finally(() => {

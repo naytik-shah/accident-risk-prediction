@@ -3,7 +3,7 @@
 // model; weather, traffic and road hazards are disclosed rule-based scores.
 // All point values are illustrative defaults — not calibrated against data.
 
-export const WEIGHTS = { model: 0.25, weather: 0.35, traffic: 0.2, road: 0.2 };
+export const WEIGHTS = { weather: 0.3, road: 0.2, traffic: 0.15, history: 0.15, model: 0.2 };
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -122,6 +122,23 @@ export function roadHazard(loc) {
   return capped(f);
 }
 
+/**
+ * District crash history, 0–100, from official 2022 data (Highway Police):
+ * deaths per lakh people (80 pts at ≥20/lakh) + black spots 2021–23 (20 pts at ≥80).
+ */
+export function historyHazard(d) {
+  if (!d) return null;
+  const f = [
+    { key: 'deathRate', icon: 'chart', short: `${d.name}'s crash record`, label: `${d.name} district: ${d.deathsPerLakh} deaths per lakh`,
+      detail: `${d.deaths.toLocaleString('en-IN')} road deaths in 2022 · #${d.rank} of 35`, points: clamp(d.deathsPerLakh / 20) * 80 },
+  ];
+  if (d.blackspots > 0) {
+    f.push({ key: 'blackspots', icon: 'warning', short: 'nearby black spots', label: `${d.blackspots} black spots in ${d.name}`,
+      detail: 'Official list, 2021–23', points: clamp(d.blackspots / 80) * 20 });
+  }
+  return capped(f);
+}
+
 /** Model component: base score straight from FastAPI /predict (range ≈ 39–58). */
 export function modelComponent(pred) {
   if (!pred) return null;
@@ -161,7 +178,7 @@ function summarize(score, reasons) {
   const level = levelOf(score);
   // The model's contribution is a near-constant baseline — explain with the live/static drivers.
   const drivers = reasons.filter((r) => r.component !== 'model' && r.contribution >= 1.5).slice(0, 2);
-  const live = drivers.some((d) => d.component === 'weather' || d.component === 'traffic');
+  const live = reasons.some((r) => (r.component === 'weather' || r.component === 'traffic') && r.contribution >= 1.5);
   if (!drivers.length) return `${level.label} — calm conditions and an easy road.`;
   if (!live) return `${level.label} — no live hazards right now; ${drivers[0].short} is the main factor.`;
   const list = drivers.map((d) => d.short).join(' and ');

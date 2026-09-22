@@ -21,6 +21,12 @@ built in one sitting.
 **Must-have:**
 - A fixed, curated list of ~18 locations spread across Maharashtra (Section 4)
   — not free-text geocoding.
+- **Tap anywhere (added 2026-09-23):** tapping any road in Maharashtra scores
+  it on demand with the same model and explanation (live weather, TomTom
+  traffic, OSM road class, terrain slope from elevation, district history).
+  Not stored; no text search.
+- **Districts view (added 2026-09-23):** all districts shaded by official
+  road deaths per lakh people (2022) with crashes, deaths and black spots.
 - Live weather (+ traffic, where relevant) fetched per location.
 - Accident risk score (0–100) for every location: the trained model plus
   rule-based live weather, road and traffic parts, with ranked reasons
@@ -36,7 +42,8 @@ built in one sitting.
 
 **Explicitly out of scope:**
 - User auth / login, admin CRUD panels, notifications/alerts/SMS,
-  free-text location search. Anything not listed above is scope creep —
+  free-text location search (tapping the map is the only way to pick a
+  non-curated place). Anything not listed above is scope creep —
   decline it and point back here.
 
 ## 4. Locations — statewide curated set

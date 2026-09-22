@@ -231,3 +231,24 @@ body {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
   animation: shimmer 1.4s infinite;
 }
+
+/* Tap-anywhere probe: spinner while the road is being scored */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.probe-spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid var(--line-2);
+  border-top-color: var(--accent);
+  animation: spin 0.7s linear infinite;
+}
+.leaflet-container.leaflet-grab {
+  cursor: crosshair;
+}
+.leaflet-container.leaflet-dragging {
+  cursor: grabbing;
+}

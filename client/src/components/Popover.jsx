@@ -13,21 +13,62 @@ function Chip({ icon, children }) {
   );
 }
 
+/** Placeholder while a tapped road is being scored. */
+export function PopoverLoading({ onClose }) {
+  return (
+    <div className="p-4">
+      <div className="flex items-center gap-3">
+        <span className="chip grid h-10 w-10 place-items-center rounded-full">
+          <span className="probe-spin" />
+        </span>
+        <div className="flex-1">
+          <div className="text-[14px] font-semibold">Scoring this road…</div>
+          <div className="t3 text-[12px]">Live weather, traffic, terrain & district history</div>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Cancel" className="hover-row t3 grid h-7 w-7 place-items-center rounded-full">
+          <Icon name="close" size={14} stroke={2.2} />
+        </button>
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-1.5">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="skeleton h-7 rounded-lg" />
+        ))}
+      </div>
+      <div className="skeleton mt-3.5 h-4 w-3/4 rounded" />
+      <div className="skeleton mt-2 h-3 w-full rounded" />
+      <div className="skeleton mt-1.5 h-3 w-5/6 rounded" />
+    </div>
+  );
+}
+
+export function PopoverError({ message, onClose }) {
+  return (
+    <div className="flex items-start gap-3 p-4">
+      <Icon name="info" size={18} stroke={2} className="t2 mt-0.5 shrink-0" />
+      <div className="flex-1 text-[13px]">{message}</div>
+      <button type="button" onClick={onClose} aria-label="Close" className="hover-row t3 grid h-7 w-7 place-items-center rounded-full">
+        <Icon name="close" size={14} stroke={2.2} />
+      </button>
+    </div>
+  );
+}
+
 /** Compact card anchored to the selected pin (reference: docs/ screenshot). */
 export default function Popover({ item, mode, onDetails, onClose }) {
   const { location: loc, snapshot: s } = item;
-  const score = scoreFor(item, mode);
-  const lvl = levelFor(score, mode);
+  const landslide = mode === 'landslide' && loc.isLandslideZone;
+  const scoreMode = landslide ? 'landslide' : 'accident';
+  const score = scoreFor(item, scoreMode);
+  const lvl = levelFor(score, scoreMode);
   const w = s?.weather;
   const ok = s && s.status !== 'unavailable';
-  const landslide = mode === 'landslide' && loc.isLandslideZone;
   const reasons = userReasons(s).slice(0, 3);
 
   return (
     <div className="p-4">
       <div className="flex items-start gap-3">
         <span className="chip grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ borderColor: lvl.color }}>
-          <Icon name={landslide ? 'mountain' : GLYPH[loc.locationDetail] ?? 'road'} size={18} stroke={2} />
+          <Icon name={landslide ? 'mountain' : loc.probe ? 'tap' : GLYPH[loc.locationDetail] ?? 'road'} size={18} stroke={2} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="truncate text-[15px] leading-tight font-semibold">{loc.name}</div>

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import Icon from './Icon';
 import CountUp from './reactbits/CountUp';
-import { levelFor, scoreFor } from '../lib/risk';
+import { districtValue, levelFor, rampRGB, scoreFor } from '../lib/risk';
 
 const byScore = (mode) => (a, b) => (scoreFor(b, mode) ?? -1) - (scoreFor(a, mode) ?? -1);
 
@@ -36,8 +36,50 @@ function Section({ title, children }) {
   );
 }
 
-/** Left rail: statewide index + the 18 locations. Collapses to a pill. */
-export default function Rail({ items, mode, selectedSlug, onSelect, open, setOpen, mobile }) {
+function DistrictRow({ d, selected, onSelect }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(d)}
+      className={`hover-row flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left ${selected ? 'bg-[var(--card-2)]' : ''}`}
+    >
+      <span className="t3 mono w-5 text-right text-[11px]">{d.rank}</span>
+      <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: `rgb(${rampRGB(districtValue(d.deathsPerLakh)).join(',')})` }} />
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[13.5px] font-medium">{d.name}</div>
+        <div className="t3 truncate text-[11.5px]">
+          {d.deaths.toLocaleString('en-IN')} deaths · {d.blackspots} black spots
+        </div>
+      </div>
+      <span className="mono text-[13px] font-medium">{d.deathsPerLakh}</span>
+    </button>
+  );
+}
+
+function DistrictList({ districts, selectedDistrict, onDistrictSelect }) {
+  const list = (districts?.features ?? []).map((f) => f.properties).sort((a, b) => a.rank - b.rank);
+  const deaths = list.reduce((s, d) => s + d.deaths, 0);
+  return (
+    <>
+      <div className="px-2.5 pt-1">
+        <div className="t3 text-[10.5px] font-medium tracking-[0.12em] uppercase">Maharashtra · road deaths 2022</div>
+        <div className="mt-1 flex items-baseline gap-2">
+          <span className="mono text-[44px] leading-none font-medium tracking-[-0.05em]">{deaths ? deaths.toLocaleString('en-IN') : '–'}</span>
+        </div>
+        <div className="t2 mt-1.5 text-[12px]">Ranked by deaths per lakh people · official data</div>
+      </div>
+      <div className="line mx-2.5 mt-4 border-t" />
+      <div className="mt-3">
+        {list.map((d) => (
+          <DistrictRow key={d.name} d={d} selected={d.name === selectedDistrict} onSelect={onDistrictSelect} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** Left rail: statewide index + the 18 locations (or districts). Collapses to a pill. */
+export default function Rail({ items, mode, selectedSlug, onSelect, open, setOpen, mobile, view = 'live', districts, selectedDistrict, onDistrictSelect }) {
   const scored = items.map((i) => scoreFor(i, mode)).filter((v) => v != null);
   const avg = scored.length ? scored.reduce((a, b) => a + b, 0) / scored.length : null;
   const peak = [...items].sort(byScore(mode))[0];
@@ -45,7 +87,7 @@ export default function Rail({ items, mode, selectedSlug, onSelect, open, setOpe
   const others = items.filter((i) => !i.location.isLandslideZone).sort(byScore(mode));
   const lvl = levelFor(avg, mode);
 
-  const body = (
+  const liveBody = (
     <>
       <div className="flex items-start justify-between px-2.5 pt-1">
         <div>
@@ -72,7 +114,12 @@ export default function Rail({ items, mode, selectedSlug, onSelect, open, setOpe
         )}
       </div>
 
-      <div className="line mx-2.5 mt-4 border-t" />
+      <div className="chip mx-2.5 mt-4 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[12px]">
+        <Icon name="tap" size={16} stroke={2} className="shrink-0" style={{ color: 'var(--accent)' }} />
+        <span className="t2">
+          <span className="font-medium text-[var(--text)]">Tap any road</span> on the map to score it live — anywhere in Maharashtra.
+        </span>
+      </div>
 
       {!items.length ? (
         <div className="mt-3 space-y-2 px-2.5">
@@ -103,6 +150,13 @@ export default function Rail({ items, mode, selectedSlug, onSelect, open, setOpe
     </>
   );
 
+  const body =
+    view === 'districts' ? (
+      <DistrictList districts={districts} selectedDistrict={selectedDistrict} onDistrictSelect={onDistrictSelect} />
+    ) : (
+      liveBody
+    );
+
   if (mobile) return body;
 
   return (
@@ -129,8 +183,14 @@ export default function Rail({ items, mode, selectedSlug, onSelect, open, setOpe
           className="card absolute top-4 left-4 z-[500] flex items-center gap-2.5 rounded-full py-2 pr-4 pl-3 text-[13px] font-medium"
         >
           <Icon name="list" size={15} stroke={2} />
-          <span className="mono">{avg == null ? '–' : Math.round(avg)}</span>
-          <span className="t2">· 18 locations</span>
+          {view === 'districts' ? (
+            <span className="t2">35 districts</span>
+          ) : (
+            <>
+              <span className="mono">{avg == null ? '–' : Math.round(avg)}</span>
+              <span className="t2">· 18 locations</span>
+            </>
+          )}
         </motion.button>
       )}
     </AnimatePresence>

@@ -12,3 +12,5 @@ export const getLatestRisk = () => request('/risk');
 export const refreshRisk = () => request('/risk/refresh', { method: 'POST' });
 export const getHistory = (slug, limit = 10) => request(`/risk/${slug}/history?limit=${limit}`);
 export const getBoundary = () => request('/boundary');
+export const getDistricts = () => request('/districts');
+export const probeAt = (lat, lng) => request(`/probe?lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}`);

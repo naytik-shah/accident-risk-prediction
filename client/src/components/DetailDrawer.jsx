@@ -37,6 +37,7 @@ export default function DetailDrawer({ item, updatedAt, onClose }) {
   const [history, setHistory] = useState([]);
 
   useEffect(() => {
+    if (loc.probe) return undefined; // on-demand probes aren't stored, so no trend
     let alive = true;
     getHistory(loc.slug, 16)
       .then((h) => alive && setHistory(h))
@@ -44,7 +45,7 @@ export default function DetailDrawer({ item, updatedAt, onClose }) {
     return () => {
       alive = false;
     };
-  }, [loc.slug, updatedAt]);
+  }, [loc.slug, loc.probe, updatedAt]);
 
   const acc = accidentLevel(s?.riskScore);
   const w = s?.weather;
@@ -159,6 +160,34 @@ export default function DetailDrawer({ item, updatedAt, onClose }) {
             </Section>
           )}
 
+          {s.district && (
+            <Section title="Area history">
+              <div className="flex items-baseline gap-2">
+                <span className="mono text-[28px] leading-none font-medium tracking-[-0.04em]">{s.district.deathsPerLakh}</span>
+                <span className="t2 text-[12.5px]">road deaths per lakh people · {s.district.name}, 2022</span>
+              </div>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                <Stat label="Deaths" value={s.district.deaths.toLocaleString('en-IN')} />
+                <Stat label="Black spots" value={s.district.blackspots} />
+                <Stat label="State rank" value={`#${s.district.rank}`} sub="of 35" />
+              </div>
+              <p className="t3 mt-2.5 text-[11px] leading-snug">
+                Maharashtra Road Crash Report 2022 & Black Spot list 2021–23 (Highway Police); Census 2011 population.
+              </p>
+            </Section>
+          )}
+
+          {loc.probe && loc.terrain && (
+            <Section title="Road & terrain">
+              <div className="grid grid-cols-2 gap-2">
+                <Stat label="Road" value={loc.roadType.replace(' Highway', ' Hwy')} sub={loc.onRoad ? 'matched via TomTom' : 'no road within 1.5 km'} />
+                <Stat label="Gradient" value={loc.terrain.gradePct} unit="%" sub={loc.isLandslideZone ? 'hill road' : 'flat to rolling'} />
+                <Stat label="Bends" value={loc.terrain.curvatureDegPerKm} unit="°/km" sub={loc.locationDetail === 'Curve' ? 'winding' : 'mostly straight'} />
+                <Stat label="Elevation" value={loc.terrain.elevationM} unit="m" sub={`relief ${loc.terrain.reliefM} m`} />
+              </div>
+            </Section>
+          )}
+
           <Section title="Live conditions">
             <div className="grid grid-cols-2 gap-2">
               <Stat label="Rain now" value={w.precipitationRate} unit="mm/h" sub={`${w.rainfall24h} mm in 24 h`} />
@@ -175,13 +204,16 @@ export default function DetailDrawer({ item, updatedAt, onClose }) {
             </div>
           </Section>
 
-          <Section title={`Trend · last ${history.length} updates`}>
-            <div style={{ color: 'var(--text)' }}>
-              <Sparkline values={history.map((h) => h.riskScore)} color="currentColor" />
-            </div>
-          </Section>
+          {!loc.probe && (
+            <Section title={`Trend · last ${history.length} updates`}>
+              <div style={{ color: 'var(--text)' }}>
+                <Sparkline values={history.map((h) => h.riskScore)} color="currentColor" />
+              </div>
+            </Section>
+          )}
 
           <div className="t3 px-5 pt-1 text-[11px]">
+            {loc.probe ? 'Scored on demand · ' : ''}
             {loc.roadType} · {loc.speedLimit} km/h{loc.trafficSignal ? ' · signal' : ''}
             {loc.crossing ? ' · crossing' : ''}
             {loc.isLandslideZone ? ' · landslide zone' : ''}
