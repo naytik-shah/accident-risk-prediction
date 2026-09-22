@@ -23,14 +23,16 @@ choice isn't covered by either file, stop and ask rather than assuming.
 - **Locations are the fixed 18 in `PRD.md` §4** — no free-text geocoding,
   no dynamic location search.
 - **No auth, no admin panel, no notifications, no user accounts.**
-- **Map: Leaflet + OpenStreetMap** (+ Leaflet.heat for landslide mode; the
-  statewide accident surface is an IDW canvas overlay clipped to the border —
-  `TRD.md` §7). No Mapbox/Google Maps — avoid the extra API key/billing setup.
+- **Map: Leaflet + Stadia Alidade Smooth tiles (OSM data)** (+ Leaflet.heat
+  for landslide mode; the statewide accident surface is an IDW canvas overlay
+  clipped to the border — `TRD.md` §7). No Mapbox/Google Maps. Stadia is
+  key-free on localhost only.
 - **Live refresh is toggle-gated** (`TRD.md` §8) — not always-on polling.
 - **Accident score is a weighted composite** (`TRD.md` §4): weather 35 ·
   road 20 · traffic 20 · model 25. The dataset has ~no signal (CV accuracy ≈
   chance, model output 39–58), so the model is a disclosed baseline, never
-  stretched. Every score ships with its ranked reasons.
+  stretched. Every score ships with its ranked reasons; the UI shows only
+  weather/road/traffic reasons (the ML baseline is documented, not displayed).
 
 ## Open items
 

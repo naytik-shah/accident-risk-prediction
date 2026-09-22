@@ -186,22 +186,26 @@ feature list.
 
 ## 7. Frontend / heatmap architecture
 
-- **Map library: Leaflet + OpenStreetMap tiles** (`tile.openstreetmap.org`,
-  muted/inverted with a CSS filter for light/dark) — free, no API key.
-  (CARTO basemaps were tried and now require a key.)
-- **Accident surface:** inverse-distance-weighted interpolation of the 87
-  grid cells + 18 locations, rendered client-side to a canvas in Web-Mercator
-  rows, clipped to the state border and shown as an `L.imageOverlay`
-  (`client/src/lib/surface.js`). Leaflet.heat can't clip to a border and sums
-  overlapping points, so it isn't used for this layer.
+- **Map:** Leaflet with Stadia "Alidade Smooth" / "Alidade Smooth Dark"
+  raster tiles (OSM data, follows system theme). No key needed on localhost;
+  a deployed domain needs a free Stadia account. The earlier CSS-filtered OSM
+  tiles and blend modes were dropped because they made panning choppy.
+- **Accident surface:** IDW interpolation of the 87 grid cells + 18
+  locations, rendered to a canvas in Web-Mercator rows, clipped to the state
+  border (`client/src/lib/surface.js`). In map view, calm areas fade out so
+  only hotspots tint the map; **heatmap view** (toolbar button or
+  `/?view=heat`) hides the panels and pins and shows the full surface.
 - **Landslide mode:** `Leaflet.heat` glow around the 6 ghat zones.
-- Everything outside Maharashtra is dimmed with a mask polygon; the border is
-  outlined.
-- **Score pins** (DivIcons) at the 18 points, with light clustering when
-  pins overlap at the current zoom. Clicking one opens the detail view:
-  "Why this score" (ranked reasons), score breakdown, landslide rule,
-  live-condition tiles, trend, and the model's class probabilities + inputs.
-- Deep link: `/#<slug>` opens a location directly.
+- **Pins:** an icon disc (road geometry) with a score pill underneath, with
+  clustering when pins overlap. Icons are cached so pan and zoom never rebuild
+  the DOM.
+- **Tapping a pin** opens a compact card anchored to it (score, weather,
+  traffic, a plain-language reason, top 3 factors). "More details" opens a
+  right-hand drawer (a bottom sheet on mobile) with every reason, a
+  weather / road / traffic breakdown, the landslide rule, live conditions and
+  the trend. The ML baseline isn't shown in the UI; it's documented here (§4).
+- **Deep links:** `/#slug`, `/#slug/details`, `/?view=heat`. Esc closes the
+  drawer, then the card, then heatmap view.
 
 ## 8. Live-refresh design
 

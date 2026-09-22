@@ -1,44 +1,33 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import RiskMap from './components/RiskMap';
-import Sheet from './components/Sheet';
-import Hero from './components/Hero';
-import LocationList from './components/LocationList';
-import LocationDetailPanel from './components/LocationDetailPanel';
+import Rail from './components/Rail';
+import Toolbar from './components/Toolbar';
+import Popover from './components/Popover';
+import DetailDrawer from './components/DetailDrawer';
+import BottomSheet from './components/BottomSheet';
 import Legend from './components/Legend';
 import Icon from './components/Icon';
-import { SegmentedControl } from './components/Controls';
 import { useRiskData } from './hooks/useRiskData';
 import { useIsDesktop } from './hooks/useMedia';
 import { getBoundary } from './api/client';
-import { accidentLevel, landslideLevel, skyCss } from './lib/risk';
 
-const MODES = [
-  { value: 'accident', label: 'Accident' },
-  { value: 'landslide', label: 'Landslide' },
-];
-
-const slide = {
-  initial: (dir) => ({ x: dir * 36, opacity: 0 }),
-  animate: { x: 0, opacity: 1 },
-  exit: (dir) => ({ x: dir * -36, opacity: 0 }),
-};
+const ease = { type: 'spring', stiffness: 380, damping: 38 };
 
 function StatusPill({ health, error }) {
   let msg = null;
   if (error) msg = `Backend unreachable — ${error}`;
-  else if (health && !health.ml?.up) msg = 'Model service offline — scoring without it';
   else if (health && health.mongo !== 'up') msg = 'Database offline';
   return (
     <AnimatePresence>
       {msg && (
         <motion.div
-          initial={{ y: -40, opacity: 0 }}
+          initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -40, opacity: 0 }}
-          className="glass absolute top-4 left-1/2 z-[600] flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-[#ff453a] md:left-[calc(50%+210px)]"
+          exit={{ y: -20, opacity: 0 }}
+          className="card absolute bottom-6 left-1/2 z-[600] flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-[12.5px] font-medium text-[#ff453a]"
         >
-          <Icon name="info" size={15} stroke={2.2} /> {msg}
+          <Icon name="info" size={14} stroke={2.2} /> {msg}
         </motion.div>
       )}
     </AnimatePresence>
@@ -51,54 +40,77 @@ export default function App() {
   const { items, grid, updatedAt, health, error } = data;
   const [mode, setMode] = useState('accident');
   const [boundary, setBoundary] = useState(null);
+  const [heatOnly, setHeatOnlyState] = useState(() => new URLSearchParams(window.location.search).get('view') === 'heat');
+  const [railOpen, setRailOpen] = useState(true);
+  const [sheetExpanded, setSheetExpanded] = useState(false);
   // Selection mirrors the URL hash (#malshej-ghat) so a location can be deep-linked during a demo.
-  const [selectedSlug, setSelectedSlug] = useState(() => window.location.hash.slice(1) || null);
-  const [expanded, setExpanded] = useState(() => Boolean(window.location.hash.slice(1)));
+  // `#slug/details` also opens the details panel.
+  const [selectedSlug, setSelectedSlug] = useState(() => window.location.hash.slice(1).split('/')[0] || null);
+  const [detailsOpen, setDetailsOpen] = useState(() => window.location.hash.endsWith('/details'));
 
   useEffect(() => {
     getBoundary().then(setBoundary).catch(() => setBoundary(null));
   }, []);
 
   useEffect(() => {
-    const url = selectedSlug ? `#${selectedSlug}` : window.location.pathname;
-    window.history.replaceState(null, '', url);
-  }, [selectedSlug]);
+    window.history.replaceState(null, '', selectedSlug ? `#${selectedSlug}${detailsOpen ? '/details' : ''}` : window.location.pathname);
+  }, [selectedSlug, detailsOpen]);
 
   const selected = items.find((i) => i.location.slug === selectedSlug) ?? null;
-  const select = (slug) => {
-    setSelectedSlug(slug);
-    setExpanded(true);
-  };
-  const back = () => setSelectedSlug(null);
-  const dir = selected ? 1 : -1;
-  const ls = selected?.snapshot?.landslideScore;
 
-  const header = selected ? (
-    <motion.div key="detail-h" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="on-sky">
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={back}
-          className="-ml-1 flex items-center gap-0.5 rounded-full py-1 pr-3 pl-1 text-[16px] font-medium active:opacity-50"
-        >
-          <Icon name="chevronL" size={20} stroke={2.4} /> Map
-        </button>
-        {ls != null && (
-          <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold">
-            <Icon name="mountain" size={13} stroke={2.2} /> Landslide {Math.round(ls)} · {landslideLevel(ls).label}
-          </span>
-        )}
-      </div>
-      <h2 className="font-display mt-2 text-center text-[26px] leading-tight font-semibold tracking-tight">{selected.location.name}</h2>
-    </motion.div>
-  ) : (
-    <motion.div key="list-h" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <Hero {...data} mode={mode} />
-      <div className="mt-3">
-        <SegmentedControl id="mode" options={MODES} value={mode} onChange={setMode} />
-      </div>
-    </motion.div>
+  const select = useCallback(
+    (slug) => {
+      setSelectedSlug(slug);
+      if (!desktop) setSheetExpanded(false);
+    },
+    [desktop],
   );
+  const clearSelection = useCallback(() => {
+    setSelectedSlug(null);
+    setDetailsOpen(false);
+  }, []);
+  // A popup closing (map click, switching pins) only clears if it's still the
+  // current one — and not when it was hidden because the details drawer opened.
+  const detailsRef = useRef(detailsOpen);
+  detailsRef.current = detailsOpen;
+  const onPopupClose = useCallback((slug) => {
+    if (detailsRef.current) return;
+    setSelectedSlug((cur) => (cur === slug ? null : cur));
+  }, []);
+  useEffect(() => {
+    if (!selectedSlug) setDetailsOpen(false);
+  }, [selectedSlug]);
+
+  const setHeatOnly = (on) => {
+    setHeatOnlyState(on);
+    if (on) clearSelection();
+  };
+  const openDetails = () => {
+    setDetailsOpen(true);
+    if (!desktop) setSheetExpanded(true);
+  };
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      if (detailsOpen) setDetailsOpen(false);
+      else if (selectedSlug) clearSelection();
+      else if (heatOnly) setHeatOnlyState(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [detailsOpen, selectedSlug, heatOnly, clearSelection]);
+
+  const showDrawer = Boolean(detailsOpen && selected && !heatOnly);
+  const pad = useMemo(
+    () =>
+      desktop
+        ? { left: railOpen && !heatOnly ? 336 : 24, right: showDrawer ? 420 : 24, top: 80, bottom: 24 }
+        : { left: 16, right: 16, top: 80, bottom: heatOnly ? 90 : Math.round(window.innerHeight * 0.36) },
+    [desktop, railOpen, heatOnly, showDrawer],
+  );
+
+  const popup = selected ? <Popover item={selected} mode={mode} onDetails={openDetails} onClose={clearSelection} /> : null;
 
   return (
     <main className="relative h-full w-full overflow-hidden">
@@ -109,36 +121,68 @@ export default function App() {
         mode={mode}
         selectedSlug={selectedSlug}
         onSelect={select}
-        padLeft={desktop ? 440 : 24}
-        padBottom={desktop ? 24 : Math.round(window.innerHeight * 0.46)}
+        onPopupClose={onPopupClose}
+        popup={popup}
+        hidePopup={showDrawer}
+        heatOnly={heatOnly}
+        pad={pad}
       />
-      <StatusPill health={health} error={error} />
-      <Legend mode={mode} className={desktop ? 'absolute right-4 bottom-7' : 'absolute top-3 right-3 scale-90 origin-top-right'} />
 
-      <Sheet
-        desktop={desktop}
-        expanded={expanded}
-        setExpanded={setExpanded}
-        header={header}
-        background={selected ? skyCss(selected.snapshot?.weather, 180, accidentLevel(selected.snapshot?.riskScore).color) : undefined}
-      >
-        {/* Enter-only transition: nothing waits on an exit animation, so the
-            view can never get stuck blank if data lands mid-transition. */}
-        <motion.div
-          key={selected ? `d-${selected.location.slug}` : 'list'}
-          custom={dir}
-          variants={slide}
-          initial="initial"
-          animate="animate"
-          transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-        >
-          {selected ? (
-            <LocationDetailPanel item={selected} updatedAt={updatedAt} />
-          ) : (
-            <LocationList items={items} mode={mode} onSelect={select} health={health} loading={!items.length && !error} />
+      <div className={`absolute z-[600] ${desktop ? 'top-4 right-4' : 'top-3 right-3 left-3 flex justify-center'}`}>
+        <Toolbar {...data} mode={mode} setMode={setMode} heatOnly={heatOnly} setHeatOnly={setHeatOnly} compact={!desktop} />
+      </div>
+
+      <StatusPill health={health} error={error} />
+
+      <AnimatePresence>
+        {(desktop || heatOnly) && (
+          <motion.div
+            key={heatOnly ? 'legend-heat' : 'legend'}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={ease}
+            className={
+              heatOnly
+                ? 'absolute bottom-6 left-1/2 z-[500] -translate-x-1/2'
+                : `absolute bottom-6 z-[500] transition-[right] duration-300 ${showDrawer ? 'right-[436px]' : 'right-4'}`
+            }
+          >
+            <Legend mode={mode} large={heatOnly} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {desktop && !heatOnly && (
+        <Rail items={items} mode={mode} selectedSlug={selectedSlug} onSelect={select} open={railOpen} setOpen={setRailOpen} />
+      )}
+
+      {desktop && (
+        <AnimatePresence>
+          {showDrawer && (
+            <motion.aside
+              key="drawer"
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 24 }}
+              transition={ease}
+              className="card no-scrollbar absolute top-[76px] right-4 bottom-4 z-[500] w-[388px] overflow-y-auto rounded-[22px]"
+            >
+              <DetailDrawer item={selected} updatedAt={updatedAt} onClose={() => setDetailsOpen(false)} />
+            </motion.aside>
           )}
-        </motion.div>
-      </Sheet>
+        </AnimatePresence>
+      )}
+
+      {!desktop && !heatOnly && (
+        <BottomSheet expanded={sheetExpanded} setExpanded={setSheetExpanded}>
+          {showDrawer ? (
+            <DetailDrawer item={selected} updatedAt={updatedAt} onClose={() => setDetailsOpen(false)} />
+          ) : (
+            <Rail items={items} mode={mode} selectedSlug={selectedSlug} onSelect={select} mobile />
+          )}
+        </BottomSheet>
+      )}
     </main>
   );
 }

@@ -7,7 +7,7 @@ and a trained ML severity model, then painted as a statewide risk surface.
 Every score comes with a plain-English explanation of *why*.
 
 Built as a college PBL project. Stack: **React (Vite) · Express · MongoDB ·
-FastAPI (scikit-learn) · Leaflet + OpenStreetMap**.
+FastAPI (scikit-learn) · Leaflet + Stadia/OpenStreetMap tiles**.
 
 ---
 
@@ -15,21 +15,26 @@ FastAPI (scikit-learn) · Leaflet + OpenStreetMap**.
 
 - **Statewide risk surface.** Live scores from 18 locations and 87 grid cells,
   interpolated (IDW) and clipped to the Maharashtra border.
-- **Explainable scores.** Each location has a one-line summary ("Moderate,
-  mainly from dense fog and ghat hairpins") and a ranked list of the factors
-  and how many points each one adds.
+- **Explainable scores.** Tap a pin and a card opens next to it with a
+  plain-language reason ("Dense fog and ghat hairpins") and the top
+  contributing factors.
 - **Landslide mode.** A rule-based landslide score (24 h rainfall × slope
   factor) for the 6 ghat zones.
-- **Detail view.** Score breakdown, live condition tiles (rain, visibility,
-  traffic, wind, light, temperature), trend of recent refreshes, and the
-  model's class probabilities and exact inputs.
+- **Details panel.** Every reason, a weather / road / traffic breakdown,
+  the landslide rule, live conditions (rain, visibility, traffic, wind,
+  temperature, daylight) and a trend of recent refreshes.
+- **Heatmap view.** One button hides the panels and pins and shows the full
+  statewide surface.
 - **Demo-mode live refresh.** A toggle re-fetches everything every 3 minutes.
   When it's off, data loads once on open or when you refresh by hand.
 - **Degrades gracefully:**
   - Weather down → that location shows "unavailable" rather than a stale number.
   - Traffic or model down → its weight is shared across the other parts.
-- **iOS / Apple Weather-style UI.** Light and dark mode, a draggable bottom
-  sheet on mobile, and deep links (`/#malshej-ghat`).
+- **Minimal map-first UI.** Stadia "Alidade Smooth" tiles that follow system
+  light/dark, clustered score pins, a collapsible list, and a draggable
+  bottom sheet on mobile.
+- **Deep links:** `/#malshej-ghat` (card open), `/#malshej-ghat/details`
+  (details open), `/?view=heat` (heatmap view).
 
 ---
 
@@ -151,6 +156,10 @@ This starts MongoDB (`docker compose up -d`), then runs the model service
 
 The 18 locations are seeded automatically when the server starts.
 
+> Map tiles come from Stadia Maps, which needs no key on `localhost`. If you
+> deploy the app anywhere else, create a free Stadia account and register the
+> domain.
+
 ### Other scripts
 
 | Command | What it does |
@@ -204,10 +213,10 @@ Example `/predict` body:
 ```
 ├── client/                  React (Vite) + Tailwind + Motion + react-leaflet
 │   └── src/
-│       ├── components/      RiskMap, Hero, LocationList, LocationDetailPanel, Sheet, Legend, Icon
-│       │   └── reactbits/   CountUp, BlurText (from reactbits.dev)
+│       ├── components/      RiskMap, Rail, Toolbar, Popover, DetailDrawer, BottomSheet, Legend, Icon
+│       │   └── reactbits/   CountUp (from reactbits.dev)
 │       ├── hooks/           useRiskData (fetch + live refresh), useMedia
-│       ├── lib/             risk.js (levels, colours, sky gradients), surface.js (IDW renderer)
+│       ├── lib/             risk.js (levels, colours), why.js (reason copy), surface.js (IDW renderer)
 │       └── api/             fetch wrappers for the Express API
 ├── server/                  Express + Mongoose
 │   ├── config/              env config, the 18 locations
@@ -244,7 +253,7 @@ Example `/predict` body:
 - Accident data: Kaggle, *India Road Accident Dataset (Predictive Analysis)*
 - Weather: [Open-Meteo](https://open-meteo.com/) (free, no key)
 - Traffic: [TomTom Traffic Flow API](https://developer.tomtom.com/traffic-api)
-- Map tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
+- Map tiles: [Stadia Maps](https://stadiamaps.com/) Alidade Smooth · © [OpenMapTiles](https://openmaptiles.org/) · © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
 - State border: [geoBoundaries](https://www.geoboundaries.org/) IND ADM1
   (DataMeet / ECI), CC BY 2.5 IN, simplified
-- UI components: [React Bits](https://reactbits.dev/) (CountUp, BlurText)
+- UI components: [React Bits](https://reactbits.dev/) (CountUp)

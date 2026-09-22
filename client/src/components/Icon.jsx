@@ -43,7 +43,7 @@ const PATHS = {
     </>
   ),
   road: <path d="M9 3 5 21M15 3l4 18M12 5v2.5M12 11v2.5M12 17v2.5" />,
-  curve: <path d="M5 21c0-5 14-4 14-9S7 8 7 3" />,
+  curve: <path d="M7 21c0-3.5 10-2.5 10-6s-10-2.5-10-6 5-3.5 5-6" />,
   junction: <path d="M12 3v18M3 12h18" />,
   bridge: <path d="M2 10h20M4 10v9M20 10v9M4 10c3 5 13 5 16 0M9 12.7V19M15 12.7V19" />,
   gauge: (
@@ -89,6 +89,9 @@ const PATHS = {
       <circle cx="12" cy="9.5" r="2.5" />
     </>
   ),
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  arrowR: <path d="M5 12h14M13 6l6 6-6 6" />,
+  list: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
   chevronL: <path d="M15 5l-7 7 7 7" />,
   chevronR: <path d="M9 5l7 7-7 7" />,
   refresh: (

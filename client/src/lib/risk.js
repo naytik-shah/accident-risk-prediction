@@ -61,28 +61,6 @@ export function rampRGB(v) {
 }
 export const rampCss = () => `linear-gradient(90deg, ${RAMP.map(([s, c]) => `${c} ${s}%`).join(', ')})`;
 
-// Apple-Weather-style sky gradient from live conditions.
-export function skyFor(w) {
-  if (!w || w.error) return { from: '#2c2c34', to: '#5a5a66', mood: 'Unavailable' };
-  const night = w.lighting === 'Dark';
-  const twilight = w.lighting === 'Dawn' || w.lighting === 'Dusk';
-  if (w.weatherCode >= 95) return { from: '#1d0f45', to: '#6a3fc4', mood: 'Storm' };
-  if (w.condition === 'Rainy' || w.precipitationRate > 0)
-    return night ? { from: '#08142e', to: '#2a4f86', mood: 'Rain' } : { from: '#34598a', to: '#6e9bcc', mood: 'Rain' };
-  if (w.condition === 'Foggy')
-    return night ? { from: '#12172e', to: '#4d5a86', mood: 'Fog' } : { from: '#5f7596', to: '#a4b6d0', mood: 'Fog' };
-  if (twilight) return { from: '#28307a', to: '#e8866a', mood: w.lighting };
-  if (w.condition === 'Hazy')
-    return night ? { from: '#0a1233', to: '#33498a', mood: 'Haze' } : { from: '#3f7fd0', to: '#8fc0ec', mood: 'Haze' };
-  return night ? { from: '#050b2a', to: '#1f3a8f', mood: 'Clear night' } : { from: '#1167e0', to: '#4fb3f6', mood: 'Clear' };
-}
-export const skyCss = (w, angle = 165, accent) => {
-  const s = skyFor(w);
-  const base = `linear-gradient(${angle}deg, ${s.from} 0%, ${s.to} 100%)`;
-  // Optional soft glow in the risk colour, like Apple Weather's sun/moon bloom.
-  return accent ? `radial-gradient(120% 45% at 50% 0%, ${accent}40 0%, transparent 70%), ${base}` : base;
-};
-
 export function timeAgo(date, now = Date.now()) {
   if (!date) return '—';
   const s = Math.max(0, Math.round((now - new Date(date).getTime()) / 1000));
@@ -93,9 +71,9 @@ export function timeAgo(date, now = Date.now()) {
   return `${Math.floor(m / 60)} h ago`;
 }
 
-export const COMPONENT_META = {
-  weather: { label: 'Live weather', icon: 'cloud' },
-  road: { label: 'Road & location', icon: 'road' },
-  traffic: { label: 'Live traffic', icon: 'car' },
-  model: { label: 'ML model', icon: 'brain' },
-};
+// User-facing parts of the score (the ML baseline is intentionally not shown in the UI).
+export const PARTS = [
+  { key: 'weather', label: 'Weather', icon: 'cloud' },
+  { key: 'road', label: 'Road & location', icon: 'road' },
+  { key: 'traffic', label: 'Traffic', icon: 'car' },
+];

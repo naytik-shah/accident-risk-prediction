@@ -18,7 +18,8 @@ export function boundsOf(rings) {
 
 const LUT = Array.from({ length: 101 }, (_, i) => rampRGB(i));
 
-export function renderSurface({ points, rings, width = 420, power = 2, smoothing = 0.12, alpha = 1 }) {
+// `alphaFor(v)` → 0..1 opacity per pixel, so calm areas stay quiet and hotspots pop.
+export function renderSurface({ points, rings, width = 420, power = 2, smoothing = 0.12, alphaFor = () => 1 }) {
   const [[s, w], [n, e]] = boundsOf(rings);
   const yN = merc(n);
   const yS = merc(s);
@@ -47,12 +48,13 @@ export function renderSurface({ points, rings, width = 420, power = 2, smoothing
         num += wt * P[i][2];
         den += wt;
       }
-      const [r, g, b] = LUT[Math.max(0, Math.min(100, Math.round(num / den)))];
+      const v = Math.max(0, Math.min(100, Math.round(num / den)));
+      const [r, g, b] = LUT[v];
       const o = (row * width + col) * 4;
       img.data[o] = r;
       img.data[o + 1] = g;
       img.data[o + 2] = b;
-      img.data[o + 3] = 255 * alpha;
+      img.data[o + 3] = 255 * alphaFor(v);
     }
   }
   ctx.putImageData(img, 0, 0);
