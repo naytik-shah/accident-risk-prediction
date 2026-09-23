@@ -25,14 +25,20 @@ const WORLD = [
   [-85, 180],
 ];
 
-// Stadia "Alidade Smooth" (OSM data): works on localhost without a key;
-// a deployed site needs a free Stadia account.
-const TILES = {
-  light: 'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png',
-  dark: 'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png',
-};
-const ATTRIBUTION =
-  '&copy; <a href="https://stadiamaps.com/">Stadia</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> · border: geoBoundaries';
+// Stadia "Alidade Smooth" (OSM data) works without a key only on localhost or
+// a registered domain. Anywhere else (e.g. a Cloudflare quick tunnel) fall back
+// to standard OpenStreetMap tiles, muted by a CSS filter (.osm-fallback).
+const STADIA_OK = ['localhost', '127.0.0.1'].includes(window.location.hostname) || Boolean(import.meta.env.VITE_STADIA_API_KEY);
+const stadiaKey = import.meta.env.VITE_STADIA_API_KEY ? `?api_key=${import.meta.env.VITE_STADIA_API_KEY}` : '';
+const TILES = STADIA_OK
+  ? {
+      light: `https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png${stadiaKey}`,
+      dark: `https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png${stadiaKey}`,
+    }
+  : { light: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', dark: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' };
+const ATTRIBUTION = STADIA_OK
+  ? '&copy; <a href="https://stadiamaps.com/">Stadia</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> · border: geoBoundaries'
+  : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · border: geoBoundaries';
 
 const GLYPH = {
   Curve: '<path d="M7 21c0-3.5 10-2.5 10-6s-10-2.5-10-6 5-3.5 5-6"/>',
@@ -344,7 +350,13 @@ export default function RiskMap({
         [28, 87],
       ]}
     >
-      <TileLayer key={dark ? 'd' : 'l'} url={dark ? TILES.dark : TILES.light} attribution={ATTRIBUTION} maxZoom={20} detectRetina={false} />
+      <TileLayer
+        key={dark ? 'd' : 'l'}
+        url={dark ? TILES.dark : TILES.light}
+        attribution={ATTRIBUTION}
+        maxZoom={STADIA_OK ? 20 : 19}
+        className={STADIA_OK ? '' : 'osm-fallback'}
+      />
 
       <Pane name="surface" style={{ zIndex: 350 }}>
         {surface && (

@@ -252,3 +252,13 @@ body {
 .leaflet-container.leaflet-dragging {
   cursor: grabbing;
 }
+
+/* OSM fallback tiles (non-localhost without a Stadia key): muted to match Stadia's look */
+.osm-fallback {
+  filter: grayscale(1) brightness(1.05) contrast(0.85);
+}
+@media (prefers-color-scheme: dark) {
+  .osm-fallback {
+    filter: grayscale(1) invert(1) brightness(0.72) contrast(0.9);
+  }
+}
