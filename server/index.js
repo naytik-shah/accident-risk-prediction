@@ -29,7 +29,17 @@ app.use((err, req, res, next) => {
 // Free hosting sleeps idle services: start waking the model service right away.
 wakeModelService();
 
-await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 10000 });
+// Wait for MongoDB instead of crashing (Docker Desktop can take a while after
+// the laptop wakes up).
+for (let attempt = 1; ; attempt++) {
+  try {
+    await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 10000 });
+    break;
+  } catch (err) {
+    console.error(`MongoDB not reachable (attempt ${attempt}): ${err.message} — retrying in 5 s`);
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+}
 await seedLocations();
 app.listen(config.port, () => {
   console.log(`API on http://localhost:${config.port}  (ML: ${config.mlServiceUrl})${existsSync(dist) ? ' · serving client/dist' : ''}`);

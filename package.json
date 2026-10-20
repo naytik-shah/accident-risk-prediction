@@ -9,7 +9,8 @@
     "dev:ml": "cd ml-service && .venv\\Scripts\\python -m uvicorn main:app --port 8000",
     "dev:api": "npm --prefix server run dev",
     "dev:web": "npm --prefix client run dev",
-    "train": "cd notebooks && ..\\ml-service\\.venv\\Scripts\\python -m jupyter nbconvert --to notebook --execute --inplace train_model.ipynb"
+    "train": "cd notebooks && ..\\ml-service\\.venv\\Scripts\\python -m jupyter nbconvert --to notebook --execute --inplace train_model.ipynb",
+    "start": "npm run db && concurrently -k -n ml,api -c magenta,blue \"npm:dev:ml\" \"npm --prefix server start\""
   },
   "devDependencies": {
     "concurrently": "^9.2.1"
