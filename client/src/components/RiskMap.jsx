@@ -236,7 +236,7 @@ const Highways = memo(function Highways({ data, dark, onPick }) {
           eventHandlers={{ click: (e) => onPick({ kind: 'blackspot', data: b, latlng: e.latlng }) }}
         >
           <Tooltip direction="top" className="tip" opacity={1}>
-            Black spot · {b.place} · {b.deaths} deaths 2021–23
+            Black spot · {b.place} · {b.deaths} deaths
           </Tooltip>
         </CircleMarker>
       ))}

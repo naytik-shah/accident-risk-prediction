@@ -36,9 +36,9 @@ export function timeHazard(now = Date.now()) {
     score,
     factors: [
       { key: 'hour', icon: night ? 'moon' : 'sun', short: hourShort, label: `${weekend ? 'Weekend' : 'Weekday'} ${fmtHour(hour)}`,
-        detail: `${h.toFixed(2)}× an average hour for road deaths in Mumbai (2019–23)`, points: r1(score * hShare) },
+        detail: `${h.toFixed(2)}× an average hour for road deaths in Mumbai`, points: r1(score * hShare) },
       { key: 'month', icon: 'chart', short: m >= 1.1 ? `${MONTHS[month]}'s crash record` : 'the season', label: MONTHS[month],
-        detail: `${m.toFixed(2)}× an average month for fatal crashes in Mumbai (2022–23)`, points: r1(score * (1 - hShare)) },
+        detail: `${m.toFixed(2)}× an average month for fatal crashes in Mumbai`, points: r1(score * (1 - hShare)) },
     ].filter((f) => f.points > 0),
     hourRel: h,
     monthRel: m,

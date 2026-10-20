@@ -54,7 +54,7 @@ export default function HighwayCard({ pick, highways, onClose }) {
         {head('warning', data.place, `${route?.short ?? ''} · official black spot · ${data.unit.toLowerCase()}`, '#ff453a')}
         <div className="mt-3.5 flex items-baseline gap-2">
           <span className="mono text-[34px] leading-none font-medium tracking-[-0.04em]">{n(data.deaths)}</span>
-          <span className="t2 text-[12.5px]">deaths in {n(data.crashes)} crashes, 2021–23</span>
+          <span className="t2 text-[12.5px]">deaths in {n(data.crashes)} crashes</span>
         </div>
         <Years years={data.years} />
         <p className="t3 mt-3 text-[11px] leading-snug">

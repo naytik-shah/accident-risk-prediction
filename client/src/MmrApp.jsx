@@ -56,7 +56,7 @@ function SpotRecord({ b, compact }) {
     <div className={compact ? 'mt-3' : 'line border-t px-5 py-4'}>
       {!compact && <h3 className="t3 mb-2.5 text-[10.5px] font-medium tracking-[0.12em] uppercase">Official black spot</h3>}
       <div className="chip grid grid-cols-4 gap-x-2 rounded-xl px-3 py-2 text-[11.5px]">
-        <span className="t3">2021–23</span>
+        <span className="t3" />
         {ys.map((y) => (
           <span key={y} className="t3 mono text-right">
             {y}
@@ -277,7 +277,7 @@ export default function MmrApp({ region, setRegion }) {
             <p className="t2 mt-2.5 flex items-start gap-1.5 text-[11.5px] leading-snug">
               <Icon name="warning" size={13} stroke={2} className="mt-[1px] shrink-0" />
               <span>
-                {near.distanceM} m from the official black spot <span className="text-[var(--text)]">{near.place}</span> ({near.deaths} deaths, 2021–23).
+                {near.distanceM} m from the official black spot <span className="text-[var(--text)]">{near.place}</span> ({near.deaths} deaths).
               </span>
             </p>
           ) : null

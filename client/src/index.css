@@ -17,8 +17,8 @@
   --line: rgba(0, 0, 0, 0.08);
   --line-2: rgba(0, 0, 0, 0.14);
   --text: #111113;
-  --text-2: #6b6b73;
-  --text-3: #a1a1aa;
+  --text-2: #5d5d66;
+  --text-3: #8c8c95;
   --accent: #10b981;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -12px rgba(0, 0, 0, 0.18);
   /* Chart series (validated reference palette, dataviz skill): fixed order, never cycled. */
@@ -36,8 +36,8 @@
     --line: rgba(255, 255, 255, 0.07);
     --line-2: rgba(255, 255, 255, 0.13);
     --text: #f4f4f5;
-    --text-2: #a1a1aa;
-    --text-3: #6b6b73;
+    --text-2: #b2b2ba;
+    --text-3: #85858e;
     --accent: #3ddc97;
     --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px -12px rgba(0, 0, 0, 0.6);
     --series-1: #3987e5;
@@ -60,7 +60,8 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  letter-spacing: -0.011em;
+  letter-spacing: -0.006em;
+  line-height: 1.45;
   overflow: hidden;
 }
 
@@ -273,3 +274,13 @@ body {
     filter: grayscale(1) invert(1) brightness(0.72) contrast(0.9);
   }
 }
+
+/* Type refinement (colours untouched): the smallest sizes come up a notch so nothing reads as fine print,
+   uppercase captions are calmer (less spaced), and secondary text has better contrast (tokens above). */
+.text-\[10px\] { font-size: 11px; }
+.text-\[10\.5px\] { font-size: 11.5px; }
+.text-\[11px\] { font-size: 12px; }
+.text-\[11\.5px\] { font-size: 12.5px; }
+.text-\[12px\] { font-size: 12.5px; }
+.text-\[12\.5px\] { font-size: 13px; }
+.tracking-\[0\.12em\] { letter-spacing: 0.05em; }

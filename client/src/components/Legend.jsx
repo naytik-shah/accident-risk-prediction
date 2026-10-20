@@ -15,7 +15,7 @@ export default function Legend({ mode, large, className = '', scope }) {
           {mode === 'districts' ? 'Road deaths per lakh' : mode === 'areas' ? 'Road-layout risk (model)' : mode === 'landslide' ? 'Landslide risk' : 'Accident risk'}
         </span>
         <span className="t3 text-[10.5px]">
-          {scope ?? (mode === 'districts' ? '2022 · official' : mode === 'landslide' ? 'ghat zones + tapped hills' : 'live · statewide')}
+          {scope ?? (mode === 'districts' ? 'official' : mode === 'landslide' ? 'ghat zones + tapped hills' : 'live · statewide')}
         </span>
       </div>
       {/* District colours use deaths-per-lakh × 4, so 0–20/lakh spans ramp 0–80. */}

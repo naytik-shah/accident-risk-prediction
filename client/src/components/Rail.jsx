@@ -62,7 +62,7 @@ function DistrictList({ districts, selectedDistrict, onDistrictSelect }) {
   return (
     <>
       <div className="px-2.5 pt-1">
-        <div className="t3 text-[10.5px] font-medium tracking-[0.12em] uppercase">Maharashtra · road deaths 2022</div>
+        <div className="t3 text-[10.5px] font-medium tracking-[0.12em] uppercase">Maharashtra · road deaths</div>
         <div className="mt-1 flex items-baseline gap-2">
           <span className="mono text-[44px] leading-none font-medium tracking-[-0.05em]">{deaths ? deaths.toLocaleString('en-IN') : '–'}</span>
         </div>

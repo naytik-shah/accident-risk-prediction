@@ -167,7 +167,7 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
             <Section title="Area history">
               <div className="flex items-baseline gap-2">
                 <span className="mono text-[28px] leading-none font-medium tracking-[-0.04em]">{s.district.deathsPerLakh}</span>
-                <span className="t2 text-[12.5px]">road deaths per lakh people · {s.district.name}, 2022</span>
+                <span className="t2 text-[12.5px]">road deaths per lakh people · {s.district.name}</span>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 <Stat label="Deaths" value={s.district.deaths.toLocaleString('en-IN')} />

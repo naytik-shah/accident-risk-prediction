@@ -49,8 +49,8 @@ export default function AreaCard({ area: a, stats, spots, onClose, onSpot }) {
       </p>
 
       <div className="mt-3 grid grid-cols-2 gap-1.5">
-        <Stat label="Black spots 2021–23" value={spots.length} sub={`${n(deaths)} deaths`} />
-        <Stat label="Police unit, 2022" value={`${n(a.unitDeaths2022)} deaths`} sub={`${n(a.unitCrashes2022)} crashes`} />
+        <Stat label="Black spots" value={spots.length} sub={`${n(deaths)} deaths`} />
+        <Stat label="Police unit" value={`${n(a.unitDeaths2022)} deaths`} sub={`${n(a.unitCrashes2022)} crashes`} />
       </div>
 
       {top.length > 0 && (

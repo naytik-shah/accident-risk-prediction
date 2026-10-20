@@ -90,7 +90,7 @@ const SpotPins = memo(function SpotPins({ spots, scores, selectedSlug, onSelect 
         >
           {loc.slug !== selectedSlug && (
             <Tooltip direction="top" offset={[0, -20]} className="tip" opacity={1}>
-              {loc.name} · {loc.blackspot.deaths} deaths 2021–23{loc.blackspot.approx ? ' · location approximate' : ''}
+              {loc.name} · {loc.blackspot.deaths} deaths{loc.blackspot.approx ? ' · location approximate' : ''}
             </Tooltip>
           )}
         </Marker>

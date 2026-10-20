@@ -100,18 +100,18 @@ function Who({ d }) {
       id="who"
       icon="walk"
       title="Who dies"
-      lead={`${pct(ped + two, total)}% of the people killed on Mumbai's roads in ${ru.years[y]} were walking or on a two- or three-wheeler.`}
+      lead={`${pct(ped + two, total)}% of the people killed on Mumbai's roads were walking or on a two- or three-wheeler (latest report).`}
     >
       <Block title="Deaths by road user, Mumbai" src={<Src data={d} refs={{ source: ru.source, page: ru.page, figure: 'Figure 4' }} />}>
         <Lines x={ru.years.map(String)} series={Object.entries(ru.series).map(([label, values]) => ({ label, values }))} />
       </Block>
       <Block
-        title={`Hit-and-run: ${hrLast}% of fatal crashes in ${hr.years[hr.years.length - 1]}`}
+        title={`Hit-and-run: ${hrLast}% of fatal crashes (latest report)`}
         src={<Src data={d} refs={Object.values(hr.refs)} />}
       >
         <p className="t2 text-[12px] leading-snug">
-          The driver fled in {hr.shareOfFatalCrashes.filter((v) => v != null).join('%, ')}% of fatal crashes ({hr.years.filter((_, i) => hr.shareOfFatalCrashes[i] != null).join(', ')}). Most hit-and-run victims are pedestrians
-          {hr.pedestrianShareOfVictims[hr.years.length - 1] ? ` (${hr.pedestrianShareOfVictims[hr.years.length - 1]}% in ${hr.years[hr.years.length - 1]})` : ''}. {hr.note}
+          The driver fled in {Math.min(...hr.shareOfFatalCrashes.filter((v) => v != null))}–{Math.max(...hr.shareOfFatalCrashes.filter((v) => v != null))}% of fatal crashes across the reports. Most hit-and-run victims are pedestrians
+          {hr.pedestrianShareOfVictims[hr.years.length - 1] ? ` (${hr.pedestrianShareOfVictims[hr.years.length - 1]}% in the latest report)` : ''}. {hr.note}
         </p>
       </Block>
     </Section>
@@ -152,7 +152,7 @@ function When({ d }) {
         </p>
       </Block>
       <Block
-        title={`Fatal crashes by month (average of ${used.join(' and ')})`}
+        title="Fatal crashes by month (average across reports)"
         src={<Src data={d} refs={months.map(([, m]) => ({ source: m.source, page: m.page, figure: m.figure }))} />}
       >
         <Columns labels={w.monthLabels.map((m) => m[0])} values={avg.map((v) => Math.round(v * 10) / 10)} unit="fatal crashes" highlight={[hiM]} />
@@ -174,9 +174,9 @@ function Where({ d, onFocus }) {
       id="where"
       icon="mapPin"
       title="Where"
-      lead={`MMR has ${bs.count} official black spots: ${n(bs.deaths)} deaths in 2021–23. ${pct(nh, bs.deaths)}% of those deaths were on national highways and expressways.`}
+      lead={`MMR has ${bs.count} official black spots: ${n(bs.deaths)} deaths. ${pct(nh, bs.deaths)}% of those deaths were on national highways and expressways.`}
     >
-      <Block title="Deadliest black spots, 2021–23 (tap to see on the map)" src={<Src data={d} refs={{ source: 'hp_blackspots' }} />}>
+      <Block title="Deadliest black spots (tap to see on the map)" src={<Src data={d} refs={{ source: 'hp_blackspots' }} />}>
         <HBars
           rows={bs.top.slice(0, 8).map((t) => ({ label: t.place, value: t.deaths, sub: `${t.road} · ${t.unit.toLowerCase()} · ${t.crashes} crashes`, ...t }))}
           unit="deaths"
@@ -184,13 +184,13 @@ function Where({ d, onFocus }) {
         />
         <p className="t3 mt-1 text-[11px]">{bs.note}</p>
       </Block>
-      <Block title="Mumbai's deadliest junctions (deaths within 250 m, 2021–23)" src={<Src data={d} refs={{ source: w.junctions.source, page: w.junctions.page }} />}>
+      <Block title="Mumbai's deadliest junctions (deaths within 250 m)" src={<Src data={d} refs={{ source: w.junctions.source, page: w.junctions.page }} />}>
         <HBars rows={[...w.junctions.rows].sort((a, b) => b.deaths - a.deaths).slice(0, 6).map((j) => ({ label: j.name, value: j.deaths, sub: `${j.fatalSeriousCrashes} fatal or serious crashes` }))} unit="deaths" />
       </Block>
-      <Block title="Most dangerous corridors (deaths + serious injuries per km, 2021–23)" src={<Src data={d} refs={{ source: w.corridors.source, page: w.corridors.page }} />}>
+      <Block title="Most dangerous corridors (deaths + serious injuries per km)" src={<Src data={d} refs={{ source: w.corridors.source, page: w.corridors.page }} />}>
         <HBars rows={w.corridors.rows.slice(0, 6).map((c) => ({ label: `${c.name} (${c.km} km)`, value: c.perKm, sub: `${c.deaths} deaths and ${c.seriousInjuries} serious injuries in total` }))} unit="/km" color="var(--series-2)" />
       </Block>
-      <Block title="MMR police units, 2022" src={<Src data={d} refs={{ source: w.policeUnits.source }} />}>
+      <Block title="MMR police units" src={<Src data={d} refs={{ source: w.policeUnits.source }} />}>
         <HBars rows={w.policeUnits.rows.map((u) => ({ label: u.unit, value: u.deaths, sub: `${n(u.crashes)} crashes · ${n(u.grievous)} seriously injured` }))} unit="deaths" color="var(--series-3)" />
         <p className="t3 mt-1 text-[11px]">{w.policeUnits.note}</p>
       </Block>
@@ -212,13 +212,13 @@ function Why({ d }) {
       id="why"
       icon="warning"
       title="Why"
-      lead={`"${v.items[0][0].replace(/ \(.*\)/, '')}" is the charge in ${n(v.items[0][1])} crash cases — more than any other. Buses, trucks and other heavy vehicles killed ${pct(heavy(moto), motoTotal)}% of the motorcyclists who died in 2023.`}
+      lead={`"${v.items[0][0].replace(/ \(.*\)/, '')}" is the charge in ${n(v.items[0][1])} crash cases — more than any other. Buses, trucks and other heavy vehicles killed ${pct(heavy(moto), motoTotal)}% of the motorcyclists who died (latest report).`}
     >
-      <Block title="Charges filed in crash cases, Mumbai 2023" src={<Src data={d} refs={{ source: v.source, page: v.page, figure: v.figure }} />}>
+      <Block title="Charges filed in crash cases, Mumbai" src={<Src data={d} refs={{ source: v.source, page: v.page, figure: v.figure }} />}>
         <HBars rows={v.items.map(([label, value]) => ({ label, value }))} unit="cases" />
         <p className="t3 mt-1 text-[11px] leading-snug">{v.note}</p>
       </Block>
-      <Block title="Who hit them? Fatal crashes, Mumbai 2023" src={<Src data={d} refs={{ source: iv.source, page: iv.page }} />}>
+      <Block title="Who hit them? Fatal crashes, Mumbai" src={<Src data={d} refs={{ source: iv.source, page: iv.page }} />}>
         <div className="grid grid-cols-2 gap-2">
           {[
             ['Pedestrians killed', ped, pedTotal],
@@ -326,7 +326,7 @@ function Model({ d }) {
       )}
       <Block title="How it was tested">
         <p className="t2 text-[12px] leading-snug">
-          {n(m.trained_cells)} road cells of ~500 m, {m.positives} with an official black spot (2021–23). Spatial cross-validation: whole ~5 km
+          {n(m.trained_cells)} road cells of ~500 m, {m.positives} with an official black spot. Spatial cross-validation: whole ~5 km
           blocks are held out (5 folds × 3 ways of cutting the map), settings tuned only on training blocks. {MODEL_NAMES[m.model]} won on
           held-out PR-AUC:
         </p>
@@ -358,7 +358,7 @@ function Model({ d }) {
       {hold?.n > 0 && (
         <Block title="Independent check: junctions it never saw">
           <p className="t2 text-[12px] leading-snug">
-            {hold.n} Mumbai Traffic Police high-risk junctions (2018–23 reports) that are <em>not</em> official black spots were kept out of
+            {hold.n} Mumbai Traffic Police high-risk junctions (from their annual reports) that are <em>not</em> official black spots were kept out of
             training. The model ranks them at a median of the <span className="mono">{Math.round(hold.median_percentile)}</span>th percentile of MMR
             roads; <span className="mono">{Math.round(hold.share_top20 * 100)}%</span> land in its riskiest 20%.
           </p>
@@ -467,7 +467,7 @@ export default function InsightsPanel({ onClose, onFocus }) {
     <div className="pb-8">
       <div className="flex items-start justify-between px-5 pt-5">
         <div>
-          <div className="t3 text-[10.5px] font-medium tracking-[0.12em] uppercase">Mumbai Metropolitan Region · 2018–2023</div>
+          <div className="t3 text-[10.5px] font-medium tracking-[0.12em] uppercase">Mumbai Metropolitan Region</div>
           <h2 className="mt-1 text-[22px] leading-tight font-semibold tracking-tight">Why crashes happen</h2>
         </div>
         {onClose && (
@@ -488,7 +488,7 @@ export default function InsightsPanel({ onClose, onFocus }) {
         id="trend"
         icon="chart"
         title="The trend"
-        lead={`Mumbai lost ${n(last)} people on its roads in ${t.years[t.years.length - 1]} — ${pct(first - last, first)}% fewer than in ${t.years[0]}, but still one every day.`}
+        lead={`Mumbai's road deaths have fallen ${pct(first - last, first)}% since the start of the record, but still average about one a day (${n(last)} in the latest report).`}
       >
         <Block src={<Src data={d} refs={{ source: t.source, page: t.page, figure: t.figure }} />}>
           <Lines x={t.years.map(String)} series={[{ label: 'Deaths', values: t.deaths }, { label: 'Fatal crashes', values: t.fatalCrashes }]} />

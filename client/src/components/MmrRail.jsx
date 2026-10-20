@@ -28,7 +28,7 @@ function SpotRow({ loc, snap, selected, onSelect }) {
       <div className="min-w-0 flex-1">
         <div className="truncate text-[13.5px] font-medium">{loc.name}</div>
         <div className="t3 truncate text-[11.5px]">
-          {b.areaName || b.unit.toLowerCase()} · {b.deaths} deaths 2021–23{b.approx ? ' · approx.' : ''}
+          {b.areaName || b.unit.toLowerCase()} · {b.deaths} deaths{b.approx ? ' · approx.' : ''}
         </div>
       </div>
       <span className="mono text-[13px] font-medium">{score == null ? '–' : Math.round(score)}</span>
