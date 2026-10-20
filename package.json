@@ -10,7 +10,9 @@
     "dev:api": "npm --prefix server run dev",
     "dev:web": "npm --prefix client run dev",
     "train": "cd notebooks && ..\\ml-service\\.venv\\Scripts\\python -m jupyter nbconvert --to notebook --execute --inplace train_model.ipynb",
-    "start": "npm run db && concurrently -k -n ml,api -c magenta,blue \"npm:dev:ml\" \"npm --prefix server start\""
+    "start": "npm run db && concurrently -k -n ml,api -c magenta,blue \"npm:dev:ml\" \"npm --prefix server start\"",
+    "train:mmr": "cd notebooks && ..\\ml-service\\.venv\\Scripts\\python py_to_ipynb.py train_mmr_model.py train_mmr_model.ipynb && ..\\ml-service\\.venv\\Scripts\\python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 train_mmr_model.ipynb",
+    "data:mmr": "cd server\\data\\mmr && ..\\..\\..\\ml-service\\.venv\\Scripts\\python -I build_cells.py && ..\\..\\..\\ml-service\\.venv\\Scripts\\python -I build_insights.py && ..\\..\\..\\ml-service\\.venv\\Scripts\\python -I build_highways.py"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

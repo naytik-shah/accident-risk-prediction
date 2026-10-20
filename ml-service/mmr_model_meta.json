@@ -1,0 +1,954 @@
+{
+ "model": "logreg",
+ "params": {
+  "clf__C": 0.03
+ },
+ "features": [
+  "len_motorway",
+  "len_trunk",
+  "len_primary",
+  "len_secondary",
+  "len_tertiary",
+  "len_minor",
+  "top_class",
+  "lanes_max",
+  "speed_mean",
+  "divided_share",
+  "bridge_m",
+  "curvature",
+  "gradient",
+  "junctions",
+  "arterial_junctions",
+  "signals",
+  "crossings",
+  "bus_stops",
+  "shops",
+  "schools_hospitals",
+  "station_km",
+  "trunk_km",
+  "landuse_commercial",
+  "landuse_industrial",
+  "road_m",
+  "junctions_n",
+  "arterial_junctions_n",
+  "signals_n",
+  "crossings_n",
+  "bus_stops_n",
+  "shops_n",
+  "schools_hospitals_n",
+  "len_motorway_n",
+  "len_trunk_n",
+  "len_primary_n",
+  "len_secondary_n",
+  "road_m_n"
+ ],
+ "featureDesc": {
+  "len_motorway": "Motorway / expressway length in the cell (m)",
+  "len_trunk": "Trunk road length (m) \u2014 national highways and main arterials",
+  "len_primary": "Primary road length (m)",
+  "len_secondary": "Secondary road length (m)",
+  "len_tertiary": "Tertiary road length (m)",
+  "len_minor": "Minor / residential street length (m)",
+  "top_class": "Highest road class in the cell (0 residential \u2026 5 motorway)",
+  "lanes_max": "Most lanes on any road in the cell",
+  "speed_mean": "Length-weighted speed limit (km/h; OSM tag or class default)",
+  "divided_share": "Share of main-road length that is a divided (one-way) carriageway",
+  "bridge_m": "Main-road length on bridges or flyovers (m)",
+  "curvature": "Turning of main roads (degrees per km)",
+  "gradient": "Terrain slope across the cell (%)",
+  "junctions": "Road junctions (3+ ways meeting)",
+  "arterial_junctions": "Junctions where two main roads meet",
+  "signals": "Traffic signals",
+  "crossings": "Marked pedestrian crossings",
+  "bus_stops": "Bus stops",
+  "shops": "Shops",
+  "schools_hospitals": "Schools, colleges and hospitals",
+  "station_km": "Distance to the nearest railway station (km)",
+  "trunk_km": "Distance to the nearest motorway or trunk road (km)",
+  "landuse_commercial": "Share of the cell that is commercial / retail land",
+  "landuse_industrial": "Share of the cell that is industrial land",
+  "road_m": "Total road length (m)",
+  "junctions_n": "Road junctions (3+ ways meeting), this cell and its 8 neighbours",
+  "arterial_junctions_n": "Junctions where two main roads meet, this cell and its 8 neighbours",
+  "signals_n": "Traffic signals, this cell and its 8 neighbours",
+  "crossings_n": "Marked pedestrian crossings, this cell and its 8 neighbours",
+  "bus_stops_n": "Bus stops, this cell and its 8 neighbours",
+  "shops_n": "Shops, this cell and its 8 neighbours",
+  "schools_hospitals_n": "Schools, colleges and hospitals, this cell and its 8 neighbours",
+  "len_motorway_n": "Motorway / expressway length in the cell (m), this cell and its 8 neighbours",
+  "len_trunk_n": "Trunk road length (m) \u2014 national highways and main arterials, this cell and its 8 neighbours",
+  "len_primary_n": "Primary road length (m), this cell and its 8 neighbours",
+  "len_secondary_n": "Secondary road length (m), this cell and its 8 neighbours",
+  "road_m_n": "Total road length (m), this cell and its 8 neighbours"
+ },
+ "trained_cells": 13595,
+ "positives": 101,
+ "base_rate": 0.007429201912467819,
+ "excluded_cells": 33,
+ "holdout_cells": 14,
+ "cv": {
+  "scheme": "nested StratifiedGroupKFold, 5 outer x 3 block offsets, 3 inner; ~5 km blocks",
+  "results": {
+   "logreg": {
+    "roc_auc": [
+     0.9534735154262425,
+     0.000503598507242441
+    ],
+    "pr_auc": [
+     0.182670849108024,
+     0.00832603529865679
+    ],
+    "recall_top10": [
+     0.8580858085808581,
+     0.012348704246778695
+    ],
+    "precision_at_k": [
+     0.21452145214521454,
+     0.01682844723958014
+    ],
+    "brier": [
+     0.006635076062588358,
+     2.1351971526056285e-05
+    ]
+   },
+   "random_forest": {
+    "roc_auc": [
+     0.9476775156395142,
+     0.005428767687201738
+    ],
+    "pr_auc": [
+     0.16299200478812417,
+     0.005651028097712248
+    ],
+    "recall_top10": [
+     0.8481848184818482,
+     0.012348704246778695
+    ],
+    "precision_at_k": [
+     0.19801980198019806,
+     2.7755575615628914e-17
+    ],
+    "brier": [
+     0.006779273608155215,
+     1.3626698072277463e-05
+    ]
+   },
+   "gradient_boosting": {
+    "roc_auc": [
+     0.9477171372094969,
+     0.00252231703141231
+    ],
+    "pr_auc": [
+     0.1369305608491613,
+     0.008232981799027605
+    ],
+    "recall_top10": [
+     0.8151815181518153,
+     0.012348704246778646
+    ],
+    "precision_at_k": [
+     0.16501650165016502,
+     0.012348704246778686
+    ],
+    "brier": [
+     0.006854525778825821,
+     3.8885889313398975e-05
+    ]
+   }
+  }
+ },
+ "leave_one_unit_out": {
+  "M-B-V-V": {
+   "roc_auc": 0.9262428687856561,
+   "pr_auc": 0.08902547013020103,
+   "recall_top10": 0.75,
+   "precision_at_k": 0.125,
+   "positives": 8,
+   "cells": 1235
+  },
+  "MUMBAI CITY": {
+   "roc_auc": 0.9149631566436891,
+   "pr_auc": 0.25176737328745286,
+   "recall_top10": 0.6785714285714286,
+   "precision_at_k": 0.2857142857142857,
+   "positives": 28,
+   "cells": 1230
+  },
+  "NAVI MUMBAI": {
+   "roc_auc": 0.8886755555555554,
+   "pr_auc": 0.1718964467686253,
+   "recall_top10": 0.5666666666666667,
+   "precision_at_k": 0.16666666666666666,
+   "positives": 30,
+   "cells": 1905
+  },
+  "RAIGAD": {
+   "roc_auc": 0.9835526315789473,
+   "pr_auc": 0.09466982590284113,
+   "recall_top10": 1.0,
+   "precision_at_k": 0.0,
+   "positives": 12,
+   "cells": 3812
+  },
+  "THANE CITY": {
+   "roc_auc": 0.9103668625549153,
+   "pr_auc": 0.2774149877629479,
+   "recall_top10": 0.7647058823529411,
+   "precision_at_k": 0.29411764705882354,
+   "positives": 17,
+   "cells": 1048
+  },
+  "THANE RURAL": {
+   "roc_auc": 0.9787669480685597,
+   "pr_auc": 0.12180887891879916,
+   "recall_top10": 1.0,
+   "precision_at_k": 0.16666666666666666,
+   "positives": 6,
+   "cells": 2612
+  }
+ },
+ "holdout_check": {
+  "n": 14,
+  "median_percentile": 97.17416801055563,
+  "share_top10": 0.8571428571428571,
+  "share_top20": 0.8571428571428571,
+  "percentiles": [
+   74.0,
+   76.4,
+   93.4,
+   95.8,
+   96.1,
+   96.2,
+   97.2,
+   97.2,
+   97.4,
+   97.5,
+   97.8,
+   98.1,
+   98.5,
+   99.9
+  ]
+ },
+ "importance": [
+  {
+   "feature": "arterial_junctions",
+   "importance": 0.06586720768427343,
+   "desc": "Junctions where two main roads meet"
+  },
+  {
+   "feature": "len_primary",
+   "importance": 0.03592996917098186,
+   "desc": "Primary road length (m)"
+  },
+  {
+   "feature": "len_trunk",
+   "importance": 0.0288885623712723,
+   "desc": "Trunk road length (m) \u2014 national highways and main arterials"
+  },
+  {
+   "feature": "top_class",
+   "importance": 0.021741721053809327,
+   "desc": "Highest road class in the cell (0 residential \u2026 5 motorway)"
+  },
+  {
+   "feature": "divided_share",
+   "importance": 0.01951996375828833,
+   "desc": "Share of main-road length that is a divided (one-way) carriageway"
+  },
+  {
+   "feature": "trunk_km",
+   "importance": 0.018491855772077043,
+   "desc": "Distance to the nearest motorway or trunk road (km)"
+  },
+  {
+   "feature": "bridge_m",
+   "importance": 0.018386906909948583,
+   "desc": "Main-road length on bridges or flyovers (m)"
+  },
+  {
+   "feature": "shops_n",
+   "importance": 0.018244158425050446,
+   "desc": "Shops, this cell and its 8 neighbours"
+  },
+  {
+   "feature": "bus_stops_n",
+   "importance": 0.017523242125897853,
+   "desc": "Bus stops, this cell and its 8 neighbours"
+  },
+  {
+   "feature": "crossings",
+   "importance": 0.014780214624264487,
+   "desc": "Marked pedestrian crossings"
+  },
+  {
+   "feature": "road_m_n",
+   "importance": 0.012235290704249443,
+   "desc": "Total road length (m), this cell and its 8 neighbours"
+  },
+  {
+   "feature": "schools_hospitals_n",
+   "importance": 0.01111682021062888,
+   "desc": "Schools, colleges and hospitals, this cell and its 8 neighbours"
+  },
+  {
+   "feature": "signals",
+   "importance": 0.009495767416060029,
+   "desc": "Traffic signals"
+  },
+  {
+   "feature": "len_secondary_n",
+   "importance": 0.006749821676352413,
+   "desc": "Secondary road length (m), this cell and its 8 neighbours"
+  },
+  {
+   "feature": "len_minor",
+   "importance": 0.005676388999094447,
+   "desc": "Minor / residential street length (m)"
+  },
+  {
+   "feature": "road_m",
+   "importance": 0.004917981412531029,
+   "desc": "Total road length (m)"
+  },
+  {
+   "feature": "bus_stops",
+   "importance": 0.0047101258231711145,
+   "desc": "Bus stops"
+  },
+  {
+   "feature": "shops",
+   "importance": 0.0037868205801342954,
+   "desc": "Shops"
+  },
+  {
+   "feature": "len_tertiary",
+   "importance": 0.003078289206665484,
+   "desc": "Tertiary road length (m)"
+  },
+  {
+   "feature": "len_secondary",
+   "importance": 0.0028275846662979415,
+   "desc": "Secondary road length (m)"
+  },
+  {
+   "feature": "speed_mean",
+   "importance": 0.0011157832013058424,
+   "desc": "Length-weighted speed limit (km/h; OSM tag or class default)"
+  },
+  {
+   "feature": "landuse_commercial",
+   "importance": 0.0009811460221220997,
+   "desc": "Share of the cell that is commercial / retail land"
+  },
+  {
+   "feature": "curvature",
+   "importance": 0.000658781223893099,
+   "desc": "Turning of main roads (degrees per km)"
+  },
+  {
+   "feature": "arterial_junctions_n",
+   "importance": -0.00019942426991883454,
+   "desc": "Junctions where two main roads meet, this cell and its 8 neighbours"
+  },
+  {
+   "feature": "signals_n",
+   "importance": -0.0002928013237157318,
+   "desc": "Traffic signals, this cell and its 8 neighbours"
+  },
+  {
+   "feature": "station_km",
+   "importance": -0.00032186746500826376,
+   "desc": "Distance to the nearest railway station (km)"
+  },
+  {
+   "feature": "len_motorway",
+   "importance": -0.00033644693646537704,
+   "desc": "Motorway / expressway length in the cell (m)"
+  },
+  {
+   "feature": "gradient",
+   "importance": -0.0005287046555553271,
+   "desc": "Terrain slope across the cell (%)"
+  },
+  {
+   "feature": "junctions_n",
+   "importance": -0.0012920742264730877,
+   "desc": "Road junctions (3+ ways meeting), this cell and its 8 neighbours"
+  },
+  {
+   "feature": "len_motorway_n",
+   "importance": -0.0014781815387377622,
+   "desc": "Motorway / expressway length in the cell (m), this cell and its 8 neighbours"
+  },
+  {
+   "feature": "schools_hospitals",
+   "importance": -0.0016856877149219202,
+   "desc": "Schools, colleges and hospitals"
+  },
+  {
+   "feature": "landuse_industrial",
+   "importance": -0.0018888492051152817,
+   "desc": "Share of the cell that is industrial land"
+  },
+  {
+   "feature": "len_primary_n",
+   "importance": -0.002151508919672936,
+   "desc": "Primary road length (m), this cell and its 8 neighbours"
+  },
+  {
+   "feature": "len_trunk_n",
+   "importance": -0.002857950130488263,
+   "desc": "Trunk road length (m) \u2014 national highways and main arterials, this cell and its 8 neighbours"
+  },
+  {
+   "feature": "crossings_n",
+   "importance": -0.003429133481831141,
+   "desc": "Marked pedestrian crossings, this cell and its 8 neighbours"
+  },
+  {
+   "feature": "junctions",
+   "importance": -0.005117538230949415,
+   "desc": "Road junctions (3+ ways meeting)"
+  },
+  {
+   "feature": "lanes_max",
+   "importance": -0.017014983303015714,
+   "desc": "Most lanes on any road in the cell"
+  }
+ ],
+ "partial_dependence": [
+  {
+   "feature": "arterial_junctions",
+   "desc": "Junctions where two main roads meet",
+   "x": [
+    0.0,
+    0.7368421052631579,
+    1.4736842105263157,
+    2.2105263157894735,
+    2.9473684210526314,
+    3.6842105263157894,
+    4.421052631578947,
+    5.157894736842105,
+    5.894736842105263,
+    6.63157894736842,
+    7.368421052631579,
+    8.105263157894736,
+    8.842105263157894,
+    9.578947368421051,
+    10.31578947368421,
+    11.052631578947368,
+    11.789473684210526,
+    12.526315789473683,
+    13.26315789473684,
+    14.0
+   ],
+   "y": [
+    0.0732067929152328,
+    0.09282023687554625,
+    0.10712032083975724,
+    0.11862472939273606,
+    0.12837259670119688,
+    0.13690168412129114,
+    0.14452909356546165,
+    0.15145867102676427,
+    0.15782980381216966,
+    0.16374234129530826,
+    0.16927045889012976,
+    0.17447089436163554,
+    0.17938810279312234,
+    0.18405762307532497,
+    0.18850835552539147,
+    0.19276414957923044,
+    0.1968449392692676,
+    0.2007675735309216,
+    0.20454643528066052,
+    0.20819391099827705
+   ]
+  },
+  {
+   "feature": "len_primary",
+   "desc": "Primary road length (m)",
+   "x": [
+    0.0,
+    61.77336336842105,
+    123.5467267368421,
+    185.32009010526315,
+    247.0934534736842,
+    308.86681684210527,
+    370.6401802105263,
+    432.4135435789474,
+    494.1869069473684,
+    555.9602703157894,
+    617.7336336842105,
+    679.5069970526316,
+    741.2803604210526,
+    803.0537237894737,
+    864.8270871578948,
+    926.6004505263157,
+    988.3738138947368,
+    1050.1471772631578,
+    1111.920540631579,
+    1173.693904
+   ],
+   "y": [
+    0.09482471974280117,
+    0.1346975353735493,
+    0.14228341376612325,
+    0.1469023389468226,
+    0.15026198034498167,
+    0.15291599991805563,
+    0.1551162576649557,
+    0.15699921300269276,
+    0.15864734285821602,
+    0.16011440563816765,
+    0.16143743980559397,
+    0.162643074164577,
+    0.16375111074937498,
+    0.16477668460391193,
+    0.16573162993202178,
+    0.1666253791842209,
+    0.1674655747527865,
+    0.16825849707406013,
+    0.16900937163025395,
+    0.1697225938287604
+   ]
+  },
+  {
+   "feature": "len_trunk",
+   "desc": "Trunk road length (m) \u2014 national highways and main arterials",
+   "x": [
+    0.0,
+    63.31274063157894,
+    126.62548126315788,
+    189.9382218947368,
+    253.25096252631576,
+    316.5637031578947,
+    379.8764437894736,
+    443.1891844210526,
+    506.5019250526315,
+    569.8146656842105,
+    633.1274063157894,
+    696.4401469473684,
+    759.7528875789473,
+    823.0656282105263,
+    886.3783688421051,
+    949.6911094736842,
+    1013.003850105263,
+    1076.316590736842,
+    1139.629331368421,
+    1202.9420719999998
+   ],
+   "y": [
+    0.09663725823497668,
+    0.12834422595696313,
+    0.1341131993234852,
+    0.13758478892499487,
+    0.1400901624184966,
+    0.1420575301645003,
+    0.14368062099659082,
+    0.14506394626305144,
+    0.14627044597744596,
+    0.14734101692018656,
+    0.14830375883613367,
+    0.14917882429400794,
+    0.149981165871966,
+    0.15072218864405498,
+    0.1514107934122596,
+    0.15205406204348207,
+    0.15265772296275387,
+    0.15322647642727077,
+    0.1537642274467989,
+    0.15427425616307006
+   ]
+  },
+  {
+   "feature": "top_class",
+   "desc": "Highest road class in the cell (0 residential \u2026 5 motorway)",
+   "x": [
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0
+   ],
+   "y": [
+    0.04770327300309162,
+    0.07820853212264846,
+    0.10122563541241429,
+    0.12026685022212907,
+    0.13686293556298204,
+    0.15180730483089194
+   ]
+  },
+  {
+   "feature": "divided_share",
+   "desc": "Share of main-road length that is a divided (one-way) carriageway",
+   "x": [
+    0.0,
+    0.05263157894736842,
+    0.10526315789473684,
+    0.15789473684210525,
+    0.21052631578947367,
+    0.2631578947368421,
+    0.3157894736842105,
+    0.3684210526315789,
+    0.42105263157894735,
+    0.47368421052631576,
+    0.5263157894736842,
+    0.5789473684210527,
+    0.631578947368421,
+    0.6842105263157894,
+    0.7368421052631579,
+    0.7894736842105263,
+    0.8421052631578947,
+    0.894736842105263,
+    0.9473684210526315,
+    1.0
+   ],
+   "y": [
+    0.06103829833334006,
+    0.06579383101564308,
+    0.07057796318873753,
+    0.07538498647551958,
+    0.08021019639892664,
+    0.08504972842480017,
+    0.08990041637815345,
+    0.0947596702843255,
+    0.09962537136948867,
+    0.10449578236447168,
+    0.10936947148885899,
+    0.11424524862623317,
+    0.11912211228935544,
+    0.123999206048064,
+    0.12887578316923984,
+    0.1337511783037407,
+    0.13862478515020044,
+    0.14349603912752754,
+    0.14836440419316874,
+    0.15322936304907409
+   ]
+  },
+  {
+   "feature": "trunk_km",
+   "desc": "Distance to the nearest motorway or trunk road (km)",
+   "x": [
+    0.061,
+    0.7542383157894736,
+    1.4474766315789471,
+    2.1407149473684206,
+    2.8339532631578943,
+    3.527191578947368,
+    4.220429894736841,
+    4.913668210526315,
+    5.606906526315789,
+    6.300144842105262,
+    6.993383157894736,
+    7.68662147368421,
+    8.379859789473683,
+    9.073098105263156,
+    9.76633642105263,
+    10.459574736842104,
+    11.152813052631577,
+    11.846051368421051,
+    12.539289684210525,
+    13.232527999999999
+   ],
+   "y": [
+    0.15054107899289793,
+    0.12287941629395953,
+    0.10654698428162107,
+    0.09524178924316236,
+    0.08674666426156463,
+    0.08003178555431004,
+    0.07453765578375464,
+    0.06992776460959703,
+    0.06598469368132844,
+    0.06256028362413645,
+    0.059549319896667986,
+    0.056874583822743685,
+    0.054477856795025245,
+    0.05231424877397137,
+    0.050348482300000656,
+    0.04855237766759294,
+    0.046903103344658574,
+    0.045381929402404035,
+    0.043973320660101935,
+    0.0426642647623313
+   ]
+  }
+ ],
+ "lift": [
+  {
+   "cells_pct": 1,
+   "blackspots_pct": 28.71287128712871
+  },
+  {
+   "cells_pct": 2,
+   "blackspots_pct": 41.584158415841586
+  },
+  {
+   "cells_pct": 5,
+   "blackspots_pct": 67.32673267326733
+  },
+  {
+   "cells_pct": 10,
+   "blackspots_pct": 84.15841584158416
+  },
+  {
+   "cells_pct": 15,
+   "blackspots_pct": 94.05940594059405
+  },
+  {
+   "cells_pct": 20,
+   "blackspots_pct": 97.02970297029702
+  },
+  {
+   "cells_pct": 30,
+   "blackspots_pct": 99.00990099009901
+  },
+  {
+   "cells_pct": 40,
+   "blackspots_pct": 99.00990099009901
+  },
+  {
+   "cells_pct": 50,
+   "blackspots_pct": 99.00990099009901
+  },
+  {
+   "cells_pct": 75,
+   "blackspots_pct": 100.0
+  },
+  {
+   "cells_pct": 100,
+   "blackspots_pct": 100.0
+  }
+ ],
+ "score": {
+  "risk_score": "percentile of hotspot_prob among all MMR road cells (0-100)",
+  "quantiles": [
+   3.3082633457036526e-05,
+   9.906521009516844e-05,
+   0.00011320321467141286,
+   0.00012461550897700433,
+   0.00013533126876074416,
+   0.0001439555968808325,
+   0.0001530052142695306,
+   0.00016195778778832503,
+   0.000169989352137283,
+   0.0001774353159043934,
+   0.0001846521032047761,
+   0.00019236242477721664,
+   0.00019808165066271033,
+   0.0002043536129897875,
+   0.0002098912454323511,
+   0.00021574613709203708,
+   0.00022045056710153052,
+   0.00022601283172242093,
+   0.00023063070008139336,
+   0.00023532800829599812,
+   0.0002401688209438483,
+   0.00024454477579149823,
+   0.00025035527366197265,
+   0.00025559904114850975,
+   0.0002605985816730732,
+   0.00026606326192504153,
+   0.0002714249302627694,
+   0.0002754708916877136,
+   0.00027949673998669226,
+   0.0002842386587330295,
+   0.00028874164864274007,
+   0.00029294889087957396,
+   0.0002977861033903974,
+   0.00030249419133272825,
+   0.0003068753472574581,
+   0.00031166873110602877,
+   0.00031567995942757815,
+   0.00032046048837187246,
+   0.0003255046775807512,
+   0.000331370799998782,
+   0.00033470455011420073,
+   0.0003406613465492704,
+   0.0003446610057188557,
+   0.0003494016678791517,
+   0.0003541232586138099,
+   0.0003585847506726852,
+   0.0003641768611315803,
+   0.0003692207631666935,
+   0.0003745581784910906,
+   0.0003803190705720927,
+   0.00038551162733953774,
+   0.00039008629092479727,
+   0.0003953539138967623,
+   0.0004009154437608698,
+   0.0004061484843094551,
+   0.00041086809792713157,
+   0.0004172694775490116,
+   0.00042192576174055634,
+   0.0004267621130723734,
+   0.00043103706456597366,
+   0.00043637760778211007,
+   0.00044142700494085056,
+   0.00044797315266438916,
+   0.0004535343074743738,
+   0.00045881334006046934,
+   0.00046436034509512124,
+   0.00047074062136448226,
+   0.00047663172427060186,
+   0.0004827285398753826,
+   0.0004878214350115002,
+   0.0004940874224069475,
+   0.0004991643474118177,
+   0.0005053882144912803,
+   0.0005104504484657402,
+   0.0005168412890371265,
+   0.0005232958723572607,
+   0.0005293932827683037,
+   0.000535199824376265,
+   0.0005420161131937821,
+   0.0005471892407641658,
+   0.0005527662339617415,
+   0.0005586102225721479,
+   0.0005645846457483901,
+   0.0005707616064416566,
+   0.0005779035838448239,
+   0.0005837848670794107,
+   0.0005919745828015827,
+   0.0005984682887736056,
+   0.0006064382507626165,
+   0.0006148869745293404,
+   0.0006220306820061817,
+   0.0006301677917199338,
+   0.0006382101937179182,
+   0.000646146538016725,
+   0.0006536481924313608,
+   0.0006605077006400816,
+   0.0006687147541435771,
+   0.0006761017983606802,
+   0.0006839758254594727,
+   0.0006919593953451109,
+   0.0007012384018377962,
+   0.0007102727168145502,
+   0.0007223490962255906,
+   0.0007326444704541273,
+   0.0007425503180406365,
+   0.0007546048765526184,
+   0.0007656855942821222,
+   0.0007778922260200575,
+   0.0007894317919308368,
+   0.0008029688094907037,
+   0.0008136420985946878,
+   0.0008301131770582359,
+   0.0008474372533708583,
+   0.0008621538403626628,
+   0.0008738081703064485,
+   0.0008900480343562653,
+   0.0009078140580158591,
+   0.0009245740381208993,
+   0.0009381412484620283,
+   0.000955423104854239,
+   0.0009740035831816893,
+   0.00099334981213465,
+   0.0010150602739531173,
+   0.0010395907711561291,
+   0.0010635217800765058,
+   0.0010826757202743258,
+   0.0011053381304249265,
+   0.0011341302053909388,
+   0.0011632452563787464,
+   0.0011926388438183162,
+   0.0012211006893510254,
+   0.0012506833087441186,
+   0.0012836671470059452,
+   0.001308133597100453,
+   0.0013393859558306874,
+   0.0013673689976451886,
+   0.0014005687273160822,
+   0.0014384885506977607,
+   0.0014774242978719393,
+   0.0015190174864729692,
+   0.0015591023659024753,
+   0.001608622487209938,
+   0.0016598094231538552,
+   0.0017139355845850707,
+   0.0017770428955765788,
+   0.001844160375026569,
+   0.0018998558156852576,
+   0.0019624046898851577,
+   0.0020252835132656194,
+   0.0021219056897012175,
+   0.002227146607179164,
+   0.0023425125570677567,
+   0.0024733390684280455,
+   0.002573016446742153,
+   0.002697824805494106,
+   0.002854377458665045,
+   0.003002392989580957,
+   0.0031881802602476196,
+   0.003380332207077432,
+   0.003556298342456224,
+   0.003775151643725645,
+   0.004064768763629508,
+   0.004282906418106572,
+   0.004564326521470021,
+   0.004928283671561212,
+   0.005380612529511187,
+   0.0058683486301646754,
+   0.006256501018513286,
+   0.006723913512340219,
+   0.007240602270337875,
+   0.0077157268578907385,
+   0.008427492422202844,
+   0.00907813672456431,
+   0.009895878087151564,
+   0.010694150728450773,
+   0.011529247876426762,
+   0.012398806615629924,
+   0.013429182691132238,
+   0.014316508742797409,
+   0.0156585559112487,
+   0.017097605658278524,
+   0.018522018974226315,
+   0.019973438882520907,
+   0.02134641690673322,
+   0.023022602946860343,
+   0.02497676930096735,
+   0.02664559820560892,
+   0.02924785564334553,
+   0.03156458939949037,
+   0.034247328263251255,
+   0.037053643680373095,
+   0.040174995857811834,
+   0.044906945261465256,
+   0.05170321879577279,
+   0.05820878673186195,
+   0.0661988093564963,
+   0.0789537328272055,
+   0.09155806961887644,
+   0.1204761576096139,
+   0.17857960064317407,
+   0.6191857216980655
+  ]
+ },
+ "data": {
+  "cells": "server\\data\\mmr\\cells.json",
+  "built": "2026-10-21",
+  "sources": {
+   "roads": "OpenStreetMap contributors (ODbL), Geofabrik India Western Zone extract",
+   "elevation": "SRTM 90 m via the OpenTopoData public API",
+   "labels": "Highway Traffic Police, Maharashtra: Black Spot 2021-2023 (location-wise)",
+   "holdout": "Mumbai Traffic Police annual road safety reports 2020-2023: high-risk junction tables"
+  }
+ },
+ "history": [
+  {
+   "round": 1,
+   "date": "2026-10-21 01:20",
+   "note": "Round 1: first honest pass (OSM road features, black-spot labels, nested spatial CV).",
+   "model": "logreg",
+   "pr_auc": 0.182670849108024,
+   "roc_auc": 0.9534735154262425,
+   "recall_top10": 0.8580858085808581
+  }
+ ]
+}
