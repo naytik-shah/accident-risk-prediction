@@ -193,6 +193,12 @@ function Districts({ data, onSelect, selectedName, dark }) {
 /** Statewide major highways (TRD §4d): route lines, ~10 km live-risk segments, official black spots. */
 const Highways = memo(function Highways({ data, dark, onPick }) {
   const base = dark ? '#3f3f46' : '#a1a1aa';
+  // One permanent name label per route, on its middle stretch.
+  const labelAt = useMemo(() => {
+    const byRoute = {};
+    data.segments.forEach((sg) => (byRoute[sg.route] ??= []).push(sg.id));
+    return Object.fromEntries(Object.entries(byRoute).map(([r, ids]) => [ids[Math.floor(ids.length / 2)], r]));
+  }, [data.segments]);
   return (
     <>
       {data.features.map((f) => (
@@ -205,10 +211,15 @@ const Highways = memo(function Highways({ data, dark, onPick }) {
           <Polyline
             key={s.id}
             positions={s.coords.map(([x, y]) => [y, x])}
-            pathOptions={{ color, weight: 5, opacity: 0.9, lineCap: 'round' }}
+            pathOptions={{ color, weight: s.route === 'samruddhi' ? 8 : 5, opacity: 0.92, lineCap: 'round' }}
             bubblingMouseEvents={false}
             eventHandlers={{ click: (e) => onPick({ kind: 'segment', data: s, latlng: e.latlng }) }}
           >
+            {labelAt[s.id] && (
+              <Tooltip permanent direction="top" offset={[0, -6]} className="tip" opacity={1}>
+                {s.route === 'samruddhi' ? 'Samruddhi Mahamarg' : data.features.find((x) => x.properties.id === s.route)?.properties.short}
+              </Tooltip>
+            )}
             <Tooltip sticky className="tip" opacity={1}>
               {data.features.find((x) => x.properties.id === s.route)?.properties.short} · {sc == null ? '–' : Math.round(sc)}
             </Tooltip>
