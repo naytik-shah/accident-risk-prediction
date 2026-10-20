@@ -11,6 +11,18 @@ Every score comes with a plain-English explanation of *why*.
 Built as a college PBL project. Stack: **React (Vite) · Express · MongoDB ·
 FastAPI (scikit-learn) · Leaflet + Stadia/OpenStreetMap tiles**.
 
+> **v2 in progress (Oct 2026): focus moves to the Mumbai Metropolitan
+> Region.** After the faculty review, the app will open on MMR with:
+> - a model trained on the official located black spots (2021–23) and
+>   Mumbai Traffic Police high-risk junctions, using OSM road features and
+>   spatial cross-validation
+> - ~35 areas (BMC wards + MMR city corporations)
+> - an in-app "Why crashes happen" analysis of 2019–2024
+>
+> The statewide app below stays as a toggle and gains a major-highways
+> layer. This README describes the current (v1) app; the v2 plan is in
+> [`docs/PRD.md`](docs/PRD.md) and [`docs/TRD.md`](docs/TRD.md) (Part B).
+
 ---
 
 ## Features
