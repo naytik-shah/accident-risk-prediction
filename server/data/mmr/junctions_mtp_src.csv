@@ -1,0 +1,39 @@
+name,report,table,period,deaths,serious_injuries,locate
+Intersection of SV Road and Ram Mandir Road,mtp2023,Blackspot Junctions (p32),2021-2023,4,,pair:Swami Vivekanand Road|Ram Mandir Road
+Worli Seaface Junction,mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,5,,search:Worli Seaface Junction Worli Mumbai
+"WEH near Dattani Park Bus Stop, Kandivali East",mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,4,,search:Dattani Park Kandivali East Mumbai
+Intersection WEH and Thakur Village Road Kandivali East,mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,3,,pair:Western Express Highway|Thakur Village
+"Gundavali Bus Stop, Andheri East",mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,3,,search:Gundavali Andheri East Mumbai
+"Narayan Bodhe Chowk, EEH, Vikhroli East",mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,3,,search:Narayan Bodhe Chowk Vikhroli
+Sonapur Signal Crossing,mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,3,,search:Sonapur Bhandup West Mumbai
+Intersection of LBS Marg and AGLR Ext. Road,mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,2,,pair:Lal Bahadur Shastri Marg|Andheri Ghatkopar Link Road
+Intersection of New Link Road and Yogi Nagar Marg,mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,2,,pair:New Link Road|Yogi Nagar
+Intersection of WEH and Akurli Road,mtp2021,High Risk Junctions (p42),2019-2021,6,19,pair:Western Express Highway|Akurli Road
+Intersection of WEH and Goregaon Mulund Link Road,mtp2021,High Risk Junctions (p42),2019-2021,6,19,pair:Western Express Highway|Goregaon Mulund Link Road
+"King Circle Junction, Matunga",mtp2021,High Risk Junctions (p42),2019-2021,2,18,search:King's Circle Matunga Mumbai
+Intersection of WEH and N.S. Phadake Marg,mtp2021,High Risk Junctions (p42),2019-2021,3,16,pair:Western Express Highway|Phadke
+Intersection of Santacruz Chembur Link Road and LBS Road,mtp2021,High Risk Junctions (p42),2019-2021,8,11,pair:Santacruz Chembur Link Road|Lal Bahadur Shastri Marg
+IIT Main Gate Junction,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,4,,search:IIT Bombay Main Gate Powai
+Intersection of Sant Rohidas Marg and Dharavi Depot,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,3,,search:Dharavi Bus Depot Mumbai
+Intersection of EEH and Goregaon Mulund Link Road,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,3,,pair:Eastern Express Highway|Goregaon Mulund Link Road
+Intersection of Dr. Anandrao Nair Marg and Jehangir Boman Behram Marg,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,pair:Nair|Boman Behram
+"Dr. Kashinath Ghanekar Chowk, Prabhadevi",mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,search:Kashinath Ghanekar Chowk Prabhadevi
+Intersection of Kamlakar Pant Walawalkar Marg and P Tandon Marg,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,pair:Walawalkar|Tandon
+Intersection of WEH and Mathuradas Vasanji Road,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,pair:Western Express Highway|Andheri Kurla Road
+Intersection of Sion Panvel Highway and Eastern Freeway (Shivaji Chowk),mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,pair:Sion Panvel|Eastern Freeway
+"Ovaripada Metro Station Junction, Borivali",mtp2022,Pedestrian hit-and-run junctions (p26),2020-2022,3,,search:Ovaripada metro station
+"Intersection of EEH and Mulund-Airoli Link Road, Mulund East",mtp2020,High Risk Junctions (p30),2018-2020,12,36,pair:Eastern Express Highway|Airoli
+"Intersection of WEH and SD Mandir Road, Bandra East",mtp2020,High Risk Junctions (p30),2018-2020,4,36,pair:Western Express Highway|Mandir Road
+"Intersection of WEH and KC Marg, Bandra West",mtp2020,High Risk Junctions (p30),2018-2020,12,27,pair:Western Express Highway|K C Marg
+"Intersection of EEH and Sion Station Road, Sion East",mtp2020,High Risk Junctions (p30),2018-2020,8,29,pair:Eastern Express Highway|Sion Station Road
+Intersection of VN Purav Marg and Ghatkopar-Mankhurd Link Road,mtp2020,High Risk Junctions (p30),2018-2020,8,20,pair:V N Purav|Ghatkopar Mankhurd Link Road
+"Intersection of WEH and Ananta Kanekar Marg, Bandra East",mtp2020,High Risk Junctions (p30),2018-2020,3,25,pair:Western Express Highway|Kanekar
+"Intersection of Veer Savarkar Marg and Vikhroli Parksite Road No 7",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,4,,search:Vikhroli Parksite Mumbai
+"Intersection of A B Holkar Marg and LBS Marg, Vikhroli",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,4,,pair:Holkar|Lal Bahadur Shastri Marg
+"Intersection of Dr Babasaheb Ambedkar Road and RL Kelkar Road, Sion West",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,4,,pair:Ambedkar Road|Kelkar
+"Chhatrapati Shivaji Maharaj Circle, Govandi East",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,4,,search:Shivaji Maharaj Chowk Govandi Mumbai
+"Intersection of EEH and Postal Colony Road, Chembur",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,3,,pair:Eastern Express Highway|Postal Colony
+"Intersection of SV Road and Gokhale Bridge, Andheri",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,3,,pair:Swami Vivekanand Road|Gokhale
+"Intersection of VN Purav Marg and Ramkrishna Chemburkar Marg, Chembur",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,3,,pair:V N Purav|Chemburkar
+"Intersection of JVLR and Reserved Forces Camp",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,3,,search:SRPF Camp Powai Mumbai
+"Intersection of EEH and VN Purav Marg, Chembur",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,3,,pair:Eastern Express Highway|V N Purav

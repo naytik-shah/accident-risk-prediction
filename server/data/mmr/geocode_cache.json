@@ -1,0 +1,513 @@
+{
+ "SADHANA HOTEL CHINCHOTI BRIDGE, NAIGAON, Palghar, Maharashtra": [],
+ "BAFANE FATA, NAIGAON, Palghar, Maharashtra": [],
+ "DURGA MATA MANDIR, NAIGAON, Palghar, Maharashtra": [],
+ "VASMARYA BRIDGE, NAIGAON, Palghar, Maharashtra": [],
+ "VASHI CREEK BRIDGE BOTH LANE, VASHI, Thane, Maharashtra": [],
+ "VASHI GAON SIGNAL BOTH LANE, VASHI, Thane, Maharashtra": [],
+ "MENDHAVAN, KASA, Palghar, Maharashtra": [],
+ "CHAROTI BRIDGE NAKA, KASA, Palghar, Maharashtra": [],
+ "AMBOLI, KASA, Palghar, Maharashtra": [],
+ "Haloli, MANOR, Palghar, Maharashtra": [],
+ "Jawhar fhata/ bhopoli fhata, MANOR, Palghar, Maharashtra": [],
+ "Wada khadkona, MANOR, Palghar, Maharashtra": [],
+ "Satiwali, MANOR, Palghar, Maharashtra": [],
+ "WARAVADA, TALASARI, Palghar, Maharashtra": [],
+ "ACHAD, TALASARI, Palghar, Maharashtra": [],
+ "VADAVALI, TALASARI, Palghar, Maharashtra": [],
+ "IBHADPADA TALASARI, TALASARI, Palghar, Maharashtra": [],
+ "RTO Chek post DAPACHARI, TALASARI, Palghar, Maharashtra": [],
+ "KUDUS, WADA, Palghar, Maharashtra": [
+  {
+   "place_id": 249301661,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 5914645992,
+   "lat": "19.5323299",
+   "lon": "73.0999374",
+   "category": "place",
+   "type": "village",
+   "place_rank": 19,
+   "importance": 0.14670666742961772,
+   "addresstype": "village",
+   "name": "Kudus",
+   "display_name": "Kudus, Wada Subdistrict, Palghar, Maharashtra, 421312, India",
+   "boundingbox": [
+    "19.5123299",
+    "19.5523299",
+    "73.0799374",
+    "73.1199374"
+   ]
+  }
+ ],
+ "Maan Mahagaon Warangade Opposite Viraj Complex Hattigate, Boisar, Palghar, Maharashtra": [],
+ "Rayte To Panjarpol, Kalyan Tal, Thane, Maharashtra": [],
+ "Umbar Mali Shirol Fata, Kasara, Thane, Maharashtra": [],
+ "SADHANA HOTEL CHINCHOTI BRIDGE, Palghar, Maharashtra": [],
+ "SADHANA HOTEL CHINCHOTI, NAIGAON, Maharashtra": [],
+ "SADHANA HOTEL CHINCHOTI, Palghar, Maharashtra": [],
+ "NAIGAON, Palghar, Maharashtra": [
+  {
+   "place_id": 249511198,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 30518292,
+   "lat": "19.3510925",
+   "lon": "72.8465229",
+   "category": "railway",
+   "type": "station",
+   "place_rank": 30,
+   "importance": 0.28779482241276744,
+   "addresstype": "railway",
+   "name": "Naigaon",
+   "display_name": "Naigaon, Naigaon FOB, Umela, Vasai-Virar, Vasai Subdistrict, Palghar, Maharashtra, 401207, India",
+   "boundingbox": [
+    "19.3460925",
+    "19.3560925",
+    "72.8415229",
+    "72.8515229"
+   ]
+  },
+  {
+   "place_id": 249302151,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 3346014841,
+   "lat": "19.3520805",
+   "lon": "72.8458820",
+   "category": "railway",
+   "type": "stop",
+   "place_rank": 30,
+   "importance": 5.256198977640982e-05,
+   "addresstype": "railway",
+   "name": "Naigaon",
+   "display_name": "Naigaon, Naigaon FOB, Umela, Vasai-Virar, Vasai Subdistrict, Palghar, Maharashtra, 401207, India",
+   "boundingbox": [
+    "19.3520305",
+    "19.3521305",
+    "72.8458320",
+    "72.8459320"
+   ]
+  }
+ ],
+ "BAFANE FATA, Palghar, Maharashtra": [],
+ "BAFANE, NAIGAON, Maharashtra": [],
+ "BAFANE, Palghar, Maharashtra": [],
+ "DURGA MATA MANDIR, Palghar, Maharashtra": [],
+ "DURGA MATA MANDIR, NAIGAON, Maharashtra": [],
+ "VASMARYA BRIDGE, Palghar, Maharashtra": [],
+ "VASMARYA, NAIGAON, Maharashtra": [],
+ "VASMARYA, Palghar, Maharashtra": [],
+ "VASHI CREEK BRIDGE BOTH LANE, Thane, Maharashtra": [],
+ "VASHI CREEK, VASHI, Maharashtra": [],
+ "VASHI CREEK, Thane, Maharashtra": [],
+ "VASHI, Thane, Maharashtra": [
+  {
+   "place_id": 248411535,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 151768155,
+   "lat": "19.0632481",
+   "lon": "72.9987966",
+   "category": "railway",
+   "type": "station",
+   "place_rank": 30,
+   "importance": 0.36855591270156857,
+   "addresstype": "railway",
+   "name": "Vashi",
+   "display_name": "Vashi, Vashi Station Road, Vashi, Navi Mumbai, Thane Subdistrict, Thane, Maharashtra, 400703, India",
+   "boundingbox": [
+    "19.0623259",
+    "19.0642566",
+    "72.9974291",
+    "73.0000948"
+   ]
+  },
+  {
+   "place_id": 246080518,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 619090921,
+   "lat": "19.0757840",
+   "lon": "72.9952364",
+   "category": "place",
+   "type": "suburb",
+   "place_rank": 19,
+   "importance": 0.14672373159380478,
+   "addresstype": "suburb",
+   "name": "Vashi",
+   "display_name": "Vashi, Navi Mumbai, Thane Subdistrict, Thane, Maharashtra, 400703, India",
+   "boundingbox": [
+    "19.0557840",
+    "19.0957840",
+    "72.9752364",
+    "73.0152364"
+   ]
+  }
+ ],
+ "VASHI GAON SIGNAL BOTH LANE, Thane, Maharashtra": [],
+ "VASHI GAON, VASHI, Maharashtra": [
+  {
+   "place_id": 248483476,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 7547895122,
+   "lat": "19.0692166",
+   "lon": "72.9872492",
+   "category": "highway",
+   "type": "bus_stop",
+   "place_rank": 30,
+   "importance": 5.7064927138124935e-05,
+   "addresstype": "highway",
+   "name": "Vashi Gaon",
+   "display_name": "Vashi Gaon, Sion-Panvel Highway, Vashi, Navi Mumbai, Thane Subdistrict, Thane, Maharashtra, 400056, India",
+   "boundingbox": [
+    "19.0691666",
+    "19.0692666",
+    "72.9871992",
+    "72.9872992"
+   ]
+  },
+  {
+   "place_id": 248401281,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 4663061098,
+   "lat": "19.0697162",
+   "lon": "72.9877090",
+   "category": "highway",
+   "type": "bus_stop",
+   "place_rank": 30,
+   "importance": 5.7064927138124935e-05,
+   "addresstype": "highway",
+   "name": "Vashi Gaon",
+   "display_name": "Vashi Gaon, Vashi Gaon Underpass, Vashi, Navi Mumbai, Thane Subdistrict, Thane, Maharashtra, 400056, India",
+   "boundingbox": [
+    "19.0696662",
+    "19.0697662",
+    "72.9876590",
+    "72.9877590"
+   ]
+  }
+ ],
+ "MENDHAVAN, Palghar, Maharashtra": [],
+ "MENDHAVAN, KASA, Maharashtra": [],
+ "KASA, Palghar, Maharashtra": [
+  {
+   "place_id": 246300509,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 245686392,
+   "lat": "19.9111112",
+   "lon": "72.9541755",
+   "category": "place",
+   "type": "village",
+   "place_rank": 19,
+   "importance": 0.33861775862348764,
+   "addresstype": "village",
+   "name": "Kasa Khurd",
+   "display_name": "Kasa Khurd, Dahanu Taluka, Palghar, Maharashtra, 401607, India",
+   "boundingbox": [
+    "19.8911112",
+    "19.9311112",
+    "72.9341755",
+    "72.9741755"
+   ]
+  },
+  {
+   "place_id": 249038664,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 245686439,
+   "lat": "19.9246627",
+   "lon": "73.0480377",
+   "category": "place",
+   "type": "village",
+   "place_rank": 19,
+   "importance": 0.14670416800183103,
+   "addresstype": "village",
+   "name": "Kasa Bk",
+   "display_name": "Kasa Bk, Vikramgad Taluka, Palghar, Maharashtra, India",
+   "boundingbox": [
+    "19.9046627",
+    "19.9446627",
+    "73.0280377",
+    "73.0680377"
+   ]
+  },
+  {
+   "place_id": 251082242,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "way",
+   "osm_id": 623140202,
+   "lat": "19.9325699",
+   "lon": "72.9890427",
+   "category": "highway",
+   "type": "primary",
+   "place_rank": 26,
+   "importance": 0.05337523537041272,
+   "addresstype": "primary",
+   "name": "Kasa to Bapugaon Road",
+   "display_name": "Kasa to Bapugaon Road, Vikramgad Taluka, Palghar, Maharashtra, 401607, India",
+   "boundingbox": [
+    "19.9281077",
+    "19.9382229",
+    "72.9834169",
+    "72.9925879"
+   ]
+  }
+ ],
+ "CHAROTI BRIDGE NAKA, Palghar, Maharashtra": [],
+ "CHAROTI, KASA, Maharashtra": [
+  {
+   "place_id": 249142811,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 2688192428,
+   "lat": "19.9101798",
+   "lon": "72.9400343",
+   "category": "shop",
+   "type": "yes",
+   "place_rank": 30,
+   "importance": 4.19020370793777e-05,
+   "addresstype": "shop",
+   "name": "Charoti",
+   "display_name": "Charoti, State Highway 30, Kasa Khurd, Dahanu Taluka, Palghar, Maharashtra, 401607, India",
+   "boundingbox": [
+    "19.9101298",
+    "19.9102298",
+    "72.9399843",
+    "72.9400843"
+   ]
+  }
+ ],
+ "AMBOLI, Palghar, Maharashtra": [
+  {
+   "place_id": 247552342,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 3026704800,
+   "lat": "20.0474781",
+   "lon": "72.9187050",
+   "category": "amenity",
+   "type": "bus_station",
+   "place_rank": 30,
+   "importance": 4.1831845578652894e-05,
+   "addresstype": "amenity",
+   "name": "amboli",
+   "display_name": "amboli, NH48, Dapchari, Dahanu Taluka, Palghar, Maharashtra, 401610, India",
+   "boundingbox": [
+    "20.0474281",
+    "20.0475281",
+    "72.9186550",
+    "72.9187550"
+   ]
+  }
+ ],
+ "Haloli, Palghar, Maharashtra": [],
+ "Haloli, MANOR, Maharashtra": [],
+ "MANOR, Palghar, Maharashtra": [
+  {
+   "place_id": 422375317,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 342119856,
+   "lat": "19.7227662",
+   "lon": "72.9096153",
+   "category": "place",
+   "type": "suburb",
+   "place_rank": 19,
+   "importance": 0.14670416800183103,
+   "addresstype": "suburb",
+   "name": "Manor",
+   "display_name": "Manor, Nandgaon, Palghar Subdistrict, Palghar, Maharashtra, 401403, India",
+   "boundingbox": [
+    "19.7027662",
+    "19.7427662",
+    "72.8896153",
+    "72.9296153"
+   ]
+  }
+ ],
+ "Jawhar fhata/ bhopoli fhata, Palghar, Maharashtra": [],
+ "Jawhar / bhopoli, MANOR, Maharashtra": [],
+ "Jawhar / bhopoli, Palghar, Maharashtra": [],
+ "Wada khadkona, Palghar, Maharashtra": [],
+ "Wada khadkona, MANOR, Maharashtra": [],
+ "Satiwali, Palghar, Maharashtra": [],
+ "Satiwali, MANOR, Maharashtra": [],
+ "WARAVADA, Palghar, Maharashtra": [],
+ "WARAVADA, TALASARI, Maharashtra": [],
+ "TALASARI, Palghar, Maharashtra": [
+  {
+   "place_id": 247516563,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 2870068032,
+   "lat": "20.1221519",
+   "lon": "72.9163946",
+   "category": "place",
+   "type": "town",
+   "place_rank": 18,
+   "importance": 0.16004000076295108,
+   "addresstype": "town",
+   "name": "Talasari",
+   "display_name": "Talasari, Talasari Taluka, Palghar, Maharashtra, 401606, India",
+   "boundingbox": [
+    "20.0821519",
+    "20.1621519",
+    "72.8763946",
+    "72.9563946"
+   ]
+  },
+  {
+   "place_id": 248618957,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "relation",
+   "osm_id": 10350466,
+   "lat": "20.1482068",
+   "lon": "72.8950478",
+   "category": "boundary",
+   "type": "administrative",
+   "place_rank": 12,
+   "importance": 0.2702882353650111,
+   "addresstype": "county",
+   "name": "Talasari Taluka",
+   "display_name": "Talasari Taluka, Palghar, Maharashtra, India",
+   "boundingbox": [
+    "20.0683572",
+    "20.2279324",
+    "72.7375817",
+    "73.0144219"
+   ]
+  }
+ ],
+ "ACHAD, Palghar, Maharashtra": [],
+ "ACHAD, TALASARI, Maharashtra": [],
+ "VADAVALI, Palghar, Maharashtra": [],
+ "VADAVALI, TALASARI, Maharashtra": [],
+ "IBHADPADA TALASARI, Palghar, Maharashtra": [],
+ "IBHADPADA TALASARI, TALASARI, Maharashtra": [],
+ "RTO Chek post DAPACHARI, Palghar, Maharashtra": [],
+ "RTO Chek post DAPACHARI, TALASARI, Maharashtra": [],
+ "Maan Mahagaon Warangade Opposite Viraj Complex Hattigate, Palghar, Maharashtra": [],
+ "Maan Mahagaon Warangade, Boisar, Maharashtra": [],
+ "Maan Mahagaon Warangade, Palghar, Maharashtra": [],
+ "Boisar, Palghar, Maharashtra": [
+  {
+   "place_id": 248649835,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 1149274608,
+   "lat": "19.7984865",
+   "lon": "72.7614520",
+   "category": "railway",
+   "type": "station",
+   "place_rank": 30,
+   "importance": 0.35049604782988514,
+   "addresstype": "railway",
+   "name": "Boisar",
+   "display_name": "Boisar, Boisar-Palghar Road, Yashwant Srushti, TAPS Colony, Boisar, Palghar Subdistrict, Palghar, Maharashtra, 401504, India",
+   "boundingbox": [
+    "19.7934865",
+    "19.8034865",
+    "72.7564520",
+    "72.7664520"
+   ]
+  },
+  {
+   "place_id": 422213629,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 12619190836,
+   "lat": "19.7984179",
+   "lon": "72.7606599",
+   "category": "place",
+   "type": "town",
+   "place_rank": 18,
+   "importance": 0.16004000076295108,
+   "addresstype": "town",
+   "name": "Boisar",
+   "display_name": "Boisar, Palghar Subdistrict, Palghar, Maharashtra, 401504, India",
+   "boundingbox": [
+    "19.7584179",
+    "19.8384179",
+    "72.7206599",
+    "72.8006599"
+   ]
+  }
+ ],
+ "Rayte To Panjarpol, Kalyan, Thane, Maharashtra": [],
+ "Rayte To Panjarpol, Thane, Maharashtra": [],
+ "Rayte To Panjarpol, Kalyan, Maharashtra": [],
+ "Kalyan, Thane, Maharashtra": [
+  {
+   "place_id": 426506623,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "relation",
+   "osm_id": 21234834,
+   "lat": "19.2396742",
+   "lon": "73.1366482",
+   "category": "place",
+   "type": "suburb",
+   "place_rank": 19,
+   "importance": 0.4230625932431813,
+   "addresstype": "borough",
+   "name": "Kalyan",
+   "display_name": "Kalyan, Ambivali, Kalyan-Dombivli, Kalyan Subdistrict, Thane, Maharashtra, India",
+   "boundingbox": [
+    "19.2159482",
+    "19.2742407",
+    "73.1079214",
+    "73.1724625"
+   ]
+  }
+ ],
+ "Umbar Mali Shirol Fata, Thane, Maharashtra": [],
+ "Umbar Mali Shirol, Kasara, Maharashtra": [],
+ "Umbar Mali Shirol, Thane, Maharashtra": [],
+ "Kasara, Thane, Maharashtra": [
+  {
+   "place_id": 248335479,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 823469291,
+   "lat": "19.6482325",
+   "lon": "73.4735887",
+   "category": "railway",
+   "type": "station",
+   "place_rank": 30,
+   "importance": 0.3649233439058235,
+   "addresstype": "railway",
+   "name": "Kasara",
+   "display_name": "Kasara, SH37, Kasara Village, Kasara, Shahapur Subdistrict, Thane, Maharashtra, 421602, India",
+   "boundingbox": [
+    "19.6432325",
+    "19.6532325",
+    "73.4685887",
+    "73.4785887"
+   ]
+  },
+  {
+   "place_id": 248600369,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 823469404,
+   "lat": "19.6446199",
+   "lon": "73.4746476",
+   "category": "place",
+   "type": "town",
+   "place_rank": 18,
+   "importance": 0.1600375013351644,
+   "addresstype": "town",
+   "name": "Kasara",
+   "display_name": "Kasara, Shahapur Subdistrict, Thane, Maharashtra, 421602, India",
+   "boundingbox": [
+    "19.6046199",
+    "19.6846199",
+    "73.4346476",
+    "73.5146476"
+   ]
+  }
+ ]
+}

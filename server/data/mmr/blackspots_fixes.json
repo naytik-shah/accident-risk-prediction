@@ -1,0 +1,22 @@
+{
+  "_note": "Hand fixes to the location-wise black-spot PDF, each checked against the rendered page image. 'set' overrides parsed fields; an id not found is added as a new row.",
+  "rows": [
+    {
+      "id": "mumbai-city-or-13",
+      "_why": "Row split across the page 4/5 break; pdfplumber lost sr, unit, totals and coordinates. Values read from page 5.",
+      "set": {"unit": "MUMBAI CITY", "road_type": "OR", "sr": 13, "police_station": "Kanjurmarg", "road": "OR",
+              "place": "Intersection of EEH and JVLR, Kanjurmarg East", "chainage_from": "", "chainage_to": "",
+              "crashes_2021": 12, "crashes_2022": 7, "crashes_2023": 10, "crashes_total": 29,
+              "deaths_2021": 4, "deaths_2022": 2, "deaths_2023": 6, "deaths_total": 12,
+              "lat": 19.12408, "lng": 72.93862, "page": 5}
+    },
+    {
+      "id": "navi-mumbai-or-24",
+      "_why": "Vashi creek bridge: the PDF gives start (19.598622, 72.9624943) and end (19.0633119, 72.9779851). The start latitude is a typo (60 km north); the end point is on the bridge. Page 6.",
+      "set": {"lat": 19.0633119, "lng": 72.9779851}
+    },
+    {"id": "raigad-nh-3", "_why": "Place name interleaved with the next cell's text. Page 12.", "set": {"place": "Talegaon Petrolpump both side"}},
+    {"id": "raigad-nh-8", "_why": "Place name interleaved with the next cell's text. Page 12.", "set": {"place": "Tempale to Lakhpale to Pahel"}},
+    {"id": "thane-city-or-1", "_why": "Spelling as printed is 'odanance Factiory' (Ambernath Ordnance Factory). Page 6.", "set": {"place": "Ordnance Factory, Ambernath"}}
+  ]
+}

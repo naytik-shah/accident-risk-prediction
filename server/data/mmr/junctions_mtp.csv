@@ -1,0 +1,39 @@
+name,report,table,period,deaths,serious_injuries,lat,lng,located_by,near_blackspot_m,cell,holdout
+Intersection of SV Road and Ram Mandir Road,mtp2023,Blackspot Junctions (p32),2021-2023,4,,19.152307,72.844595,OSM: where the two named roads meet,8,24244,0
+Worli Seaface Junction,mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,5,,,,not found by name,,,0
+"WEH near Dattani Park Bus Stop, Kandivali East",mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,4,,19.213359,72.870794,"Nominatim: Dattani Park, Thakur Village, R/S Ward, Mumbai Zone 4, Mumbai Suburban District,",561,26434,1
+Intersection WEH and Thakur Village Road Kandivali East,mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,3,,,,roads never meet (closest 398 m),,,0
+"Gundavali Bus Stop, Andheri East",mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,3,,19.114518,72.855133,"Nominatim: Gundavali, Andheri Flyover, Malpa Dongri, Andheri East, K/E Ward, Mumbai Zone 3,",216,22791,0
+"Narayan Bodhe Chowk, EEH, Vikhroli East",mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,3,,,,not found by name,,,0
+Sonapur Signal Crossing,mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,3,,19.152027,72.939326,"Nominatim: Krishna Medical, Village Road, Bhandup (W). Mumbai-400078., Bhandup Village Road",3095,24263,1
+Intersection of LBS Marg and AGLR Ext. Road,mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,2,,19.090884,72.909991,OSM: where the two named roads meet,1376,22073,1
+Intersection of New Link Road and Yogi Nagar Marg,mtp2023,Pedestrian hit-and-run junctions (p37),2021-2023,2,,,,roads never meet (closest 2284 m),,,0
+Intersection of WEH and Akurli Road,mtp2021,High Risk Junctions (p42),2019-2021,6,19,19.20118,72.861532,OSM: where the two named roads meet,1833,26068,1
+Intersection of WEH and Goregaon Mulund Link Road,mtp2021,High Risk Junctions (p42),2019-2021,6,19,19.174236,72.85955,OSM: where the two named roads meet,751,24975,1
+"King Circle Junction, Matunga",mtp2021,High Risk Junctions (p42),2019-2021,2,18,19.031682,72.857737,"Nominatim: King's Circle, Laxmibai Kelkar Marg, Guru Tegh Bahadur Nagar, F/N Ward, Mumbai Z",1365,19879,1
+Intersection of WEH and N.S. Phadake Marg,mtp2021,High Risk Junctions (p42),2019-2021,3,16,19.237141,72.863245,OSM: where the two named roads meet,634,27342,1
+Intersection of Santacruz Chembur Link Road and LBS Road,mtp2021,High Risk Junctions (p42),2019-2021,8,11,,,no OSM road named like 'Santacruz Chembur Link Road',,,0
+IIT Main Gate Junction,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,4,,,,not found by name,,,0
+Intersection of Sant Rohidas Marg and Dharavi Depot,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,3,,19.050428,72.858701,"Nominatim: Dharavi BEST Bus Depot, G/N Ward, Mumbai Zone 2, Mumbai City District, Maharasht",988,20607,1
+Intersection of EEH and Goregaon Mulund Link Road,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,3,,,,roads never meet (closest 111 m),,,0
+Intersection of Dr. Anandrao Nair Marg and Jehangir Boman Behram Marg,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,18.968815,72.820737,OSM: where the two named roads meet,2603,17506,1
+"Dr. Kashinath Ghanekar Chowk, Prabhadevi",mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,,,not found by name,,,0
+Intersection of Kamlakar Pant Walawalkar Marg and P Tandon Marg,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,,,roads never meet (closest 442 m),,,0
+Intersection of WEH and Mathuradas Vasanji Road,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,19.116596,72.855288,OSM: where the two named roads meet,21,22973,0
+Intersection of Sion Panvel Highway and Eastern Freeway (Shivaji Chowk),mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,19.045841,72.909244,OSM: where the two named roads meet,1997,20435,1
+"Ovaripada Metro Station Junction, Borivali",mtp2022,Pedestrian hit-and-run junctions (p26),2020-2022,3,,,,not found by name,,,0
+"Intersection of EEH and Mulund-Airoli Link Road, Mulund East",mtp2020,High Risk Junctions (p30),2018-2020,12,36,,,roads never meet (closest 96 m),,,0
+"Intersection of WEH and SD Mandir Road, Bandra East",mtp2020,High Risk Junctions (p30),2018-2020,4,36,19.191628,72.858619,OSM: where the two named roads meet,1180,25703,1
+"Intersection of WEH and KC Marg, Bandra West",mtp2020,High Risk Junctions (p30),2018-2020,12,27,,,roads never meet (closest 261 m),,,0
+"Intersection of EEH and Sion Station Road, Sion East",mtp2020,High Risk Junctions (p30),2018-2020,8,29,,,no OSM road named like 'Sion Station Road',,,0
+Intersection of VN Purav Marg and Ghatkopar-Mankhurd Link Road,mtp2020,High Risk Junctions (p30),2018-2020,8,20,,,roads never meet (closest 961 m),,,0
+"Intersection of WEH and Ananta Kanekar Marg, Bandra East",mtp2020,High Risk Junctions (p30),2018-2020,3,25,19.055534,72.846617,OSM: where the two named roads meet,15,20787,0
+Intersection of Veer Savarkar Marg and Vikhroli Parksite Road No 7,mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,4,,,,not found by name,,,0
+"Intersection of A B Holkar Marg and LBS Marg, Vikhroli",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,4,,,,roads never meet (closest 223 m),,,0
+"Intersection of Dr Babasaheb Ambedkar Road and RL Kelkar Road, Sion West",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,4,,,,roads never meet (closest 113 m),,,0
+"Chhatrapati Shivaji Maharaj Circle, Govandi East",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,4,,,,not found by name,,,0
+"Intersection of EEH and Postal Colony Road, Chembur",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,3,,19.061013,72.893166,OSM: where the two named roads meet,809,20978,1
+"Intersection of SV Road and Gokhale Bridge, Andheri",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,3,,19.116298,72.843937,OSM: where the two named roads meet,1178,22970,1
+"Intersection of VN Purav Marg and Ramkrishna Chemburkar Marg, Chembur",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,3,,19.054066,72.894633,OSM: where the two named roads meet,1292,20614,1
+Intersection of JVLR and Reserved Forces Camp,mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,3,,,,not found by name,,,0
+"Intersection of EEH and VN Purav Marg, Chembur",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,3,,19.053585,72.882869,OSM: where the two named roads meet,54,20612,0

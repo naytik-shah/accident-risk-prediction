@@ -1,0 +1,155 @@
+{
+  "_note": "Hand-transcribed figures for the 'Why crashes happen' panel (PRD §8, TRD §17). Chart values were read from the rendered report pages; tables that pdfplumber reads cleanly are parsed straight from the PDFs by build_insights.py instead. Every series names its source and page. build_insights.py checks the sums against the printed totals.",
+  "sources": {
+    "mtp2019": {"title": "Mumbai Road Safety Annual Report 2019", "org": "Mumbai Traffic Police (Traffic Control Branch) with Bloomberg Philanthropies Initiative for Global Road Safety", "url": "https://data.opencity.in/dataset/mumbai-traffic-and-road-safety-reports", "file": "raw/reports/mtp_2019.pdf"},
+    "mtp2020": {"title": "Mumbai Road Safety Annual Report 2020", "org": "Mumbai Traffic Police (Traffic Control Branch) with Bloomberg Philanthropies Initiative for Global Road Safety", "url": "https://data.opencity.in/dataset/mumbai-traffic-and-road-safety-reports", "file": "raw/reports/mtp_2020.pdf"},
+    "mtp2021": {"title": "Mumbai Road Safety Annual Report 2021", "org": "Mumbai Traffic Police (Traffic Control Branch) with Bloomberg Philanthropies Initiative for Global Road Safety", "url": "https://data.opencity.in/dataset/mumbai-traffic-and-road-safety-reports", "file": "raw/reports/mtp_2021.pdf"},
+    "mtp2022": {"title": "Mumbai Road Safety Annual Report 2022", "org": "Mumbai Traffic Police (Traffic Control Branch) with Bloomberg Philanthropies Initiative for Global Road Safety", "url": "https://data.opencity.in/dataset/mumbai-traffic-and-road-safety-reports", "file": "raw/reports/mtp_2022.pdf"},
+    "mtp2023": {"title": "Mumbai Road Safety Annual Report 2023", "org": "Mumbai Traffic Police (Traffic Control Branch) with Bloomberg Philanthropies Initiative for Global Road Safety", "url": "https://data.opencity.in/dataset/mumbai-traffic-and-road-safety-reports", "file": "raw/reports/mtp_2023.pdf"},
+    "hp_blackspots": {"title": "Maharashtra Black Spot 2021-2023 (location-wise)", "org": "Highway Traffic Police, Maharashtra", "url": "https://highwaypolice.maharashtra.gov.in/info-blackspot-page/"},
+    "hp_crash2022": {"title": "Maharashtra Road Crash Report 2022", "org": "Highway Traffic Police, Maharashtra", "url": "https://highwaypolice.maharashtra.gov.in/publication/maharashtra-road-crash-report-2022/"}
+  },
+
+  "trend": {
+    "source": "mtp2023", "page": 13, "figure": "Figure 1",
+    "years": [2018, 2019, 2020, 2021, 2022, 2023],
+    "deaths": [475, 447, 350, 387, 365, 374],
+    "fatalCrashes": [456, 420, 338, 377, 351, 351],
+    "checks": {"2019 deaths (mtp2019 text)": 447, "2020 deaths (mtp2020 text)": 350, "2021 deaths (mtp2021 text)": 387, "2022 deaths (mtp2022 text)": 365, "2023 deaths (mtp2023 text)": 374},
+    "note": "2020 is the COVID lockdown year: fewer trips, fewer crashes."
+  },
+
+  "roadUsers": {
+    "source": "mtp2023", "page": 15, "figure": "Figure 4",
+    "years": [2019, 2020, 2021, 2022, 2023],
+    "series": {
+      "Pedestrians": [210, 148, 173, 161, 151],
+      "Two- & three-wheeler riders": [203, 174, 181, 180, 179],
+      "Car & four-wheeler occupants": [25, 22, 27, 14, 38],
+      "Cyclists": [9, 6, 6, 6, 4]
+    },
+    "note": "Road user not known: 4 deaths in 2022, 2 in 2023 (not shown)."
+  },
+
+  "hitAndRun": {
+    "years": [2019, 2020, 2021, 2022, 2023],
+    "shareOfFatalCrashes": [null, 42, 27, 44, 38],
+    "pedestrianShareOfVictims": [null, 57, null, 48, 54],
+    "refs": {"2020": {"source": "mtp2020", "page": 21}, "2021": {"source": "mtp2021", "page": 25}, "2022": {"source": "mtp2022", "page": 20}, "2023": {"source": "mtp2023", "page": 17}},
+    "note": "2019 report gives no hit-and-run share. 2021's victim split is garbled in the source text, so it is left out."
+  },
+
+  "months": {
+    "label": "Fatal crashes by month",
+    "series": {
+      "2021": {"values": [54, 35, 37, 28, 19, 20, 25, 30, 31, 33, 36, 29], "source": "mtp2021", "page": 35, "figure": "Figure 23", "total": 377},
+      "2022": {"values": [46, 29, 32, 32, 30, 16, 16, 27, 31, 36, 31, 25], "source": "mtp2022", "page": 29, "figure": "Figure 21", "total": 351},
+      "2023": {"values": [32, 30, 30, 29, 29, 38, 23, 25, 32, 33, 25, 25], "source": "mtp2023", "page": 25, "figure": "Figure 21", "total": 351}
+    },
+    "useForScore": ["2022", "2023"],
+    "note": "2021 is left out of the score's season factor: April-May 2021 was a COVID lockdown."
+  },
+
+  "drinkDriving": {
+    "source": "mtp2023", "page": 28, "figure": "Figure 22",
+    "years": [2018, 2019, 2020, 2021, 2022, 2023],
+    "deaths": [15, 5, 9, 16, 4, 15],
+    "injuries": [91, 81, 47, 85, 48, 77],
+    "note": "Only crashes the police recorded as drink-driving; the report says these are likely under-reported."
+  },
+
+  "violations": {
+    "source": "mtp2023", "page": 29, "figure": "Figure 23",
+    "year": 2023,
+    "label": "Legal sections cited in fatal and injury crash cases",
+    "items": [
+      ["Rash and negligent driving (IPC 279)", 2458],
+      ["Driving dangerously (MV Act 184)", 1197],
+      ["Causing death by negligence (IPC 304A)", 347],
+      ["Endangering life (IPC 336)", 151],
+      ["Drink driving (MV Act 185)", 67],
+      ["Driving without licence (MV Act 181)", 29],
+      ["Triple riding (MV Act 128)", 8],
+      ["Not using helmet (MV Act 129)", 7]
+    ],
+    "note": "These are charges filed, several per case, not a ranking of root causes. Helmet and seat-belt use is rarely recorded (report, Limitations)."
+  },
+
+  "caseStudies": [
+    {
+      "id": "kurla-best-bus-2024", "date": "2024-12-09", "place": "S.G. Barve Marg, Kurla West, Mumbai", "locate": {"query": "S G Barve Marg, Kurla West, Mumbai"},
+      "title": "Kurla: BEST electric bus ploughs into pedestrians and vehicles",
+      "toll": "7 killed that night, 8 after one injured victim died; about 42 injured",
+      "what": "A wet-leased BEST electric bus swerved for about 200 m on a busy market road, hitting pedestrians and some 22 vehicles.",
+      "factors": ["Driver had about 10 days of training on electric buses and had driven them only since 1 December (police)", "Speed reported by eyewitnesses; brake failure was claimed but not confirmed", "Crowded road with pedestrians beside traffic"],
+      "sources": [
+        {"title": "BEST bus crash: driver held had no experience of driving EVs", "org": "The Tribune (PTI)", "url": "https://www.tribuneindia.com/news/india/best-bus-crash-driver-held-had-no-experience-of-driving-evs"},
+        {"title": "Kurla BEST bus accident: toll rises to 8", "org": "ETV Bharat", "url": "https://www.etvbharat.com/en/!state/kurla-best-bus-accident-on-december-9-update-death-toll-rises-to-8-enn24121601392"}
+      ]
+    },
+    {
+      "id": "worli-bmw-2024", "date": "2024-07-07", "place": "Annie Besant Road near Atria Mall, Worli, Mumbai", "locate": {"query": "Atria Mall, Mumbai"},
+      "title": "Worli: speeding BMW drags a scooter rider to her death",
+      "toll": "1 killed, 1 seriously injured",
+      "what": "In the early morning a BMW hit a couple on a two-wheeler returning from Sassoon Dock; the woman was dragged about 100 m. The driver fled.",
+      "factors": ["Alcohol: police said the driver had been drinking at a bar before the crash", "Speed", "Hit-and-run: the driver fled the scene"],
+      "sources": [
+        {"title": "BMW hit-and-run case: main accused Mihir Shah was inebriated, say cops", "org": "Deccan Chronicle", "url": "https://deccanchronicle.com/nation/bmw-hit-and-run-case-main-accused-mihir-shah-was-inebriated-say-cops-1809690"},
+        {"title": "Woman killed as BMW driven by Sena leader's son hits bike", "org": "The Tribune (PTI)", "url": "https://www.tribuneindia.com/news/india/woman-killed-as-bmw-driven-by-sena-leaders-son-hits-bike-637671"}
+      ]
+    },
+    {
+      "id": "bwsl-toll-2023", "date": "2023-11-09", "place": "Bandra-Worli Sea Link toll plaza, Bandra end", "locate": {"query": "Rajiv Gandhi Sea Link toll"},
+      "title": "Bandra-Worli Sea Link: fleeing SUV rams cars at the toll plaza",
+      "toll": "3 killed, at least 6 injured",
+      "what": "A speeding Innova hit a car about 100 m before the toll booth, sped away and crashed into several vehicles queued at the plaza.",
+      "factors": ["Speed", "Driver fleeing after a first collision", "Queued, stationary traffic at a toll plaza"],
+      "sources": [
+        {"title": "3 killed, 6 injured as Innova hits multiple cars on Mumbai's Bandra-Worli Sea Link", "org": "The Tribune (PTI)", "url": "https://www.tribuneindia.com/news/india/3-killed-6-injured-as-innova-hits-multiple-cars-on-mumbais-bandra-worli-sea-link-561238"},
+        {"title": "Innova rams into Mercedes at Bandra-Worli toll plaza; 3 dead, 6 hurt", "org": "Deccan Herald", "url": "https://www.deccanherald.com/india/maharashtra/innova-rams-into-mercedes-at-mumbais-bandra-worli-toll-plaza-3-dead-6-hurt-2765303"}
+      ]
+    },
+    {
+      "id": "khopoli-bus-2023", "date": "2023-04-15", "place": "Near Shingroba temple, Bor Ghat, old Mumbai-Pune highway (Khopoli, Raigad)", "locate": {"query": "Shingroba"},
+      "title": "Bor Ghat: private bus plunges into a gorge",
+      "toll": "13 killed (5 minors), about 29 injured",
+      "what": "At about 4 am a bus carrying a Goregaon dhol-tasha troupe back from Pimpri-Chinchwad fell about 300 ft into a gorge on the steep, curving ghat descent.",
+      "factors": ["Steep downhill ghat with sharp curves", "Police suspected the driver lost control, possibly from speeding", "Locals pointed to missing crash barriers / railings", "Night-time driving"],
+      "sources": [
+        {"title": "13 dead, 28 injured after bus falls into gorge on old Mumbai-Pune highway", "org": "Deccan Herald (PTI)", "url": "https://www.deccanherald.com/amp/national/west/13-dead-28-injured-after-bus-falls-into-gorge-on-old-mumbai-pune-highway-1209877.html"},
+        {"title": "13 killed after bus falls into gorge on old Mumbai-Pune highway", "org": "The Hitavada", "url": "https://www.thehitavada.com/Encyc/2023/4/16/13-killed-after-bus-falls-into-gorge-on-old-Mumbai-Pune-highway.html"}
+      ]
+    },
+    {
+      "id": "charoti-2022", "date": "2022-09-04", "place": "Surya river bridge, NH48 near Charoti, Palghar district (just north of MMR)", "locate": {"blackspot": "palghar-nh-2"},
+      "title": "NH48, Palghar: car hits a bridge divider; former Tata Sons chairman killed",
+      "toll": "2 killed, 2 seriously injured",
+      "what": "A Mercedes covered about 20 km in 9 minutes after the Charoti check post, tried to overtake from the left and hit the divider at the Surya river bridge.",
+      "factors": ["Speed: about 20 km in 9 minutes (police, from CCTV)", "Overtaking from the left", "Both rear passengers, who died, were not wearing seat belts"],
+      "sources": [
+        {"title": "Cyrus Mistry was not wearing seat belts, car was speeding when accident took place: police", "org": "The Tribune (PTI)", "url": "https://www.tribuneindia.com/news/nation/cyrus-mistry-was-not-wearing-seat-belts-car-was-speeding-when-accident-took-place-police-428765"},
+        {"title": "Cyrus Mistry was not wearing seat belt at time of accident, finds probe", "org": "Scroll.in", "url": "https://scroll.in/latest/1032063/cyrus-mistry-was-not-wearing-seat-belt-at-time-of-accident-finds-probe"}
+      ]
+    },
+    {
+      "id": "adoshi-2025", "date": "2025-07-26", "place": "Near Adoshi tunnel, Mumbai-Pune Expressway (Khopoli, Raigad)", "locate": {"blackspot": "raigad-ew-3"},
+      "title": "After the data: a truck with failed brakes piles into 20 vehicles at an official black spot",
+      "toll": "1 killed, about 18 injured",
+      "what": "A Pune-to-Mumbai truck lost its brakes on the steep downhill stretch and hit about 20 vehicles. The spot, 'Aadoshi gaon, Khopoli', is on the Highway Police black-spot list for 2021-23.",
+      "factors": ["Brake failure on a long, steep descent (police)", "Heavy vehicles mixing with cars on a downhill grade", "Already an official black spot: 18 crashes and 11 deaths in 2021-23"],
+      "afterDataPeriod": true,
+      "sources": [
+        {"title": "One dead, 18 injured as truck rams into vehicles on Mumbai-Pune expressway after brake failure", "org": "Deccan Herald (PTI)", "url": "https://www.deccanherald.com/india/maharashtra/one-dead-18-injured-as-truck-rams-into-vehicles-on-mumbai-pune-expressway-after-brake-failure-3649973"},
+        {"title": "Black Spot 2021-2023, Raigad EW #3", "org": "Highway Traffic Police, Maharashtra", "url": "https://highwaypolice.maharashtra.gov.in/info-blackspot-page/"}
+      ]
+    }
+  ],
+
+  "gaps": [
+    "No public crash-by-crash records for MMR (iRAD is not open), so the model learns from official black-spot and junction lists, not individual crashes.",
+    "Time-of-day and month figures cover Mumbai (Mumbai Police area) only; Thane, Navi Mumbai, MBVV, Palghar and Raigad do not publish them.",
+    "2022 deaths by hour are only published combined with injuries, so the hourly pattern uses 2019-2021 and 2023.",
+    "The 2024 Mumbai Road Safety Report was not available when this was built.",
+    "Charges filed (violations) are not the same as causes; helmet, seat-belt and alcohol use are rarely recorded."
+  ]
+}

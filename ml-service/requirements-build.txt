@@ -1,0 +1,5 @@
+# Build-only tools for server/data/mmr/*.py and notebooks/train_mmr_model.py.
+# Not needed by the deployed model service (requirements.txt).
+shapely==2.2.0
+pdfplumber==0.11.10
+requests==2.34.2

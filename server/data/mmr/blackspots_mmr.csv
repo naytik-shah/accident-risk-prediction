@@ -1,0 +1,116 @@
+id,unit,road_type,sr,police_station,road,place,crashes_2021,crashes_2022,crashes_2023,crashes_total,deaths_2021,deaths_2022,deaths_2023,deaths_total,flags,lat,lng,snap_lat,snap_lng,snap_m,approx,cell,area
+m-b-v-v-nh-1,M-B-V-V,NH,1,Kashigaon,NH 48,GODBADAR KHIND,3,0,2,5,1,0,1,2,,19.286683,72.890474,19.286835,72.889968,56,0,29167,ulb-mira-bhayandar
+m-b-v-v-nh-2,M-B-V-V,NH,2,Kashigaon,NH 48,PALI AND DELHI DARABAR HOTEL,9,7,8,24,4,4,2,10,,19.277852,72.890474,19.277866,72.890532,6,0,28804,ulb-mira-bhayandar
+m-b-v-v-nh-3,M-B-V-V,NH,3,NAIGAON,NH 48,SADHANA HOTEL CHINCHOTI BRIDGE,7,12,1,20,5,5,4,14,bad_coords;approx_police_station,19.351093,72.846523,19.351093,72.846523,,1,31525,ulb-vasai-virar
+m-b-v-v-nh-4,M-B-V-V,NH,4,NAIGAON,NH 48,BAFANE FATA,3,4,5,12,3,2,2,7,bad_coords;approx_police_station,19.351093,72.846523,19.351093,72.846523,,1,31525,ulb-vasai-virar
+m-b-v-v-nh-5,M-B-V-V,NH,5,NAIGAON,NH 48,DURGA MATA MANDIR,4,3,1,8,1,1,1,3,bad_coords;approx_police_station,19.351093,72.846523,19.351093,72.846523,,1,31525,ulb-vasai-virar
+m-b-v-v-nh-6,M-B-V-V,NH,6,NAIGAON,NH 48,VASMARYA BRIDGE,1,3,2,6,1,2,1,4,bad_coords;approx_police_station,19.351093,72.846523,19.351093,72.846523,,1,31525,ulb-vasai-virar
+m-b-v-v-nh-7,M-B-V-V,NH,7,NAIGAON,NH 48,H P PETROL PUMP,7,3,0,10,5,6,0,11,,19.28002,72.877011,19.280022,72.877103,10,0,28983,ulb-mira-bhayandar
+m-b-v-v-nh-8,M-B-V-V,NH,8,NAIGAON,NH 48,ROYAL GARDEN HOTEL,2,3,1,6,2,4,2,8,,19.278411,72.879183,19.278341,72.879162,8,0,28801,ulb-mira-bhayandar
+m-b-v-v-nh-9,M-B-V-V,NH,9,NAIGAON,NH 48,KINARA HOTEL SASUNAVGHAR,6,3,5,14,5,2,3,10,,19.266866,72.87681,19.266898,72.876767,6,0,28437,ulb-mira-bhayandar
+m-b-v-v-nh-10,M-B-V-V,NH,10,VIRAR,NH 8,GOLDEN TULIP MUMBAI-AHAMDABAD,2,3,3,8,2,3,0,5,,19.428479,72.872762,19.428538,72.87273,7,0,34260,ulb-vasai-virar
+m-b-v-v-nh-11,M-B-V-V,NH,11,VIRAR,NH 8,BARMA SEEL MUMBAI-AHAMDABAD,4,1,1,6,6,1,1,8,,19.440679,72.878743,19.440787,72.878803,14,0,34807,ulb-vasai-virar
+m-b-v-v-sh-1,M-B-V-V,SH,1,Kashigaon,SH-48,KAJUPADA,8,5,3,16,3,4,1,8,,19.278932,72.922629,19.278943,72.92264,2,0,28810,ulb-mira-bhayandar
+m-b-v-v-or-1,M-B-V-V,OR,1,KASHIMIRA,OR,MIRAGAON (Vulnerable),4,4,4,12,2,1,1,4,,19.266866,72.87681,19.266898,72.876767,6,0,28437,ulb-mira-bhayandar
+mumbai-city-or-1,MUMBAI CITY,OR,1,Andheri,OR,Intersection of WEH and AGLR,8,1,10,19,2,0,0,2,,19.11657,72.85518,19.116476,72.855131,12,0,22973,bmc-ke
+mumbai-city-or-2,MUMBAI CITY,OR,2,Bandra,OR,"Towards Sea Link, Mahim Cause Way Junction, Near Bandra Chowky, U-Bridge, WEH",6,13,15,34,0,3,2,5,,19.04983,72.83821,19.049791,72.838243,6,0,20421,bmc-gn
+mumbai-city-or-3,MUMBAI CITY,OR,3,Bangur Nagar,OR,"Mith Chowki, Malad west",3,5,9,17,0,0,0,0,,19.19571,72.83377,19.195677,72.833751,4,0,25880,bmc-pn
+mumbai-city-or-4,MUMBAI CITY,OR,4,Byculla,OR,Intersection of Barrister Nath Pai Marg and Sant Savata Mali Marg,7,4,6,17,4,0,2,6,,18.97598,72.84433,18.976035,72.844292,7,0,17874,bmc-e
+mumbai-city-or-5,MUMBAI CITY,OR,5,Deonar,OR,"Baiganwadi Signal Junction, Deonar, Mumbai",14,10,13,37,6,3,1,10,,19.05926,72.92386,19.059304,72.923921,8,0,20802,bmc-me
+mumbai-city-or-6,MUMBAI CITY,OR,6,Deonar,OR,Intersection of Eastern Freeway and Ghatkopar - Mankhurd Link Road,2,8,10,20,1,0,0,1,,19.06325,72.91455,19.063198,72.914496,8,0,20982,bmc-me
+mumbai-city-or-7,MUMBAI CITY,OR,7,Deonar,OR,"Opp. Masjid and Madarsa, Ghatkopar- MankhurdLink Road, Mankurd West",7,2,10,19,2,0,1,3,,19.05667,72.92869,19.056674,72.928726,4,0,20803,bmc-me
+mumbai-city-or-8,MUMBAI CITY,OR,8,Deonar,OR,"Opp. Gyan Sampada Highschool Busstop, Ghatkopar-Mankhurd Link Road, Govandi West",4,3,10,17,3,0,0,3,,19.06083,72.92057,19.060829,72.920608,4,0,20984,bmc-me
+mumbai-city-or-9,MUMBAI CITY,OR,9,Dindoshi,OR,"On WEH, near Pathanwadi bus stand",2,5,11,18,1,1,3,5,,19.18097,72.85847,19.18096,72.85853,6,0,25339,bmc-pn
+mumbai-city-or-10,MUMBAI CITY,OR,10,Goregaon,OR,Intersection WEH and Ram Mandir Road,8,8,5,21,0,3,1,4,,19.15226,72.84458,19.152235,72.844607,4,0,24244,bmc-ps
+mumbai-city-or-11,MUMBAI CITY,OR,11,Jogeshwari,OR,"Intersection of WEH and JVLR, Jogeshwari East",6,5,16,27,2,0,4,6,,19.14059,72.85481,19.140638,72.854818,5,0,23882,bmc-ke
+mumbai-city-or-12,MUMBAI CITY,OR,12,Jogeshwari,OR,"Near Shankarwadi Bus Stop, Jogeshwari",7,4,7,18,4,3,0,7,,19.12874,72.85523,19.128578,72.855227,18,0,23337,bmc-ke
+mumbai-city-or-13,MUMBAI CITY,OR,13,Kanjurmarg,OR,"Intersection of EEH and JVLR, Kanjurmarg East",12,7,10,29,4,2,6,12,hand_added,19.12408,72.93862,19.124044,72.938603,4,0,23171,bmc-s
+mumbai-city-or-14,MUMBAI CITY,OR,14,Kasturba,OR,"Sanjay Gandhi National Park Junction, Borivali East",6,6,10,22,2,4,2,8,,19.2314,72.86337,19.231405,72.863319,5,0,27160,bmc-rc
+mumbai-city-or-15,MUMBAI CITY,OR,15,Kasturba,OR,"Opp. Magathane Metro Stattion, Western Express Highway, Borivali East",6,4,7,17,5,1,2,8,,19.21698,72.86687,19.216922,72.866998,15,0,26615,bmc-rc
+mumbai-city-or-16,MUMBAI CITY,OR,16,Kherwadi,OR,"Intersection of Sion Bandra Link Road and BKC Main Road, Bandra East",11,12,3,26,5,4,0,9,,19.05282,72.84741,19.052812,72.847409,1,0,20605,bmc-he
+mumbai-city-or-17,MUMBAI CITY,OR,17,Mahim,OR,Intersection of Lady Jamshedji road and Old Cadel Road,4,7,10,21,1,2,1,4,,19.04283,72.84013,19.042842,72.840103,3,0,20240,bmc-gn
+mumbai-city-or-18,MUMBAI CITY,OR,18,Mankhurd,OR,"Intersection of Sion Panvel Highway and Ghatkopar - Mankhurd Link Road, Mankhurd",8,10,16,34,3,5,7,15,,19.05119,72.93683,19.051189,72.936778,6,0,20623,bmc-me
+mumbai-city-or-19,MUMBAI CITY,OR,19,Nehrunagar,OR,"Priyadarshini Junction, Chunabhatti",11,2,7,20,2,1,4,7,,19.05348,72.88236,19.053621,72.882359,16,0,20612,bmc-mw
+mumbai-city-or-20,MUMBAI CITY,OR,20,Nirmalnagar,OR,Intersection of WEH and Sion Bandra Link Road (Kalanagar Junction) Bandra East,21,13,11,45,8,4,1,13,,19.05415,72.84623,19.05413,72.846244,3,0,20605,bmc-he
+mumbai-city-or-21,MUMBAI CITY,OR,21,Nirmalnagar,OR,"Kherwadi Junction Signal, After Bus Stop of Kherwadi, WEH, Bandra East",10,10,10,30,3,3,1,7,,19.05561,72.84649,19.055603,72.846494,1,0,20787,bmc-he
+mumbai-city-or-22,MUMBAI CITY,OR,22,Pantnagar,OR,Intersection Of Ghatkopar Andheri Link Road and Eastern Express Highway,8,4,4,16,3,2,2,7,,19.08416,72.92102,19.084177,72.921014,2,0,21712,bmc-n
+mumbai-city-or-23,MUMBAI CITY,OR,23,Shivaji Park,OR,"Veer Kotwal Udyan chowk, Dadar west",8,5,6,19,1,1,1,3,,19.02132,72.84239,19.02102,72.842362,33,0,19512,bmc-gn
+mumbai-city-or-24,MUMBAI CITY,OR,24,Sion,OR,"Sion Circle Junction, Sion",3,6,16,25,0,2,4,6,,19.04264,72.86366,19.042741,72.863496,21,0,20244,bmc-fn
+mumbai-city-or-25,MUMBAI CITY,OR,25,Tilaknagar,OR,"Amar Mahal Junction, Tilak Nagar Ghatkopar",12,14,7,33,7,3,1,11,,19.06541,72.89924,19.065465,72.899264,7,0,21161,bmc-mw
+mumbai-city-or-26,MUMBAI CITY,OR,26,Tilaknagar,OR,"Chedda nagar junction, Ghatkopar East",6,3,13,22,1,1,2,4,,19.07081,72.90732,19.070808,72.907256,7,0,21345,bmc-n
+mumbai-city-or-27,MUMBAI CITY,OR,27,Vakola,OR,"Intersection of WEH and Jawaharlal Nehru Road, Santacruz East",11,14,13,38,2,3,0,5,,19.08042,72.84688,19.08045,72.84687,3,0,21697,bmc-he
+mumbai-city-or-28,MUMBAI CITY,OR,28,Vikroli,OR,"Godrej Ghodagate Signal, Thane- Mumbai Way, Vikhroli East",7,4,9,20,0,1,2,3,,19.10245,72.92963,19.102413,72.929588,6,0,22441,bmc-n
+mumbai-city-or-29,MUMBAI CITY,OR,29,Vikroli,OR,"Godrej Boyce Busstop, Eastern Express Highway, Vikhroli East",6,4,7,17,0,1,0,1,,19.10113,72.92931,19.101186,72.929403,12,0,22441,bmc-n
+mumbai-city-or-30,MUMBAI CITY,OR,30,Ville Parle,OR,"Intersection of WEH and Nehru Road, Vile parle East",8,1,11,20,0,0,3,3,,19.09651,72.85306,19.096501,72.852953,11,0,22244,bmc-ke
+navi-mumbai-nh-1,NAVI MUMBAI,NH,1,KALAMBOLI,NH 4,KHIDUKPADA MUMBRA TO PANVEL,3,3,1,7,0,1,1,2,,19.0398461,73.1050985,19.039781,73.105086,7,0,20111,ulb-panvel
+navi-mumbai-nh-2,NAVI MUMBAI,NH,2,PANVEL CITY,NH 4,Old Mumbai Pune Highway kolkhe,4,6,1,11,2,4,0,6,,18.96516,73.14013,18.965057,73.14007,13,0,17570,rural-panvel
+navi-mumbai-nh-3,NAVI MUMBAI,NH,3,PANVEL CITY,NH 348,"Palaspe to JNPT lane, Kundevahal",1,2,3,6,1,2,0,3,,18.96309,73.06031,18.962972,73.060456,20,0,17372,rural-panvel
+navi-mumbai-nh-4,NAVI MUMBAI,NH,4,PANVEL CITY,NH 4,Shivshambho naka signal,3,0,3,6,3,0,1,4,,18.97911,73.11634,18.979095,73.116197,15,0,17929,ulb-panvel
+navi-mumbai-nh-5,NAVI MUMBAI,NH,5,PANVEL TALUKA,NH 66,Karnala Ghat,3,3,1,7,3,4,1,8,,18.8887648,73.1091904,18.888787,73.109229,5,0,14651,rural-panvel
+navi-mumbai-or-1,NAVI MUMBAI,OR,1,APMC,OR,kanda batata gate to arenja signal,4,5,3,12,1,1,2,4,,19.07378,73.005765,19.073766,73.005624,15,0,21365,ulb-navi-mumbai
+navi-mumbai-or-2,NAVI MUMBAI,OR,2,APMC,OR,Annapurna to mathadi signal,6,2,2,10,2,0,1,3,,19.075963,73.009673,19.075897,73.009604,10,0,21547,ulb-navi-mumbai
+navi-mumbai-or-3,NAVI MUMBAI,OR,3,APMC,OR,Chimnabai Sanghvi Chowk to K Star HotelCut,9,2,0,11,2,2,0,4,,19.07985,73.003763,19.079833,73.003693,8,0,21546,ulb-navi-mumbai
+navi-mumbai-or-4,NAVI MUMBAI,OR,4,KALAMBOLI,OR,kamothe BRIDGE SION PANVEL,3,7,4,14,2,2,1,5,,19.022655,73.1007389,19.022802,73.100795,17,0,19564,ulb-panvel
+navi-mumbai-or-5,NAVI MUMBAI,OR,5,KALAMBOLI,OR,KALAMBOLI CIRCLE SION PANVEL,3,3,8,14,1,2,2,5,,19.0163186,73.10663984,19.01626,73.106734,12,0,19383,ulb-panvel
+navi-mumbai-or-6,NAVI MUMBAI,OR,6,KAMOTHE,OR,KALAMBOLI COLONY BRIDGE PANVEL SION,2,2,1,5,1,0,0,1,,19.0214371,73.1006031,19.021653,73.10094,43,0,19564,ulb-panvel
+navi-mumbai-or-7,NAVI MUMBAI,OR,7,KHANDESHWAR,OR,ASUDGOAN,3,1,4,8,2,0,2,4,,19.0135314,73.1076584,19.013639,73.107213,48,0,19201,ulb-panvel
+navi-mumbai-or-8,NAVI MUMBAI,OR,8,Kharghar,OR,"Mumbai to Pune road, hiranandani bridge, sector 08, kharghar Sion panvel highway towards pune",2,3,1,6,2,1,1,4,,19.03065,73.06349,19.03068,73.063676,20,0,19920,ulb-panvel
+navi-mumbai-or-9,NAVI MUMBAI,OR,9,Kharghar,OR,"Pune to Mumbai road, kharghar tollnaka to kopra bridge, sec 10, kharghar. Panvel Sion highway towards mumbai",3,5,2,10,1,4,1,6,,19.03829,73.07637,19.038336,73.076425,8,0,20105,ulb-panvel
+navi-mumbai-or-10,NAVI MUMBAI,OR,10,Kharghar,OR,"Pune to Mumbai road,near kharghar railway station sec 06 cbd belapur Panvel sion highway towards mumbai",4,0,3,7,0,0,2,2,,19.02731,73.05895,19.027288,73.058998,6,0,19737,ulb-panvel
+navi-mumbai-or-11,NAVI MUMBAI,OR,11,NERUL,OR,Uran Phata bridge Sion-panvel highway,4,2,4,10,1,0,2,3,,19.03848,73.02877,19.038297,73.028812,21,0,20095,ulb-navi-mumbai
+navi-mumbai-or-12,NAVI MUMBAI,OR,12,NERUL,OR,L.P Bridge Sion-panvel highway both lane,0,5,10,15,0,1,3,4,,19.050378,73.021586,19.050383,73.021507,8,0,20640,ulb-navi-mumbai
+navi-mumbai-or-13,NAVI MUMBAI,OR,13,NERUL,OR,SARSOLE SIGNAL PLAM BEACH ROAD BEPALUR VASHI LANE,1,1,4,6,0,0,1,1,,19.044216,73.008052,19.044084,73.008101,15,0,20273,ulb-navi-mumbai
+navi-mumbai-or-14,NAVI MUMBAI,OR,14,NERUL,OR,T-S CHANKYA SIGNAL PLAM BEACH ROAD VASHI BELAPUR LANE,1,4,0,5,1,1,0,2,,19.0214,73.00846,19.021365,73.008407,7,0,19545,ulb-navi-mumbai
+navi-mumbai-or-15,NAVI MUMBAI,OR,15,NHAVA SHEVA,OR,Chandni Chouk JNPT Port Road,3,2,5,10,1,2,3,6,,18.911547,72.984477,18.911302,72.984307,32,0,15536,rural-uran
+navi-mumbai-or-16,NAVI MUMBAI,OR,16,NHAVA SHEVA,OR,PUB JNPT Port Road,8,0,2,10,5,0,1,6,,18.9175,72.977427,18.917502,72.977437,1,0,15717,rural-uran
+navi-mumbai-or-17,NAVI MUMBAI,OR,17,NRI,OR,AKHAR SIGNAL PLAM BEACH ROAD VASHI BELAPUR LANE,4,3,1,8,2,1,1,4,,19.010811,73.011161,19.010802,73.011139,3,0,19182,ulb-navi-mumbai
+navi-mumbai-or-18,NAVI MUMBAI,OR,18,SANPADA,OR,MORAJ CIRCLE PLAM BEACH ROAD VASHI BELAPUR LANE,1,2,3,6,0,0,3,3,,19.059432,73.001555,19.059375,73.001615,9,0,20818,ulb-navi-mumbai
+navi-mumbai-or-19,NAVI MUMBAI,OR,19,SANPADA,OR,Sanpada Bridge Sion-Panvel highway,2,3,9,14,2,2,3,7,,19.067517,73.012324,19.067459,73.012294,7,0,21184,ulb-navi-mumbai
+navi-mumbai-or-20,NAVI MUMBAI,OR,20,SANPADA & TURBHE,OR,Sharayu Showroom Sion-panvel highway both lane,1,7,2,10,1,1,1,3,,19.06289,73.01935,19.062984,73.0193,12,0,21003,ulb-navi-mumbai
+navi-mumbai-or-21,NAVI MUMBAI,OR,21,TALOJA,Old NH4,Navada Phata,4,3,2,9,2,1,1,4,,19.053294,73.099756,19.053417,73.09973,14,0,20655,ulb-panvel
+navi-mumbai-or-22,NAVI MUMBAI,OR,22,TURBHE,OR,Turbhe Store (Indian Oil Petrol Pump to Turbhe Railway Station) Thane Belapur,6,6,4,16,3,3,1,7,,19.076622,73.018433,19.076768,73.018404,16,0,21549,ulb-navi-mumbai
+navi-mumbai-or-23,NAVI MUMBAI,OR,23,TURBHE & SANPADA,OR,Turbhe Naka (Punit Co. Turbhe Naka) Thane Belapur,2,6,4,12,1,4,0,5,,19.068862,73.019274,19.068891,73.019242,5,0,21185,ulb-navi-mumbai
+navi-mumbai-or-24,NAVI MUMBAI,OR,24,VASHI,OR,VASHI CREEK BRIDGE BOTH LANE,9,11,4,24,9,9,7,25,hand_fixed,19.0633119,72.9779851,19.063279,72.977813,18,0,21178,ulb-navi-mumbai
+navi-mumbai-or-25,NAVI MUMBAI,OR,25,VASHI,OR,VASHI GAON SIGNAL BOTH LANE,2,7,3,12,1,3,2,6,,19.068295399999997,72.9874159,19.069392,72.987378,121,0,21179,ulb-navi-mumbai
+thane-city-nh-1,THANE CITY,NH,1,Kapurbawadi,NH3,Majiwada,27,23,,50,10,9,,19,totals_2021_22_only,19.211838,72.977164,19.21188,72.977191,5,0,26455,ulb-thane
+thane-city-nh-2,THANE CITY,NH,2,Kongaon,NH3,Ranjoli Naka,6,18,,24,3,6,,9,totals_2021_22_only,19.26953,73.083225,19.269454,73.083259,9,0,28478,rural-bhiwandi
+thane-city-nh-3,THANE CITY,NH,3,Kopri Naupada,NH3,Kopari Bridge,5,2,,7,2,1,,3,totals_2021_22_only,19.182074,72.965952,19.182047,72.966089,15,0,25361,ulb-thane
+thane-city-nh-4,THANE CITY,NH,4,Narpoli,NH3,Mankoli Naka,14,12,,26,10,7,,17,totals_2021_22_only,19.241048,73.041454,19.240958,73.041488,11,0,27560,rural-bhiwandi
+thane-city-nh-5,THANE CITY,NH,5,Narpoli,NH3,Diva Gaon,3,5,,8,1,4,,5,totals_2021_22_only,19.232793,73.032251,19.232739,73.032184,9,0,27194,rural-bhiwandi
+thane-city-nh-6,THANE CITY,NH,6,Narpoli Kongaon,NH3,Pimplas Fata,11,7,,18,6,0,,6,totals_2021_22_only,19.260182,73.069171,19.260226,73.069274,12,0,28293,rural-bhiwandi
+thane-city-nh-7,THANE CITY,NH,7,Narpoli Kalwa,NH3,Kharigaon Bridge,1,8,,9,1,7,,8,totals_2021_22_only,19.219208,73.084422,19.219407,73.084633,31,0,26658,ulb-kalyan-dombivli
+thane-city-nh-8,THANE CITY,NH,8,Naupada,NH3,Teen Hath Naka,5,13,,18,1,4,,5,totals_2021_22_only,19.188269,72.963686,19.188292,72.963672,3,0,25542,ulb-thane
+thane-city-nh-9,THANE CITY,NH,9,Naupada Rabodi Wagle,NH3,Niteen Naka,8,12,,20,2,3,,5,totals_2021_22_only,19.199573,72.963622,19.19959,72.963659,4,0,25906,ulb-thane
+thane-city-nh-10,THANE CITY,NH,10,Shil Daighar,NH4,Kalyan Fata,2,5,,7,1,3,,4,totals_2021_22_only,19.143054,73.046825,19.143091,73.046903,9,0,23921,ulb-thane
+thane-city-nh-11,THANE CITY,NH,11,Shil Daighar,NH4,Shil Fata,7,3,,10,4,1,,5,totals_2021_22_only,19.147396,73.040558,19.1474,73.040529,3,0,24102,ulb-thane
+thane-city-nh-12,THANE CITY,NH,12,Kalwa,NH3,Kharigaon Toll Naka,13,13,,26,8,7,,15,totals_2021_22_only,19.212997,73.008026,19.213024,73.007918,12,0,26461,ulb-thane
+thane-city-nh-13,THANE CITY,NH,13,Mumbra Kalwa,NH4,Reti Bandar,4,3,,7,2,0,,2,totals_2021_22_only,19.2031957,73.0201236,19.203014,73.020268,25,0,26100,ulb-thane
+thane-city-sh-1,THANE CITY,SH,1,Chitalsar Kasarvadvli,SH48,Brhamand Singal,2,5,,7,1,1,,2,totals_2021_22_only,19.241827,72.975733,19.241972,72.975748,16,0,27547,ulb-thane
+thane-city-sh-2,THANE CITY,SH,2,Kapurbawadi Chitalsar,SH48,Vijay Sels GB Road,3,3,,6,1,2,,3,totals_2021_22_only,19.2227876,72.9776129,19.222877,72.977644,10,0,26819,ulb-thane
+thane-city-sh-3,THANE CITY,SH,3,Kasrvadvli,SH48,Gaimukh,11,4,,15,5,2,,7,totals_2021_22_only,19.286911,72.938618,19.286897,72.938621,2,0,29177,ulb-thane
+thane-city-sh-4,THANE CITY,SH,4,Kasrvadvli,SH48,Ovala Singnal,5,6,,11,2,7,,9,totals_2021_22_only,19.277494,72.957697,19.277562,72.957763,10,0,28817,ulb-thane
+thane-city-sh-5,THANE CITY,SH,5,Kasrvadvli,SH48,Waghbil,5,5,,10,2,3,,5,totals_2021_22_only,19.253121,72.972315,19.253087,72.97229,5,0,27910,ulb-thane
+thane-city-or-1,THANE CITY,OR,1,Ambernath,OR,"Ordnance Factory, Ambernath",7,2,,9,3,0,,3,hand_fixed;totals_2021_22_only,19.2139826,73.1847284,19.213963,73.184724,2,0,26496,ulb-ambernath
+thane-city-or-2,THANE CITY,OR,2,Manpada,OR,Tata Naka,2,3,,5,0,0,,0,totals_2021_22_only,19.218988,73.119859,19.21901,73.119837,3,0,26665,ulb-kalyan-dombivli
+thane-city-or-3,THANE CITY,OR,3,Narpoli,OR,Kasheli Bridge,4,1,,5,0,0,,0,totals_2021_22_only,19.229627,73.005019,19.229733,73.004994,12,0,27006,ulb-thane
+palghar-nh-4,PALGHAR,NH,4,MANOR,NH 48,Haloli,3,15,7,25,2,2,4,8,bad_coords;approx_police_station,19.722766,72.909615,19.722766,72.909615,,1,45005,rural-palghar
+palghar-nh-5,PALGHAR,NH,5,MANOR,NH 48,Jawhar fhata/ bhopoli fhata,5,4,7,16,3,2,3,8,bad_coords;approx_police_station,19.722766,72.909615,19.722766,72.909615,,1,45005,rural-palghar
+palghar-nh-6,PALGHAR,NH,6,MANOR,NH 48,Wada khadkona,5,4,1,10,4,1,1,6,bad_coords;approx_police_station,19.722766,72.909615,19.722766,72.909615,,1,45005,rural-palghar
+palghar-nh-7,PALGHAR,NH,7,MANOR,NH 48,Satiwali,1,7,6,14,1,3,4,8,bad_coords;approx_police_station,19.722766,72.909615,19.722766,72.909615,,1,45005,rural-palghar
+palghar-or-1,PALGHAR,OR,1,Boisar,OR,Maan Mahagaon Warangade Opposite Viraj Complex Hattigate,5,2,2,9,4,2,3,9,bad_coords;approx_police_station,19.798486,72.761452,19.798486,72.761452,,1,47706,rural-palghar
+raigad-nh-4,RAIGAD,NH,4,Khalapur,NH-04,Kalote khalapur,5,5,5,15,0,2,3,5,,18.855057,73.275692,18.855088,73.27574,6,0,13593,rural-khalapur
+raigad-nh-5,RAIGAD,NH,5,Khalapur,NH-04,Lodhivali khalapur,4,3,4,11,1,1,2,4,,18.901572,73.216413,18.9015,73.216397,8,0,15219,rural-khalapur
+raigad-nh-6,RAIGAD,NH,6,Khopoli,NH-04,Khopoli Exit Point,0,5,1,6,0,0,0,0,,18.805178,73.283405,18.805209,73.283408,3,0,11774,rural-khalapur
+raigad-nh-7,RAIGAD,NH,7,Khopoli,NH-04,Anda point khopoli,5,4,5,14,2,4,0,6,,18.957349,73.160025,18.957627,73.159565,57,0,17209,rural-panvel
+raigad-nh-15,RAIGAD,NH,15,Pen,NH 66,Trankhop,1,5,2,8,0,2,1,3,,18.751714,73.094433,18.751799,73.094446,9,0,9734,rural-pen
+raigad-nh-16,RAIGAD,NH,16,Pen,NH 66,Ramwadi,2,3,1,6,0,0,0,0,,18.731501,73.084808,18.73155,73.084899,11,0,9004,rural-pen
+raigad-nh-17,RAIGAD,NH,17,Pen,NH 66,Washiphata,1,3,1,5,0,0,0,0,,18.726116,73.074114,18.726123,73.074178,7,0,8820,rural-pen
+raigad-nh-21,RAIGAD,NH,21,Wadkhal,NH 66,Dolvi,5,1,3,9,0,0,0,0,,18.703731,73.050493,18.703809,73.049905,62,0,7905,rural-pen
+raigad-nh-22,RAIGAD,NH,22,Wadkhal,NH 66,Gadab,3,1,1,5,1,1,0,2,,18.678531,73.063267,18.678516,73.063297,4,0,6998,rural-pen
+raigad-ew-1,RAIGAD,EW,1,Khalapur,EW,Madap tunnel to lodhivali,15,14,8,37,6,6,0,12,,18.847306,73.231269,18.847202,73.231235,12,0,13220,rural-khalapur
+raigad-ew-2,RAIGAD,EW,2,Khopoli,EW,Dheku gaon khopoli,22,13,15,50,14,8,7,29,,18.786429,73.31005,18.786634,73.310282,33,0,11052,rural-khalapur
+raigad-ew-3,RAIGAD,EW,3,Khopoli,EW,Aadoshi gaon khopoli,5,11,2,18,3,7,1,11,,18.789116,73.30469,18.789322,73.304567,26,0,11050,rural-khalapur
+raigad-ew-4,RAIGAD,EW,4,Rasayani,EW,Riswadi,4,0,5,9,3,0,2,5,,18.902424,73.197801,18.902397,73.197737,7,0,15215,rural-khalapur
+thane-rural-nh-1,THANE RURAL,NH,1,Bhiwandi,NH 3,Sonale,1,1,7,9,1,6,3,10,,19.283442,73.105153,19.283396,73.105206,8,0,29029,rural-bhiwandi
+thane-rural-nh-2,THANE RURAL,NH,2,Bhiwandi,NH 3,Vadpe,3,2,0,5,3,3,1,7,,19.340883,73.116318,19.34091,73.116273,6,0,31215,rural-bhiwandi
+thane-rural-nh-3,THANE RURAL,NH,3,Kalyan Tal,NH-61,Rayte To Panjarpol,4,1,3,8,2,0,0,2,bad_coords;approx_police_station,19.239674,73.136648,19.239674,73.136648,,1,27397,ulb-kalyan-dombivli
