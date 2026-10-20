@@ -1,7 +1,7 @@
 import L from '../lib/leaflet';
 import 'leaflet.heat';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { GeoJSON, ImageOverlay, MapContainer, Marker, Pane, Polygon, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { CircleMarker, GeoJSON, ImageOverlay, MapContainer, Marker, Pane, Polygon, Polyline, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import { districtValue, levelFor, rampRGB, scoreFor } from '../lib/risk';
 import { renderSurface } from '../lib/surface';
 import { useIsDark } from '../hooks/useMedia';
@@ -18,7 +18,7 @@ export const MAHARASHTRA_BOUNDS = [
   [15.6, 72.6],
   [22.1, 80.9],
 ];
-const WORLD = [
+export const WORLD = [
   [-85, -180],
   [85, -180],
   [85, 180],
@@ -28,15 +28,15 @@ const WORLD = [
 // Stadia "Alidade Smooth" (OSM data) works without a key only on localhost or
 // a registered domain. Anywhere else (e.g. a Cloudflare quick tunnel) fall back
 // to standard OpenStreetMap tiles, muted by a CSS filter (.osm-fallback).
-const STADIA_OK = ['localhost', '127.0.0.1'].includes(window.location.hostname) || Boolean(import.meta.env.VITE_STADIA_API_KEY);
+export const STADIA_OK = ['localhost', '127.0.0.1'].includes(window.location.hostname) || Boolean(import.meta.env.VITE_STADIA_API_KEY);
 const stadiaKey = import.meta.env.VITE_STADIA_API_KEY ? `?api_key=${import.meta.env.VITE_STADIA_API_KEY}` : '';
-const TILES = STADIA_OK
+export const TILES = STADIA_OK
   ? {
       light: `https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png${stadiaKey}`,
       dark: `https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png${stadiaKey}`,
     }
   : { light: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', dark: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' };
-const ATTRIBUTION = STADIA_OK
+export const ATTRIBUTION = STADIA_OK
   ? '&copy; <a href="https://stadiamaps.com/">Stadia</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> · border: geoBoundaries'
   : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · border: geoBoundaries';
 
@@ -48,12 +48,13 @@ const GLYPH = {
   mountain: '<path d="M2 20 9 8l4 6 2.5-3.5L22 20z"/>',
   tap: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
   cluster: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><circle cx="12" cy="16" r="3"/>',
+  warning: '<path d="M12 4 2.5 20h19zM12 10v4.5M12 17.4v.1"/>',
 };
-const svg = (g) =>
+export const svg = (g) =>
   `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${g}</svg>`;
 
 const iconCache = new Map();
-function pinIcon({ glyph, score, color, label, selected, dim }) {
+export function pinIcon({ glyph, score, color, label, selected, dim }) {
   const key = [glyph, score == null ? '' : Math.round(score), color, label, selected, dim].join('|');
   if (!iconCache.has(key)) {
     const text = label ?? (score == null ? '–' : Math.round(score));
@@ -111,13 +112,14 @@ function Camera({ fly, resetKey, pad }) {
 
 // Keep the popover card on screen: pan so the anchor sits where a ~300×300 card
 // above it fits inside the visible map (clear of the rail, drawer and sheet).
-function PopupPan({ focus, pad }) {
+export function PopupPan({ focus, pad, flownRef }) {
   const map = useMap();
   useEffect(() => {
     if (!focus) return undefined;
     const t = setTimeout(() => {
+      if (flownRef?.current === focus.key) return; // a camera fly is already placing this card
       map.panInside([focus.lat, focus.lng], {
-        paddingTopLeft: [pad.left + 170, pad.top + (focus.kind === 'district' ? 180 : 330)],
+        paddingTopLeft: [pad.left + 170, pad.top + (focus.kind === 'district' ? 180 : focus.cardH ?? 330)],
         paddingBottomRight: [pad.right + 170, pad.bottom + (focus.kind === 'district' ? 180 : 60)],
       });
     }, 60);
@@ -130,7 +132,7 @@ function PopupPan({ focus, pad }) {
 // Map taps: in Live view they score the road under the finger; in Districts
 // view a tap on empty map clears the selection. Popovers are opened/closed
 // only through React state (Leaflet's own auto-close is disabled).
-function TapHandler({ onTap }) {
+export function TapHandler({ onTap }) {
   useMapEvents({
     click: (e) => {
       // Taps on the popover card (e.g. "More details"), pins or controls must
@@ -147,13 +149,13 @@ function TapHandler({ onTap }) {
 }
 
 const IN_POPUP = Symbol('inPopup');
-const markInPopup = (e) => {
+export const markInPopup = (e) => {
   e.nativeEvent[IN_POPUP] = true;
 };
 
 // Keep clicks/scrolls inside the popover card from reaching the map
 // (React's own onClick still fires — only the map ignores them).
-const isolatePopup = {
+export const isolatePopup = {
   add: (e) => {
     const el = e.target.getElement();
     if (!el) return;
@@ -188,7 +190,50 @@ function Districts({ data, onSelect, selectedName, dark }) {
   );
 }
 
-const probeIcon = (loading, color, score) =>
+/** Statewide major highways (TRD §4d): route lines, ~10 km live-risk segments, official black spots. */
+const Highways = memo(function Highways({ data, dark, onPick }) {
+  const base = dark ? '#3f3f46' : '#a1a1aa';
+  return (
+    <>
+      {data.features.map((f) => (
+        <GeoJSON key={f.properties.id} data={f} style={{ color: base, weight: 2, opacity: 0.7 }} interactive={false} />
+      ))}
+      {data.segments.map((s) => {
+        const sc = data.scores?.[s.id]?.score ?? null;
+        const color = sc == null ? base : levelFor(sc, 'accident').color;
+        return (
+          <Polyline
+            key={s.id}
+            positions={s.coords.map(([x, y]) => [y, x])}
+            pathOptions={{ color, weight: 5, opacity: 0.9, lineCap: 'round' }}
+            bubblingMouseEvents={false}
+            eventHandlers={{ click: (e) => onPick({ kind: 'segment', data: s, latlng: e.latlng }) }}
+          >
+            <Tooltip sticky className="tip" opacity={1}>
+              {data.features.find((x) => x.properties.id === s.route)?.properties.short} · {sc == null ? '–' : Math.round(sc)}
+            </Tooltip>
+          </Polyline>
+        );
+      })}
+      {data.blackspots.map((b) => (
+        <CircleMarker
+          key={b.id}
+          center={[b.lat, b.lng]}
+          radius={Math.min(9, 3.5 + Math.sqrt(b.deaths))}
+          pathOptions={{ color: dark ? '#f4f4f5' : '#18181b', weight: 1.5, fillColor: '#ff453a', fillOpacity: 0.9 }}
+          bubblingMouseEvents={false}
+          eventHandlers={{ click: (e) => onPick({ kind: 'blackspot', data: b, latlng: e.latlng }) }}
+        >
+          <Tooltip direction="top" className="tip" opacity={1}>
+            Black spot · {b.place} · {b.deaths} deaths 2021–23
+          </Tooltip>
+        </CircleMarker>
+      ))}
+    </>
+  );
+});
+
+export const probeIcon = (loading, color, score) =>
   L.divIcon({
     className: '',
     iconSize: [60, 62],
@@ -300,6 +345,8 @@ export default function RiskMap({
   hidePopup,
   heatOnly,
   pad,
+  highways = null,
+  onHighwayPick,
 }) {
   const dark = useIsDark();
   const rings = useMemo(() => boundary?.geometry.coordinates.map((p) => p[0]) ?? null, [boundary]);
@@ -389,6 +436,12 @@ export default function RiskMap({
       {!live && districts && (
         <Pane name="districts" style={{ zIndex: 390 }}>
           <Districts data={districts} onSelect={onDistrictSelect} selectedName={selectedDistrict} dark={dark} />
+        </Pane>
+      )}
+
+      {live && !heatOnly && mode === 'accident' && highways && (
+        <Pane name="highways" style={{ zIndex: 395 }}>
+          <Highways data={highways} dark={dark} onPick={onHighwayPick} />
         </Pane>
       )}
 

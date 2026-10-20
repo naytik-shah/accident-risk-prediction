@@ -6,6 +6,7 @@ import { buildFeatures, predict } from './model.js';
 import { composite, historyHazard, landslide, modelComponent, roadHazard, trafficHazard, weatherHazard } from './scoring.js';
 import { districtByName, districtFor } from './districts.js';
 import { refreshGrid } from './grid.js';
+import { refreshHighways } from './highways.js';
 
 /**
  * Score one place from already-fetched live inputs. Shared by the 18 fixed
@@ -79,7 +80,10 @@ export function refreshAll() {
       const snaps = await Promise.all(
         locations.map(async (loc, i) => scorePlace(loc, weather[i], await fetchTraffic(loc))),
       );
-      const [saved] = await Promise.all([RiskSnapshot.insertMany(snaps), refreshGrid().catch(() => null)]);
+      const [saved] = await Promise.all([
+        RiskSnapshot.insertMany(snaps),
+        refreshGrid().then(() => refreshHighways()).catch(() => null), // highways reuse the grid's weather (TRD §4d)
+      ]);
       return saved;
     })().finally(() => {
       inFlight = null;

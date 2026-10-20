@@ -433,7 +433,7 @@ def main():
                 k = np.unravel_index(np.argmin(d), d.shape)
                 if d[k] < best[1]:
                     best = (((A[s + k[0]][0] + B[k[1]][0]) / 2, (A[s + k[0]][1] + B[k[1]][1]) / 2), d[k])
-            if best[1] > 80:
+            if best[1] > 150:  # flyovers keep named roads ~100 m apart at an interchange
                 return None, f"roads never meet (closest {best[1]:.0f} m)"
             shared = [best[0]]
         xs, ys = [p[0] for p in shared], [p[1] for p in shared]

@@ -87,7 +87,12 @@ def clean_place(s):
     # "Majiwada Mil" / "Ranjoli Naka R" / "Veer K.M. no not": the next cell's "Mile Stone …",
     # "Road Under Work" or "K.M. no not available" bleeds in.
     s = re.sub(r"\s*K\.M\. no not\b.*$", "", clean(s))
-    return re.sub(r"\s+(Mil|R)$", "", s)
+    s = re.sub(r"\s+(Mil|R)$", "", s)
+    # The source mixes ALL CAPS and lower case; show everything in title case.
+    if not any(ch.islower() for ch in s):
+        keep = {"WEH", "EEH", "JVLR", "JNPT", "MIDC", "NH", "SH", "BKC", "APMC", "RTO", "ITI", "PUB", "LBS", "SV", "HP"}
+        s = " ".join(w if w in keep or w.isdigit() else w.capitalize() for w in s.split(" "))
+    return s
 
 
 # Each unit's points must fall within ~10 km of its districts (commissionerates cross district lines).

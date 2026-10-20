@@ -36,7 +36,7 @@
     "shareOfFatalCrashes": [null, 42, 27, 44, 38],
     "pedestrianShareOfVictims": [null, 57, null, 48, 54],
     "refs": {"2020": {"source": "mtp2020", "page": 21}, "2021": {"source": "mtp2021", "page": 25}, "2022": {"source": "mtp2022", "page": 20}, "2023": {"source": "mtp2023", "page": 17}},
-    "note": "2019 report gives no hit-and-run share. 2021's victim split is garbled in the source text, so it is left out."
+    "note": "The 2019 report gives no hit-and-run share, and the 2021 victim split could not be read reliably from the PDF, so both are left out."
   },
 
   "months": {
@@ -47,7 +47,7 @@
       "2023": {"values": [32, 30, 30, 29, 29, 38, 23, 25, 32, 33, 25, 25], "source": "mtp2023", "page": 25, "figure": "Figure 21", "total": 351}
     },
     "useForScore": ["2022", "2023"],
-    "note": "2021 is left out of the score's season factor: April-May 2021 was a COVID lockdown."
+    "note": "2021 is left out: the report links its April drop to COVID mobility restrictions."
   },
 
   "drinkDriving": {
@@ -88,7 +88,7 @@
       ]
     },
     {
-      "id": "worli-bmw-2024", "date": "2024-07-07", "place": "Annie Besant Road near Atria Mall, Worli, Mumbai", "locate": {"query": "Atria Mall, Mumbai"},
+      "id": "worli-bmw-2024", "date": "2024-07-07", "place": "Near Atria Mall, Worli, Mumbai", "locate": {"query": "Atria Mall, Mumbai"},
       "title": "Worli: speeding BMW drags a scooter rider to her death",
       "toll": "1 killed, 1 seriously injured",
       "what": "In the early morning a BMW hit a couple on a two-wheeler returning from Sassoon Dock; the woman was dragged about 100 m. The driver fled.",

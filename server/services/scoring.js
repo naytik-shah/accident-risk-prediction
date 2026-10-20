@@ -38,8 +38,11 @@ function rainClass(mmh) {
   return 'Light rain';
 }
 
-/** Live weather hazard, 0–100. */
-export function weatherHazard(w) {
+/**
+ * Live weather hazard, 0–100. `lighting: false` leaves out the night/twilight points — the MMR
+ * score has its own time-of-day part (TRD §14), so they would count twice.
+ */
+export function weatherHazard(w, { lighting = true } = {}) {
   const f = [];
   const mmh = w.precipitationRate;
   if (mmh > 0) {
@@ -56,7 +59,9 @@ export function weatherHazard(w) {
       detail: km < 1 ? `${Math.round(w.visibility)} m` : `${km.toFixed(1)} km`,
       points: clamp((5000 - w.visibility) / 4500) * 25 });
   }
-  if (w.lighting === 'Dark') {
+  if (!lighting) {
+    // skip — handled by the time-of-day part
+  } else if (w.lighting === 'Dark') {
     f.push({ key: 'dark', icon: 'moon', short: 'night driving', label: 'Night', detail: `Sunset was ${w.sunset.slice(11)}`, points: 15 });
   } else if (w.lighting === 'Dawn' || w.lighting === 'Dusk') {
     f.push({ key: 'twilight', icon: 'sunset', short: 'low sun', label: w.lighting, detail: 'Low sun and glare', points: 8 });
@@ -155,20 +160,20 @@ export function modelComponent(pred) {
  * Weighted composite. Missing components (traffic unavailable, model down)
  * are dropped and their weight redistributed over the rest.
  */
-export function composite(parts) {
+export function composite(parts, weights = WEIGHTS) {
   const available = Object.entries(parts).filter(([, p]) => p);
-  const wsum = available.reduce((s, [k]) => s + WEIGHTS[k], 0);
+  const wsum = available.reduce((s, [k]) => s + weights[k], 0);
   const components = {};
   const reasons = [];
   let total = 0;
   for (const [k, p] of available) {
-    const weight = WEIGHTS[k] / wsum;
+    const weight = weights[k] / wsum;
     const contribution = weight * p.score;
     total += contribution;
     components[k] = { score: p.score, weight: r1(weight * 100) / 100, contribution: r1(contribution), factors: p.factors };
     p.factors.forEach((f) => reasons.push({ ...f, component: k, contribution: r1(weight * f.points) }));
   }
-  for (const k of Object.keys(WEIGHTS)) if (!components[k]) components[k] = null;
+  for (const k of Object.keys(weights)) if (!components[k]) components[k] = null;
   reasons.sort((a, b) => b.contribution - a.contribution);
   const score = r1(Math.min(100, total));
   return { score, components, reasons, summary: summarize(score, reasons) };

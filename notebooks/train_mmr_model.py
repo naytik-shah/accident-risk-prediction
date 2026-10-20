@@ -298,37 +298,49 @@ lift
 # %% [markdown]
 # ## Save
 
+# %% [markdown]
+# A round's model replaces the served one only if its held-out PR-AUC is higher (FORCE overrides);
+# every round is logged in the history either way.
+
 # %%
-joblib.dump(final, OUT / "mmr_model.pkl")
+FORCE = False
 meta_path = OUT / "mmr_model_meta.json"
 previous = json.loads(meta_path.read_text()) if meta_path.exists() else {}
 history = previous.get("history", [])
-round_entry = {"round": len(history) + 1, "date": time.strftime("%Y-%m-%d %H:%M"), "note": ROUND_NOTE, "model": best,
+prev_best = max((h["pr_auc"] for h in history if h.get("kept", True)), default=-1)
+keep = FORCE or results[best]["pr_auc"][0] > prev_best
+round_entry = {"kept": keep, "round": len(history) + 1, "date": time.strftime("%Y-%m-%d %H:%M"), "note": ROUND_NOTE, "model": best,
                "pr_auc": results[best]["pr_auc"][0], "roc_auc": results[best]["roc_auc"][0],
                "recall_top10": results[best]["recall_top10"][0],
                "main_pr_auc": results[best].get("main_pr_auc", (None,))[0],
                "main_roc_auc": results[best].get("main_roc_auc", (None,))[0],
                "holdout_median_percentile": hold["median_percentile"]}
 history.append(round_entry)
-out = {
-    "model": best,
-    "params": {k: (v if isinstance(v, (int, float, str)) else str(v)) for k, v in params.items()},
-    "features": FEATURES,
-    "featureDesc": meta["featureDesc"],
-    "trained_cells": int(len(y)), "positives": int(y.sum()), "base_rate": float(y.mean()),
-    "excluded_cells": int(exclude.sum()), "holdout_cells": int(holdout.sum()),
-    "label_buffer": LABEL_BUFFER, "ambiguous_cells": int(ambiguous.sum()),
-    "cv": {"scheme": "nested StratifiedGroupKFold, 5 outer x 3 block offsets, 3 inner; ~5 km blocks",
-           "results": {n: {k: v for k, v in r.items() if k != "params"} for n, r in results.items()}},
-    "leave_one_unit_out": louo,
-    "holdout_check": hold,
-    "importance": importance,
-    "partial_dependence": pdp,
-    "lift": lift,
-    "score": {"risk_score": "percentile of hotspot_prob among all MMR road cells (0-100)", "quantiles": quantiles},
-    "data": {"cells": str(CELLS.relative_to(ROOT)), "built": meta["built"], "sources": meta["sources"]},
-    "history": history,
-}
-meta_path.write_text(json.dumps(out, indent=1))
-print(f"saved {best}: PR-AUC {results[best]['pr_auc'][0]:.3f} (base {y.mean():.4f}), "
-      f"ROC-AUC {results[best]['roc_auc'][0]:.3f}, top-10% recall {results[best]['recall_top10'][0]:.2f}")
+if not keep:
+    previous["history"] = history
+    meta_path.write_text(json.dumps(previous, indent=1))
+    print(f"NOT kept: PR-AUC {results[best]['pr_auc'][0]:.3f} <= best so far {prev_best:.3f}; served model unchanged")
+else:
+    joblib.dump(final, OUT / "mmr_model.pkl")
+    out = {
+        "model": best,
+        "params": {k: (v if isinstance(v, (int, float, str)) else str(v)) for k, v in params.items()},
+        "features": FEATURES,
+        "featureDesc": meta["featureDesc"],
+        "trained_cells": int(len(y)), "positives": int(y.sum()), "base_rate": float(y.mean()),
+        "excluded_cells": int(exclude.sum()), "holdout_cells": int(holdout.sum()),
+        "label_buffer": LABEL_BUFFER, "ambiguous_cells": int(ambiguous.sum()),
+        "cv": {"scheme": "nested StratifiedGroupKFold, 5 outer x 3 block offsets, 3 inner; ~5 km blocks",
+               "results": {n: {k: v for k, v in r.items() if k != "params"} for n, r in results.items()}},
+        "leave_one_unit_out": louo,
+        "holdout_check": hold,
+        "importance": importance,
+        "partial_dependence": pdp,
+        "lift": lift,
+        "score": {"risk_score": "percentile of hotspot_prob among all MMR road cells (0-100)", "quantiles": quantiles},
+        "data": {"cells": str(CELLS.relative_to(ROOT)), "built": meta["built"], "sources": meta["sources"]},
+        "history": history,
+    }
+    meta_path.write_text(json.dumps(out, indent=1))
+    print(f"saved {best}: PR-AUC {results[best]['pr_auc'][0]:.3f} (base {y.mean():.4f}), "
+          f"ROC-AUC {results[best]['roc_auc'][0]:.3f}, top-10% recall {results[best]['recall_top10'][0]:.2f}")

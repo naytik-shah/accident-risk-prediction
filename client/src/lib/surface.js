@@ -74,3 +74,41 @@ export function renderSurface({ points, rings, width = 420, power = 2, smoothing
   ctx.fill();
   return { url: canvas.toDataURL('image/png'), bounds: [[s, w], [n, e]] };
 }
+
+/**
+ * MMR surface (TRD §18): each ~500 m road cell drawn as its own square, coloured by score,
+ * clipped to the border. `values[i]` aligns with `lat[i]`/`lng[i]` (cell centres).
+ */
+export function renderCells({ lat, lng, values, cellDeg, rings, alphaFor = () => 1, pxPerCell = 4 }) {
+  const [[s, w], [n, e]] = boundsOf(rings);
+  const yN = merc(n);
+  const yS = merc(s);
+  const width = Math.round(((e - w) / cellDeg) * pxPerCell);
+  const height = Math.round((width * (yN - yS)) / (((e - w) * Math.PI) / 180));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const half = cellDeg / 2;
+  const X = (x) => ((x - w) / (e - w)) * width;
+  const Y = (y) => ((yN - merc(y)) / (yN - yS)) * height;
+  for (let i = 0; i < values.length; i++) {
+    const v = values[i];
+    if (v == null) continue;
+    const a = alphaFor(v);
+    if (a <= 0.01) continue;
+    const [r, g, b] = LUT[Math.max(0, Math.min(100, Math.round(v)))];
+    ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
+    const x0 = X(lng[i] - half);
+    const y0 = Y(lat[i] + half);
+    ctx.fillRect(x0, y0, X(lng[i] + half) - x0 + 0.5, Y(lat[i] - half) - y0 + 0.5);
+  }
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.beginPath();
+  for (const r of rings) {
+    r.forEach(([x, y], k) => (k === 0 ? ctx.moveTo(X(x), Y(y)) : ctx.lineTo(X(x), Y(y))));
+    ctx.closePath();
+  }
+  ctx.fill();
+  return { url: canvas.toDataURL('image/png'), bounds: [[s, w], [n, e]] };
+}

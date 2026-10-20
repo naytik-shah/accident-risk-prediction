@@ -14,4 +14,7 @@ export function headline(summary) {
   );
 }
 
-export const userReasons = (snap) => (snap?.reasons ?? []).filter((r) => r.component !== 'model' && r.contribution > 0);
+// In the statewide view the v1 model is a near-constant baseline, so it is never given as a reason. In MMR the
+// hotspot model is trained on real data and its road-feature reasons are shown (TRD §13-§14).
+export const userReasons = (snap) =>
+  (snap?.reasons ?? []).filter((r) => (snap?.region === 'mmr' || r.component !== 'model') && r.contribution > 0);

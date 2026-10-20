@@ -1,0 +1,200 @@
+import { composite, landslide, levelOf, trafficHazard, weatherHazard } from '../scoring.js';
+import { FEATURE_STATS, INSIGHTS, featureValue } from './data.js';
+
+// MMR accident score (TRD §14): model 40 · weather 25 · traffic 15 · time-of-day & season 20.
+// Black spots are the model's labels, so they are never a separate part (no leakage).
+export const MMR_WEIGHTS = { model: 0.4, weather: 0.25, traffic: 0.15, time: 0.2 };
+
+const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+const r1 = (n) => Math.round(n * 10) / 10;
+const F = INSIGHTS?.scoreFactors;
+
+/** Current hour, weekday and month in India (IST), whatever the server's time zone. */
+export function istNow(now = Date.now()) {
+  const d = new Date(now + 5.5 * 3600 * 1000);
+  return { hour: d.getUTCHours(), day: d.getUTCDay(), month: d.getUTCMonth() };
+}
+
+const fmtHour = (h) => `${String(h).padStart(2, '0')}:00–${String((h + 1) % 24).padStart(2, '0')}:00`;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/**
+ * Time-of-day & season, 0–100, from real Mumbai crash data (insights.json → scoreFactors):
+ * time = clamp((0.7·hourRel + 0.3·monthRel − 0.5) / 1.5) × 100, where 1 = an average hour / month.
+ */
+export function timeHazard(now = Date.now()) {
+  if (!F) return null;
+  const { hour, day, month } = istNow(now);
+  const weekend = day === 0 || day === 6;
+  const h = (weekend ? F.hourRelWeekend : F.hourRelWeekday)[hour];
+  const m = F.monthRel[month];
+  const score = r1(clamp((0.7 * h + 0.3 * m - 0.5) / 1.5) * 100);
+  const hShare = (0.7 * h) / (0.7 * h + 0.3 * m);
+  const night = hour >= 22 || hour < 5;
+  const hourShort = h >= 1.25 ? (night ? 'late-night hours' : 'a high-risk hour') : h <= 0.8 ? 'a quieter hour' : 'the time of day';
+  return {
+    score,
+    factors: [
+      { key: 'hour', icon: night ? 'moon' : 'sun', short: hourShort, label: `${weekend ? 'Weekend' : 'Weekday'} ${fmtHour(hour)}`,
+        detail: `${h.toFixed(2)}× an average hour for road deaths in Mumbai (2019–23)`, points: r1(score * hShare) },
+      { key: 'month', icon: 'chart', short: m >= 1.1 ? `${MONTHS[month]}'s crash record` : 'the season', label: MONTHS[month],
+        detail: `${m.toFixed(2)}× an average month for fatal crashes in Mumbai (2022–23)`, points: r1(score * (1 - hShare)) },
+    ].filter((f) => f.points > 0),
+    hourRel: h,
+    monthRel: m,
+  };
+}
+
+// ---- model part: the hotspot model's percentile + the road features behind it ----
+const CLASS_NAMES = ['residential street', 'tertiary road', 'secondary road', 'primary road', 'trunk road / highway', 'motorway / expressway'];
+const km = (m) => (m / 1000).toFixed(1);
+const PHRASES = {
+  arterial_junctions: (v) => ['junction', 'busy main-road junctions', `${v} main-road junction${v === 1 ? '' : 's'} in this 500 m stretch`],
+  arterial_junctions_n: (v) => ['junction', 'busy main-road junctions', `${v} main-road junctions within ~750 m`],
+  junctions: (v) => ['junction', 'many junctions', `${v} road junctions in this 500 m stretch`],
+  junctions_n: (v) => ['junction', 'many junctions', `${v} road junctions within ~750 m`],
+  len_motorway: (v) => ['truck', 'an expressway', `${km(v)} km of expressway in this stretch`],
+  len_motorway_n: (v) => ['truck', 'an expressway', `${km(v)} km of expressway within ~750 m`],
+  len_trunk: (v) => ['truck', 'a highway', `${km(v)} km of highway / trunk road here`],
+  len_trunk_n: (v) => ['truck', 'a highway', `${km(v)} km of highway / trunk road within ~750 m`],
+  len_primary: (v) => ['road', 'a main arterial road', `${km(v)} km of primary road here`],
+  len_primary_n: (v) => ['road', 'main arterial roads', `${km(v)} km of primary road within ~750 m`],
+  len_secondary: (v) => ['road', 'a busy secondary road', `${km(v)} km of secondary road here`],
+  len_secondary_n: (v) => ['road', 'busy secondary roads', `${km(v)} km of secondary road within ~750 m`],
+  len_tertiary: (v) => ['road', 'local through-roads', `${km(v)} km of tertiary road here`],
+  len_minor: (v) => ['road', 'dense side streets', `${km(v)} km of side streets here`],
+  top_class: (v) => ['road', `a ${CLASS_NAMES[v] ?? 'main road'}`, `Biggest road here: ${CLASS_NAMES[v] ?? 'main road'}`],
+  lanes_max: (v) => ['road', 'a wide, multi-lane road', `Up to ${v} lanes`],
+  speed_mean: (v) => ['gauge', 'high speed limits', `Speed limits around ${Math.round(v)} km/h`],
+  divided_share: () => ['road', 'a divided high-speed road', 'Divided carriageway (one-way halves)'],
+  bridge_m: (v) => ['bridge', 'a flyover or bridge', `${Math.round(v)} m of flyover / bridge`],
+  curvature: (v) => ['curve', 'bends on a main road', `Main road turns ${Math.round(v)}°/km`],
+  gradient: (v) => ['mountain', 'steep terrain', `Terrain slope about ${v.toFixed(0)}%`],
+  signals: (v) => ['junction', 'signalised junctions', `${v} traffic signal${v === 1 ? '' : 's'}`],
+  signals_n: (v) => ['junction', 'signalised junctions', `${v} traffic signals within ~750 m`],
+  crossings: (v) => ['walk', 'pedestrian crossings', `${v} marked pedestrian crossing${v === 1 ? '' : 's'}`],
+  crossings_n: (v) => ['walk', 'pedestrian crossings', `${v} pedestrian crossings within ~750 m`],
+  bus_stops: (v) => ['walk', 'bus stops', `${v} bus stop${v === 1 ? '' : 's'} — people at the kerb`],
+  bus_stops_n: (v) => ['walk', 'bus stops', `${v} bus stops within ~750 m — people at the kerb`],
+  shops: (v) => ['walk', 'a busy shopping street', `${v} shops mapped here`],
+  shops_n: (v) => ['walk', 'busy shopping streets', `${v} shops within ~750 m`],
+  schools_hospitals: (v) => ['walk', 'schools or hospitals', `${v} school${v === 1 ? '' : 's'} / hospital${v === 1 ? '' : 's'}`],
+  schools_hospitals_n: (v) => ['walk', 'schools or hospitals', `${v} schools / hospitals within ~750 m`],
+  station_km: (v) => ['walk', 'a railway station', `${v.toFixed(1)} km from a railway station`],
+  trunk_km: (v) => ['truck', 'a highway', v < 0.3 ? 'On or next to a highway' : `${v.toFixed(1)} km from a highway`],
+  landuse_commercial: () => ['walk', 'a commercial area', 'Commercial / retail area'],
+  landuse_industrial: () => ['truck', 'an industrial area', 'Industrial area — heavy vehicles'],
+  road_m: (v) => ['road', 'a dense road network', `${km(v)} km of road in 500 m`],
+  road_m_n: (v) => ['road', 'a dense road network', `${km(v)} km of road within ~750 m`],
+};
+const groupOf = (f) => f.replace(/_n$/, '').replace(/^len_.*/, 'len').replace(/^top_class$/, 'len').replace(/^trunk_km$/, 'len');
+
+let importance = null; // [{feature, importance}] from the model service (/mmr/meta)
+export const setImportance = (imp) => {
+  importance = imp?.filter((d) => d.importance > 0) ?? null;
+};
+
+/** The road features that make this cell stand out, ranked by how much the model relies on them. */
+export function cellReasons(cellIndex, max = 3) {
+  const ranked = importance ?? Object.keys(PHRASES).map((feature) => ({ feature, importance: 1 }));
+  const out = [];
+  const seen = new Set();
+  for (const { feature, importance: imp } of ranked) {
+    const st = FEATURE_STATS[feature];
+    const phrase = PHRASES[feature];
+    if (!st || !phrase) continue;
+    const v = featureValue(cellIndex, feature);
+    const notable = st.direction > 0 ? v >= st.p80 && v > st.p50 : v <= st.p20 && v < st.p50;
+    if (!notable || seen.has(groupOf(feature))) continue;
+    seen.add(groupOf(feature));
+    const [icon, short, label] = phrase(v);
+    out.push({ feature, icon, short, label, importance: imp });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/** Model part for one cell: percentile score + feature reasons that share its points. */
+export function modelPart(cellIndex, pred) {
+  if (!pred) return null;
+  const score = r1(pred.risk_score);
+  const top = Math.max(1, Math.round(100 - score));
+  const reasons = cellReasons(cellIndex);
+  const impSum = reasons.reduce((s, r) => s + r.importance, 0) || 1;
+  const factors = reasons.length
+    ? reasons.map((r, i) => ({ key: `cell-${r.feature}`, icon: r.icon, short: r.short, label: r.label,
+        // The overall standing is said once, on the first reason; the rest just name the feature.
+        detail: i === 0 ? `riskiest ${top}% of MMR road stretches` : 'a feature the hotspot model weighs',
+        points: r1((score * r.importance) / impSum) }))
+    : [{ key: 'cell-typical', icon: 'road', short: 'the road layout', label: 'No single road feature stands out',
+        detail: `Hotspot model: riskier than ${Math.round(score)}% of MMR road stretches`, points: score }];
+  return { score, factors, hotspotProb: pred.hotspot_prob };
+}
+
+function summarize(score, reasons) {
+  const level = levelOf(score);
+  const drivers = reasons.filter((r) => r.contribution >= 1.5).slice(0, 2);
+  if (!drivers.length) return `${level.label} — calm conditions on an ordinary road.`;
+  const uniq = [...new Set(drivers.map((d) => d.short))];
+  return `${level.label}, mainly from ${uniq.join(' and ')}.`;
+}
+
+/**
+ * Score one MMR place (black spot, tapped road or cell). Same snapshot shape as the statewide
+ * scorePlace() so the card and drawer render both; region: 'mmr' marks the different parts.
+ */
+export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlope = null, now = Date.now() }) {
+  // Weather isn't a model input in MMR, so if the feed is down its weight is shared over the other
+  // parts (like traffic) instead of blanking the score; the snapshot says so.
+  const weatherOk = Boolean(weather) && !weather.error;
+  const snap = {
+    region: 'mmr',
+    status: 'ok',
+    weather: weatherOk ? weather : null,
+    weatherAvailable: weatherOk,
+    traffic,
+    trafficAvailable: Boolean(traffic?.available),
+    model: pred ? { hotspotProb: pred.hotspot_prob, riskScore: pred.risk_score } : { error: 'model unavailable' },
+    modelUnavailable: !pred,
+    landslide: null,
+    landslideScore: null,
+    createdAt: new Date(now),
+  };
+  if (!weatherOk && !pred) {
+    snap.status = 'unavailable';
+    return snap;
+  }
+  if (weatherOk && landslideSlope != null) {
+    snap.landslide = landslide(weather.rainfall24h, landslideSlope);
+    snap.landslideScore = snap.landslide.score;
+  }
+  const result = composite(
+    {
+      model: modelPart(cellIndex, pred),
+      weather: weatherOk ? weatherHazard(weather, { lighting: false }) : null,
+      traffic: trafficHazard(traffic),
+      time: timeHazard(now),
+    },
+    MMR_WEIGHTS,
+  );
+  snap.riskScore = result.score;
+  snap.components = result.components;
+  snap.reasons = result.reasons;
+  snap.summary = summarize(result.score, result.reasons);
+  return snap;
+}
+
+/** Fast numeric composite for the ~13k-cell surface (no factor objects). */
+export function fastScore(modelScore, weatherScore, timeScore) {
+  const parts = [
+    [MMR_WEIGHTS.model, modelScore],
+    [MMR_WEIGHTS.weather, weatherScore],
+    [MMR_WEIGHTS.time, timeScore],
+  ].filter(([, v]) => v != null);
+  const ws = parts.reduce((s, [w]) => s + w, 0);
+  return ws ? r1(parts.reduce((s, [w, v]) => s + w * v, 0) / ws) : null;
+}
+
+/** Hill cells get the rule-based landslide score (TRD §5); slope factor as for tapped roads. */
+export const HILL_GRADIENT_PCT = 8;
+export const slopeFactor = (gradientPct) => Math.round(clamp(gradientPct / 25, 0.3, 0.9) * 100) / 100;

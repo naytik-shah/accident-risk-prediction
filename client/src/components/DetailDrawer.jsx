@@ -32,19 +32,20 @@ function Stat({ label, value, unit, sub }) {
 }
 
 /** Full details for one location: why, breakdown, landslide, conditions, trend. */
-export default function DetailDrawer({ item, updatedAt, onClose }) {
+export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, fetchHistory = getHistory, historyKey, extra = null }) {
   const { location: loc, snapshot: s } = item;
   const [history, setHistory] = useState([]);
 
   useEffect(() => {
     if (loc.probe) return undefined; // on-demand probes aren't stored, so no trend
     let alive = true;
-    getHistory(loc.slug, 16)
+    fetchHistory(historyKey ?? loc.slug, 16)
       .then((h) => alive && setHistory(h))
       .catch(() => alive && setHistory([]));
     return () => {
       alive = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loc.slug, loc.probe, updatedAt]);
 
   const acc = accidentLevel(s?.riskScore);
@@ -104,9 +105,11 @@ export default function DetailDrawer({ item, updatedAt, onClose }) {
             </ul>
           </Section>
 
+          {extra}
+
           <Section title="Score breakdown">
             <div className="space-y-3">
-              {PARTS.map(({ key, label, icon }) => {
+              {parts.map(({ key, label, icon }) => {
                 const p = s.components?.[key];
                 return (
                   <div key={key}>
@@ -188,6 +191,7 @@ export default function DetailDrawer({ item, updatedAt, onClose }) {
             </Section>
           )}
 
+          {w && !w.error && (
           <Section title="Live conditions">
             <div className="grid grid-cols-2 gap-2">
               <Stat label="Rain now" value={w.precipitationRate} unit="mm/h" sub={`${w.rainfall24h} mm in 24 h`} />
@@ -203,6 +207,7 @@ export default function DetailDrawer({ item, updatedAt, onClose }) {
               <Stat label="Daylight" value={w.sunrise.slice(11)} sub={`sunset ${w.sunset.slice(11)}`} />
             </div>
           </Section>
+          )}
 
           {!loc.probe && (
             <Section title={`Trend · last ${history.length} updates`}>
@@ -214,7 +219,9 @@ export default function DetailDrawer({ item, updatedAt, onClose }) {
 
           <div className="t3 px-5 pt-1 text-[11px]">
             {loc.probe ? 'Scored on demand · ' : ''}
-            {loc.roadType} · {loc.speedLimit} km/h{loc.trafficSignal ? ' · signal' : ''}
+            {loc.roadType}
+            {loc.speedLimit ? ` · ${loc.speedLimit} km/h` : ''}
+            {loc.trafficSignal ? ' · signal' : ''}
             {loc.crossing ? ' · crossing' : ''}
             {loc.isLandslideZone ? ' · landslide zone' : ''}
           </div>

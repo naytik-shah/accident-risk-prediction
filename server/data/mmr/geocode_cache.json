@@ -509,5 +509,107 @@
     "73.5146476"
    ]
   }
+ ],
+ "Sadhana Hotel Chinchoti Bridge, NAIGAON, Palghar, Maharashtra": [],
+ "Sadhana Hotel Chinchoti Bridge, Palghar, Maharashtra": [],
+ "Sadhana Hotel Chinchoti, NAIGAON, Maharashtra": [],
+ "Sadhana Hotel Chinchoti, Palghar, Maharashtra": [],
+ "Bafane Fata, NAIGAON, Palghar, Maharashtra": [],
+ "Bafane Fata, Palghar, Maharashtra": [],
+ "Bafane, NAIGAON, Maharashtra": [],
+ "Bafane, Palghar, Maharashtra": [],
+ "Durga Mata Mandir, NAIGAON, Palghar, Maharashtra": [],
+ "Durga Mata Mandir, Palghar, Maharashtra": [],
+ "Durga Mata Mandir, NAIGAON, Maharashtra": [],
+ "Vasmarya Bridge, NAIGAON, Palghar, Maharashtra": [],
+ "Vasmarya Bridge, Palghar, Maharashtra": [],
+ "Vasmarya, NAIGAON, Maharashtra": [],
+ "Vasmarya, Palghar, Maharashtra": [],
+ "Mendhavan, KASA, Palghar, Maharashtra": [],
+ "Mendhavan, Palghar, Maharashtra": [],
+ "Mendhavan, KASA, Maharashtra": [],
+ "Charoti Bridge Naka, KASA, Palghar, Maharashtra": [],
+ "Charoti Bridge Naka, Palghar, Maharashtra": [],
+ "Charoti, KASA, Maharashtra": [
+  {
+   "place_id": 255001837,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 2688192428,
+   "lat": "19.9101798",
+   "lon": "72.9400343",
+   "category": "shop",
+   "type": "yes",
+   "place_rank": 30,
+   "importance": 4.19020370793777e-05,
+   "addresstype": "shop",
+   "name": "Charoti",
+   "display_name": "Charoti, State Highway 30, Kasa Khurd, Dahanu Taluka, Palghar, Maharashtra, 401607, India",
+   "boundingbox": [
+    "19.9101298",
+    "19.9102298",
+    "72.9399843",
+    "72.9400843"
+   ]
+  }
+ ],
+ "Amboli, KASA, Palghar, Maharashtra": [],
+ "Amboli, Palghar, Maharashtra": [
+  {
+   "place_id": 244758860,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 3026704800,
+   "lat": "20.0474781",
+   "lon": "72.9187050",
+   "category": "amenity",
+   "type": "bus_station",
+   "place_rank": 30,
+   "importance": 4.1831845578652894e-05,
+   "addresstype": "amenity",
+   "name": "amboli",
+   "display_name": "amboli, NH48, Dapchari, Dahanu Taluka, Palghar, Maharashtra, 401610, India",
+   "boundingbox": [
+    "20.0474281",
+    "20.0475281",
+    "72.9186550",
+    "72.9187550"
+   ]
+  }
+ ],
+ "Waravada, TALASARI, Palghar, Maharashtra": [],
+ "Waravada, Palghar, Maharashtra": [],
+ "Waravada, TALASARI, Maharashtra": [],
+ "Achad, TALASARI, Palghar, Maharashtra": [],
+ "Achad, Palghar, Maharashtra": [],
+ "Achad, TALASARI, Maharashtra": [],
+ "Vadavali, TALASARI, Palghar, Maharashtra": [],
+ "Vadavali, Palghar, Maharashtra": [],
+ "Vadavali, TALASARI, Maharashtra": [],
+ "Ibhadpada Talasari, TALASARI, Palghar, Maharashtra": [],
+ "Ibhadpada Talasari, Palghar, Maharashtra": [],
+ "Ibhadpada Talasari, TALASARI, Maharashtra": [],
+ "Kudus, WADA, Palghar, Maharashtra": [
+  {
+   "place_id": 249301661,
+   "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+   "osm_type": "node",
+   "osm_id": 5914645992,
+   "lat": "19.5323299",
+   "lon": "73.0999374",
+   "category": "place",
+   "type": "village",
+   "place_rank": 19,
+   "importance": 0.14670666742961772,
+   "addresstype": "village",
+   "name": "Kudus",
+   "display_name": "Kudus, Wada Subdistrict, Palghar, Maharashtra, 421312, India",
+   "boundingbox": [
+    "19.5123299",
+    "19.5523299",
+    "73.0799374",
+    "73.1199374"
+   ]
+  }
  ]
 }

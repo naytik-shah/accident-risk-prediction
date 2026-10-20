@@ -83,6 +83,14 @@ export const PARTS = [
   { key: 'history', label: 'District history', icon: 'chart' },
 ];
 
+// MMR score parts (TRD §14).
+export const MMR_PARTS = [
+  { key: 'model', label: 'Road layout (hotspot model)', icon: 'brain' },
+  { key: 'weather', label: 'Weather', icon: 'cloud' },
+  { key: 'traffic', label: 'Traffic', icon: 'car' },
+  { key: 'time', label: 'Time of day & season', icon: 'moon' },
+];
+
 // District choropleth: deaths per lakh people (2022) on the same colour ramp
 // (≈20/lakh reads as high).
 export const districtValue = (deathsPerLakh) => Math.min(100, deathsPerLakh * 4);

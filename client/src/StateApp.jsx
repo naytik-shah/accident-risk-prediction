@@ -11,7 +11,9 @@ import Legend from './components/Legend';
 import Icon from './components/Icon';
 import { useRiskData } from './hooks/useRiskData';
 import { useIsDesktop } from './hooks/useMedia';
-import { getBoundary, getDistricts, probeAt } from './api/client';
+import RegionToggle from './components/RegionToggle';
+import HighwayCard from './components/HighwayCard';
+import { getBoundary, getDistricts, getHighways, probeAt } from './api/client';
 
 const ease = { type: 'spring', stiffness: 380, damping: 38 };
 const isProbe = (key) => typeof key === 'string' && key.startsWith('probe:');
@@ -38,7 +40,7 @@ function StatusPill({ health, error }) {
   );
 }
 
-export default function App() {
+export default function StateApp({ region, setRegion }) {
   const desktop = useIsDesktop();
   const data = useRiskData();
   const { items, grid, updatedAt, health, error } = data;
@@ -55,12 +57,21 @@ export default function App() {
   const [detailsOpen, setDetailsOpen] = useState(() => window.location.hash.endsWith('/details'));
   const [probe, setProbe] = useState(null); // { key, tapped, item?, error? }
   const [district, setDistrict] = useState(null); // { props, latlng }
+  // Major highways layer (TRD §4d) — the only v2 addition to the statewide view.
+  const [highways, setHighways] = useState(null);
+  const [showHighways, setShowHighways] = useState(true);
+  const [highwayPick, setHighwayPick] = useState(null); // { kind: 'segment' | 'blackspot', data, latlng }
   const probeSeq = useRef(0);
 
   useEffect(() => {
     getBoundary().then(setBoundary).catch(() => setBoundary(null));
     getDistricts().then(setDistricts).catch(() => setDistricts(null));
   }, []);
+
+  // Segment scores follow the statewide refresh (they reuse the grid's weather).
+  useEffect(() => {
+    getHighways().then(setHighways).catch(() => setHighways(null));
+  }, [updatedAt]);
 
   useEffect(() => {
     const hash = selectedSlug && !isProbe(selectedSlug) ? `#${selectedSlug}${detailsOpen ? '/details' : ''}` : '';
@@ -77,11 +88,13 @@ export default function App() {
     setSelectedSlug(null);
     setDetailsOpen(false);
     setProbe(null);
+    setHighwayPick(null);
   }, [setDetailsOpen]);
 
   const select = useCallback(
     (slug) => {
       setProbe(null);
+      setHighwayPick(null);
       setSelectedSlug(slug);
       if (!desktop) setSheetExpanded(false);
     },
@@ -93,6 +106,7 @@ export default function App() {
     async (latlng) => {
       const key = `probe:${++probeSeq.current}`;
       setDetailsOpen(false);
+      setHighwayPick(null);
       setProbe({ key, tapped: { lat: latlng.lat, lng: latlng.lng } });
       setSelectedSlug(key);
       if (!desktop) setSheetExpanded(false);
@@ -173,27 +187,30 @@ export default function App() {
     const onKey = (e) => {
       if (e.key !== 'Escape') return;
       if (detailsOpen) setDetailsOpen(false);
-      else if (selectedSlug) clearSelection();
+      else if (selectedSlug || highwayPick) clearSelection();
       else if (district) setDistrict(null);
       else if (heatOnly) setHeatOnlyState(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [detailsOpen, selectedSlug, district, heatOnly, clearSelection, setDetailsOpen]);
+  }, [detailsOpen, selectedSlug, district, heatOnly, clearSelection, setDetailsOpen, highwayPick]);
 
   const showDrawer = Boolean(detailsOpen && selected && !heatOnly && view === 'live');
   const pad = useMemo(
     () =>
       desktop
         ? { left: railOpen && !heatOnly ? 336 : 24, right: showDrawer ? 420 : 24, top: 80, bottom: 24 }
-        : { left: 16, right: 16, top: 80, bottom: heatOnly ? 90 : Math.round(window.innerHeight * 0.36) },
+        : { left: 16, right: 16, top: 120, bottom: heatOnly ? 90 : Math.round(window.innerHeight * 0.36) },
     [desktop, railOpen, heatOnly, showDrawer],
   );
 
   // What the map should anchor its popover to, and what goes in it.
   let focus = null;
   let popup = null;
-  if (view === 'districts' && district) {
+  if (view === 'live' && highwayPick) {
+    focus = { key: `hw:${highwayPick.data.id}`, kind: 'highway', ...highwayPick.latlng, fly: false, ready: true };
+    popup = <HighwayCard pick={highwayPick} highways={highways} onClose={() => setHighwayPick(null)} />;
+  } else if (view === 'districts' && district) {
     focus = { key: `district:${district.props.name}`, kind: 'district', ...district.latlng, fly: district.fly, bounds: district.bounds };
     popup = <DistrictCard district={district.props} onClose={() => setDistrict(null)} />;
   } else if (view === 'live' && isProbe(selectedSlug) && probe?.key === selectedSlug) {
@@ -244,10 +261,41 @@ export default function App() {
         hidePopup={showDrawer}
         heatOnly={heatOnly}
         pad={pad}
+        highways={showHighways && view === 'live' ? highways : null}
+        onHighwayPick={(pick) => {
+          setSelectedSlug(null);
+          setProbe(null);
+          setDetailsOpen(false);
+          setHighwayPick(pick);
+        }}
       />
 
       <div className={`absolute z-[600] ${desktop ? 'top-4 right-4' : 'top-3 right-3 left-3 flex justify-center'}`}>
-        <Toolbar {...data} view={view} setView={setView} mode={mode} setMode={setMode} heatOnly={heatOnly} setHeatOnly={setHeatOnly} compact={!desktop} />
+        <Toolbar
+          {...data}
+          view={view}
+          setView={setView}
+          mode={mode}
+          setMode={setMode}
+          heatOnly={heatOnly}
+          setHeatOnly={setHeatOnly}
+          compact={!desktop}
+          leading={<RegionToggle region={region} setRegion={setRegion} compact={!desktop} />}
+          extra={
+            view === 'live' && mode === 'accident' ? (
+              <button
+                type="button"
+                onClick={() => setShowHighways(!showHighways)}
+                aria-pressed={showHighways}
+                title="Major highways: live risk by 10 km stretch, with official black spots"
+                className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition active:scale-95 ${showHighways ? 'bg-[var(--card-2)]' : 't2 hover:bg-[var(--card-2)]'}`}
+              >
+                <Icon name="truck" size={15} stroke={2} />
+                {desktop && 'Highways'}
+              </button>
+            ) : null
+          }
+        />
       </div>
 
       <StatusPill health={health} error={error} />

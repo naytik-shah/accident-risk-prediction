@@ -136,7 +136,7 @@ def main():
         name = re.sub(r"\s+", " ", r[1].replace("�", "-")).strip()
         km = float(re.search(r"\(([\d.]+)\s*km\)", name).group(1))
         corridors.append({"rank": num(r[0]), "name": re.sub(r"\s*\([\d.]+\s*km\)", "", name), "km": km,
-                          "deathsPerKm": num(r[2]), "deaths": num(r[5]), "seriousInjuries": num(r[6]), "total": num(r[7])})
+                          "deathsPerKm": num(r[2]), "injuriesPerKm": num(r[3]), "perKm": num(r[4]), "deaths": num(r[5]), "seriousInjuries": num(r[6]), "total": num(r[7])})
         assert corridors[-1]["deaths"] + corridors[-1]["seriousInjuries"] == corridors[-1]["total"], name
     ht = table_on(rep("mtp2023"), 37, "Rank")
     ped_hr = [{"rank": num(r[0]), "name": re.sub(r"\s+", " ", r[1]).strip(), "deaths": num(r[2])} for r in ht[1:] if r[0]]
@@ -165,7 +165,7 @@ def main():
         "byRoadType": {k: {"spots": by_type[k], "deaths": deaths_by_type[k]} for k in ("NH", "SH", "OR", "MDR", "EW") if by_type[k]},
         "top": [{"id": r["id"], "place": r["place"], "road": r["road"], "unit": r["unit"], "crashes": int(r["crashes_total"] or 0),
                  "deaths": int(r["deaths_total"] or 0), "lat": float(r["snap_lat"]), "lng": float(r["snap_lng"])} for r in top],
-        "note": "Thane City's totals cover 2021-22 only (see blackspots_fixes.json).",
+        "note": "Thane City printed totals for 2021-22 only, so its 2023 figures are left out.",
     }
 
     # ---- MMR police units, 2022 (Highway Police) ----

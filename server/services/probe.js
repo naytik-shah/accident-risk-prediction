@@ -4,6 +4,8 @@ import { fetchWeatherForAll } from './weather.js';
 import { districtByName, districtFor } from './districts.js';
 import { BOUNDARY } from './grid.js';
 import { scorePlace } from './riskEngine.js';
+import { insideMmr } from './mmr/data.js';
+import { scoreMmrProbe, weatherAt } from './mmr/engine.js';
 
 // Tap-anywhere scoring. Everything is fetched on demand for the tapped point:
 //   TomTom  → nearest road segment (snap + geometry + live speed)  — 1 call
@@ -158,12 +160,14 @@ function describeRoad(rv, traffic) {
   return { roadType, name, place, urban };
 }
 
-/** Score any point in Maharashtra. */
-export async function probe(lat, lng) {
+/** Score any point in Maharashtra (statewide view) or in the MMR (MMR view, TRD §15). */
+export async function probe(lat, lng, { region = 'state' } = {}) {
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) throw new ProbeError('lat and lng are required');
-  if (!insideState(lat, lng)) throw new ProbeError('That point is outside Maharashtra');
+  if (region === 'mmr') {
+    if (!insideMmr(lat, lng)) throw new ProbeError('That point is outside the Mumbai Metropolitan Region. Switch to the Maharashtra view to score it.');
+  } else if (!insideState(lat, lng)) throw new ProbeError('That point is outside Maharashtra');
 
-  const key = `${lat.toFixed(3)},${lng.toFixed(3)}`;
+  const key = `${region}:${lat.toFixed(3)},${lng.toFixed(3)}`;
   const hit = resultCache.get(key);
   if (hit && Date.now() - hit.at < RESULT_TTL) return hit.result;
 
@@ -194,7 +198,7 @@ export async function probe(lat, lng) {
 
   const [rv, weather, ter] = await Promise.all([
     reverseGeocode(snap[0], snap[1]),
-    cachedWeather(snap[0], snap[1]),
+    region === 'mmr' ? weatherAt(snap[0], snap[1]) : cachedWeather(snap[0], snap[1]),
     terrain(roadPts ?? cross(snap[0], snap[1])),
   ]);
 
@@ -233,7 +237,7 @@ export async function probe(lat, lng) {
     terrain: ter && { ...ter, curvatureDegPerKm: curve },
   };
 
-  const snapshot = await scorePlace(location, weather, liveTraffic);
+  const snapshot = region === 'mmr' ? await scoreMmrProbe(location, weather, liveTraffic) : await scorePlace(location, weather, liveTraffic);
   snapshot.createdAt = new Date();
   const result = { location, snapshot };
   resultCache.set(key, { at: Date.now(), result });

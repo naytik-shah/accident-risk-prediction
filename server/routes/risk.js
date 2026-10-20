@@ -7,6 +7,7 @@ import { mlHealth } from '../services/model.js';
 import { BOUNDARY, latestGrid } from '../services/grid.js';
 import { DISTRICTS } from '../services/districts.js';
 import { probe, ProbeError } from '../services/probe.js';
+import { HIGHWAYS, latestHighways } from '../services/highways.js';
 
 const router = Router();
 
@@ -66,6 +67,12 @@ router.get('/districts', (req, res) => {
   res.set('Cache-Control', 'public, max-age=86400').json(DISTRICTS);
 });
 
+// Statewide view: major highways with live segment scores and their black spots (TRD §4d).
+router.get('/highways', (req, res) => {
+  const { updatedAt, scores } = latestHighways();
+  res.json({ ...HIGHWAYS, updatedAt, scores });
+});
+
 // Each probe costs one TomTom call: cap it per visitor (40 taps / 10 min).
 const PROBE_LIMIT = 40;
 const PROBE_WINDOW_MS = 10 * 60 * 1000;
@@ -86,7 +93,8 @@ router.get('/probe', async (req, res, next) => {
     return res.status(429).json({ error: 'Too many taps — please wait a few minutes and try again.' });
   }
   try {
-    res.json(await probe(Number(req.query.lat), Number(req.query.lng)));
+    const region = req.query.region === 'mmr' ? 'mmr' : 'state';
+    res.json(await probe(Number(req.query.lat), Number(req.query.lng), { region }));
   } catch (err) {
     if (err instanceof ProbeError) return res.status(err.status).json({ error: err.message });
     next(err);

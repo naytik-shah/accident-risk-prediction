@@ -949,6 +949,19 @@
    "pr_auc": 0.182670849108024,
    "roc_auc": 0.9534735154262425,
    "recall_top10": 0.8580858085808581
+  },
+  {
+   "kept": false,
+   "round": 2,
+   "date": "2026-10-21 01:35",
+   "note": "Round 2: cells next to a black spot left out of fitting (coordinates are approximate); still scored as negatives.",
+   "model": "logreg",
+   "pr_auc": 0.17332100799925165,
+   "roc_auc": 0.9527699582884467,
+   "recall_top10": 0.8514851485148515,
+   "main_pr_auc": 0.17501538215941817,
+   "main_roc_auc": 0.8733625410733845,
+   "holdout_median_percentile": 96.88828617504765
   }
  ]
 }

@@ -15,14 +15,14 @@ Intersection of WEH and N.S. Phadake Marg,mtp2021,High Risk Junctions (p42),2019
 Intersection of Santacruz Chembur Link Road and LBS Road,mtp2021,High Risk Junctions (p42),2019-2021,8,11,,,no OSM road named like 'Santacruz Chembur Link Road',,,0
 IIT Main Gate Junction,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,4,,,,not found by name,,,0
 Intersection of Sant Rohidas Marg and Dharavi Depot,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,3,,19.050428,72.858701,"Nominatim: Dharavi BEST Bus Depot, G/N Ward, Mumbai Zone 2, Mumbai City District, Maharasht",988,20607,1
-Intersection of EEH and Goregaon Mulund Link Road,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,3,,,,roads never meet (closest 111 m),,,0
+Intersection of EEH and Goregaon Mulund Link Road,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,3,,19.155146,72.957163,OSM: where the two named roads meet,3119,24449,1
 Intersection of Dr. Anandrao Nair Marg and Jehangir Boman Behram Marg,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,18.968815,72.820737,OSM: where the two named roads meet,2603,17506,1
 "Dr. Kashinath Ghanekar Chowk, Prabhadevi",mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,,,not found by name,,,0
 Intersection of Kamlakar Pant Walawalkar Marg and P Tandon Marg,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,,,roads never meet (closest 442 m),,,0
 Intersection of WEH and Mathuradas Vasanji Road,mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,19.116596,72.855288,OSM: where the two named roads meet,21,22973,0
 Intersection of Sion Panvel Highway and Eastern Freeway (Shivaji Chowk),mtp2021,Pedestrian hit-and-run junctions (p31),2019-2021,2,,19.045841,72.909244,OSM: where the two named roads meet,1997,20435,1
 "Ovaripada Metro Station Junction, Borivali",mtp2022,Pedestrian hit-and-run junctions (p26),2020-2022,3,,,,not found by name,,,0
-"Intersection of EEH and Mulund-Airoli Link Road, Mulund East",mtp2020,High Risk Junctions (p30),2018-2020,12,36,,,roads never meet (closest 96 m),,,0
+"Intersection of EEH and Mulund-Airoli Link Road, Mulund East",mtp2020,High Risk Junctions (p30),2018-2020,12,36,19.155024,72.957589,OSM: where the two named roads meet,3119,24449,1
 "Intersection of WEH and SD Mandir Road, Bandra East",mtp2020,High Risk Junctions (p30),2018-2020,4,36,19.191628,72.858619,OSM: where the two named roads meet,1180,25703,1
 "Intersection of WEH and KC Marg, Bandra West",mtp2020,High Risk Junctions (p30),2018-2020,12,27,,,roads never meet (closest 261 m),,,0
 "Intersection of EEH and Sion Station Road, Sion East",mtp2020,High Risk Junctions (p30),2018-2020,8,29,,,no OSM road named like 'Sion Station Road',,,0
@@ -30,7 +30,7 @@ Intersection of VN Purav Marg and Ghatkopar-Mankhurd Link Road,mtp2020,High Risk
 "Intersection of WEH and Ananta Kanekar Marg, Bandra East",mtp2020,High Risk Junctions (p30),2018-2020,3,25,19.055534,72.846617,OSM: where the two named roads meet,15,20787,0
 Intersection of Veer Savarkar Marg and Vikhroli Parksite Road No 7,mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,4,,,,not found by name,,,0
 "Intersection of A B Holkar Marg and LBS Marg, Vikhroli",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,4,,,,roads never meet (closest 223 m),,,0
-"Intersection of Dr Babasaheb Ambedkar Road and RL Kelkar Road, Sion West",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,4,,,,roads never meet (closest 113 m),,,0
+"Intersection of Dr Babasaheb Ambedkar Road and RL Kelkar Road, Sion West",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,4,,19.027048,72.855194,OSM: where the two named roads meet,1505,19697,1
 "Chhatrapati Shivaji Maharaj Circle, Govandi East",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,4,,,,not found by name,,,0
 "Intersection of EEH and Postal Colony Road, Chembur",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,3,,19.061013,72.893166,OSM: where the two named roads meet,809,20978,1
 "Intersection of SV Road and Gokhale Bridge, Andheri",mtp2020,Pedestrian hit-and-run junctions (p21),2018-2020,3,,19.116298,72.843937,OSM: where the two named roads meet,1178,22970,1

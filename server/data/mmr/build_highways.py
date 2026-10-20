@@ -15,7 +15,7 @@ import json
 import math
 from pathlib import Path
 
-from shapely.geometry import LineString, MultiLineString, Point, mapping
+from shapely.geometry import LineString, MultiLineString, Point, mapping, shape
 from shapely.ops import linemerge, unary_union
 from shapely.strtree import STRtree
 
@@ -61,7 +61,18 @@ def segments(lines):
     return kept
 
 
+def lines_of(g):
+    """All LineStrings inside a (possibly mixed) geometry."""
+    if g.is_empty:
+        return []
+    if isinstance(g, LineString):
+        return [g]
+    return [x for part in getattr(g, "geoms", []) for x in lines_of(part)]
+
+
 def main():
+    # Routes are clipped to Maharashtra (NH48 and NH53 also run through Gujarat, Karnataka, Chhattisgarh).
+    state = shape(json.loads((HERE.parent / "maharashtra.geo.json").read_text())["geometry"]).buffer(0.02)
     ways = json.loads((HERE / "raw" / "osm" / "state_highways.json").read_text())
     spots = [r for r in csv.DictReader(open(HERE.parent / "blackspots_state.csv", encoding="utf-8")) if r["lat"]]
     features, segs = [], []
@@ -76,8 +87,7 @@ def main():
                     continue
                 lines.append(LineString(coords))
         merged = linemerge(unary_union(lines))
-        parts = list(merged.geoms) if isinstance(merged, MultiLineString) else [merged]
-        parts = [p for p in parts if p.length > 0.002]
+        parts = [p for p in lines_of(merged.intersection(state)) if p.length > 0.002]
         route_geoms[rid] = MultiLineString(parts)
         simple = MultiLineString([p.simplify(0.0015) for p in parts])
         length = sum(km(a, b) for p in parts for a, b in zip(p.coords, list(p.coords)[1:]))

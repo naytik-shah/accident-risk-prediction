@@ -54,7 +54,7 @@ export function PopoverError({ message, onClose }) {
 }
 
 /** Compact card anchored to the selected pin (reference: docs/ screenshot). */
-export default function Popover({ item, mode, onDetails, onClose }) {
+export default function Popover({ item, mode, onDetails, onClose, extra = null }) {
   const { location: loc, snapshot: s } = item;
   const landslide = mode === 'landslide' && loc.isLandslideZone;
   const scoreMode = landslide ? 'landslide' : 'accident';
@@ -68,7 +68,7 @@ export default function Popover({ item, mode, onDetails, onClose }) {
     <div className="p-4">
       <div className="flex items-start gap-3">
         <span className="chip grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ borderColor: lvl.color }}>
-          <Icon name={landslide ? 'mountain' : loc.probe ? 'tap' : GLYPH[loc.locationDetail] ?? 'road'} size={18} stroke={2} />
+          <Icon name={landslide ? 'mountain' : loc.probe ? 'tap' : loc.kind === 'blackspot' ? 'warning' : GLYPH[loc.locationDetail] ?? 'road'} size={18} stroke={2} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="truncate text-[15px] leading-tight font-semibold">{loc.name}</div>
@@ -102,7 +102,7 @@ export default function Popover({ item, mode, onDetails, onClose }) {
               </>
             ) : (
               <>
-                <Chip icon={weatherIcon(w)}>{w.weatherLabel}</Chip>
+                {w ? <Chip icon={weatherIcon(w)}>{w.weatherLabel}</Chip> : <Chip icon="cloud">No weather</Chip>}
                 <Chip icon="car">
                   {s.trafficAvailable ? (
                     s.traffic.roadClosure ? (
@@ -139,6 +139,8 @@ export default function Popover({ item, mode, onDetails, onClose }) {
       ) : (
         <p className="t2 mt-3 text-[12.5px]">Live weather couldn't be fetched here, so there's no score rather than a stale one.</p>
       )}
+
+      {extra}
 
       <button
         type="button"

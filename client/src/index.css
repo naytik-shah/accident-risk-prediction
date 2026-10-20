@@ -21,6 +21,12 @@
   --text-3: #a1a1aa;
   --accent: #10b981;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -12px rgba(0, 0, 0, 0.18);
+  /* Chart series (validated reference palette, dataviz skill): fixed order, never cycled. */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --grid: rgba(0, 0, 0, 0.07);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -34,6 +40,11 @@
     --text-3: #6b6b73;
     --accent: #3ddc97;
     --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --series-4: #c98500;
+    --grid: rgba(255, 255, 255, 0.08);
   }
 }
 

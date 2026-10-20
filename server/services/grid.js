@@ -57,6 +57,8 @@ let weatherCache = { at: 0, data: null };
 let latest = { updatedAt: null, cells: [] };
 
 export const latestGrid = () => latest;
+/** The grid's cached live weather, reused by the highways layer so it costs no extra API calls (TRD §4d). */
+export const gridWeather = () => ({ points: GRID, data: weatherCache.data });
 
 export async function refreshGrid() {
   if (!weatherCache.data || Date.now() - weatherCache.at > WEATHER_TTL_MS) {
