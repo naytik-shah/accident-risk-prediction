@@ -84,10 +84,28 @@ const PHRASES = {
   trunk_km: (v) => ['truck', 'a highway', v < 0.3 ? 'On or next to a highway' : `${v.toFixed(1)} km from a highway`],
   landuse_commercial: () => ['walk', 'a commercial area', 'Commercial / retail area'],
   landuse_industrial: () => ['truck', 'an industrial area', 'Industrial area — heavy vehicles'],
+  buildings: (v) => ['walk', 'a densely built-up area', `${v} mapped buildings in this stretch`],
+  buildings_n: (v) => ['walk', 'a densely built-up area', `${v} mapped buildings within ~750 m`],
+  buildings_w: (v) => ['walk', 'a densely built-up area', `${v} mapped buildings within ~1.4 km`],
+  link_m: (v) => ['road', 'ramps and slip roads', `${km(v)} km of ramps / slip roads`],
+  link_m_n: (v) => ['road', 'an interchange with ramps', `${km(v)} km of ramps within ~750 m`],
+  signal_km: (v) => ['junction', 'a signalised junction', v < 0.15 ? 'A traffic signal right here' : `Nearest signal ${Math.round(v * 1000)} m away`],
+  crossing_km: (v) => ['walk', 'pedestrian crossings', v < 0.15 ? 'A marked crossing right here' : `Nearest crossing ${Math.round(v * 1000)} m away`],
+  bus_stop_km: (v) => ['walk', 'bus stops', v < 0.15 ? 'A bus stop right here' : `Nearest bus stop ${Math.round(v * 1000)} m away`],
+  arterial_junctions_w: (v) => ['junction', 'a junction-heavy area', `${v} main-road junctions within ~1.4 km`],
+  bus_stops_w: (v) => ['walk', 'a busy bus area', `${v} bus stops within ~1.4 km`],
+  shops_w: (v) => ['walk', 'a busy shopping area', `${v} shops within ~1.4 km`],
+  signals_w: (v) => ['junction', 'many signals around', `${v} traffic signals within ~1.4 km`],
+  len_primary_w: (v) => ['road', 'main roads all around', `${km(v)} km of primary road within ~1.4 km`],
   road_m: (v) => ['road', 'a dense road network', `${km(v)} km of road in 500 m`],
   road_m_n: (v) => ['road', 'a dense road network', `${km(v)} km of road within ~750 m`],
 };
-const groupOf = (f) => f.replace(/_n$/, '').replace(/^len_.*/, 'len').replace(/^top_class$/, 'len').replace(/^trunk_km$/, 'len');
+// Features that say the same thing share a group, so a card shows one reason per idea.
+const groupOf = (f) => {
+  const g = f.replace(/_(n|w)$/, '');
+  if (/^len_|^top_class$|^trunk_km$/.test(g)) return 'len';
+  return g.replace(/_km$/, '').replace(/s$/, '');
+};
 
 let importance = null; // [{feature, importance}] from the model service (/mmr/meta)
 export const setImportance = (imp) => {

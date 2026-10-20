@@ -77,7 +77,19 @@ export const CELLS = C.id.map((id, i) => ({
   blackspots: C.blackspots[i] ? C.blackspots[i].split(';') : [],
   gradient: C.X.gradient[i],
 }));
-export const FEATURE_ROWS = C.id.map((_, i) => FEATURES.map((f) => C.X[f][i]));
+// Rows for exactly the features a model was trained on (it may use a subset of cells.json's columns).
+const rowCache = new Map();
+export function rowsFor(features) {
+  const key = features.join('|');
+  if (!rowCache.has(key)) {
+    const cols = features.map((f) => {
+      if (!C.X[f]) throw new Error(`cells.json has no feature '${f}'`);
+      return C.X[f];
+    });
+    rowCache.set(key, C.id.map((_, i) => cols.map((col) => col[i])));
+  }
+  return rowCache.get(key);
+}
 export const featureValue = (i, f) => C.X[f][i];
 const byId = new Map(C.id.map((id, i) => [id, i]));
 export const cellIndexById = (id) => byId.get(Number(id)) ?? null;

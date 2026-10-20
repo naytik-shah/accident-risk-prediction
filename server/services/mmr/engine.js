@@ -4,7 +4,7 @@ import { fetchWeatherForAll } from '../weather.js';
 import { fetchTraffic } from '../traffic.js';
 import { mmrMeta, predictMmrBatch } from '../model.js';
 import { landslide, weatherHazard } from '../scoring.js';
-import { AREAS, AREA_PROPS, BLACKSPOTS, CELLS, FEATURES, FEATURE_ROWS, MMR_BOUNDS, cellAt, cellIndexById, insideMmr } from './data.js';
+import { AREAS, AREA_PROPS, BLACKSPOTS, CELLS, FEATURES, MMR_BOUNDS, cellAt, cellIndexById, insideMmr, rowsFor } from './data.js';
 import { HILL_GRADIENT_PCT, fastScore, scoreMmrPlace, setImportance, slopeFactor, timeHazard } from './score.js';
 
 // Live MMR state (TRD §19): weather on a ~0.1° grid (one batched Open-Meteo call, cached 10 min),
@@ -63,9 +63,11 @@ export const weatherAt = async (lat, lng) => (await weatherNow())[nearestPoint(l
 
 async function modelNow() {
   try {
-    preds = await predictMmrBatch(FEATURES, FEATURE_ROWS);
-    // Re-read each refresh so a retrained model's evaluation shows up without restarting the API.
+    // Re-read each refresh so a retrained model's evaluation shows up without restarting the API; the
+    // model's own feature list decides which columns of cells.json are sent.
     meta = (await mmrMeta().catch(() => null)) ?? meta;
+    const feats = meta?.features ?? FEATURES;
+    preds = await predictMmrBatch(feats, rowsFor(feats));
     setImportance(meta?.importance);
   } catch (err) {
     console.error(`MMR model service: ${err.message}`);

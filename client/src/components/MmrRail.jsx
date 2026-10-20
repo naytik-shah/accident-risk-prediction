@@ -62,7 +62,9 @@ export default function MmrRail({ stat, risk, mode, view, selectedSlug, onSelect
   const snaps = risk?.blackspots ?? {};
   const cellScores = (risk?.scores ?? []).filter((v) => v != null);
   const avg = cellScores.length ? cellScores.reduce((a, b) => a + b, 0) / cellScores.length : null;
-  const sorted = [...spots].sort((a, b) => (snaps[b.blackspot.id]?.riskScore ?? -1) - (snaps[a.blackspot.id]?.riskScore ?? -1));
+  // Many black spots tie on the rounded score (they all sit at the top of the model's range): ties go to the deadlier one.
+  const sc = (loc) => Math.round(snaps[loc.blackspot.id]?.riskScore ?? -1);
+  const sorted = [...spots].sort((a, b) => sc(b) - sc(a) || b.blackspot.deaths - a.blackspot.deaths);
   const peak = sorted[0];
   const lvl = levelFor(avg, 'accident');
   const t = risk?.time;

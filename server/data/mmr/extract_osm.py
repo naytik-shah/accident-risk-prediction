@@ -8,6 +8,7 @@ Outputs (raw/osm/, not committed — rebuild with this script):
   mmr_points.json    [lng, lat, kind] for traffic signals, crossings, bus stops, stations, schools,
                      colleges, hospitals, markets and shops
   mmr_landuse.json   [kind, [[lng, lat], ...]] commercial / retail / industrial landuse ways
+  mmr_buildings.json [[lng, lat], ...] one centroid per building way (an activity / population proxy)
   state_highways.json motorway/trunk/primary ways in Maharashtra that carry an NH ref or are the
                       expressways (Samruddhi, Mumbai-Pune): [ref, id, class, name, [[lng, lat], ...]];
                       build_highways.py picks the TRD §4d routes from these
@@ -63,12 +64,12 @@ def main(pbf, border_path, out_dir, highways_only=False):
     def in_mmr(lng, lat):
         return minx <= lng <= maxx and miny <= lat <= maxy
 
-    roads, points, landuse, highways = [], [], [], []
+    roads, points, landuse, highways, buildings = [], [], [], [], []
     fp = (osmium.FileProcessor(pbf)
           .with_locations()
           .with_filter(osmium.filter.EmptyTagFilter())
           .with_filter(osmium.filter.KeyFilter("highway", "shop", "amenity", "railway", "public_transport",
-                                               "crossing", "landuse")))
+                                               "crossing", "landuse", "building")))
     n = 0
     for obj in fp:
         n += 1
@@ -89,6 +90,11 @@ def main(pbf, border_path, out_dir, highways_only=False):
                 continue
             if len(coords) < 2:
                 continue
+            if "building" in tags and len(coords) >= 4 and coords[0] == coords[-1]:
+                cx = sum(x for x, _ in coords) / len(coords)
+                cy = sum(y for _, y in coords) / len(coords)
+                if in_mmr(cx, cy):
+                    buildings.append([round(cx, 5), round(cy, 5)])
             hw = tags.get("highway")
             if hw in ROAD_CLASSES and any(in_mmr(x, y) for x, y in coords):
                 roads.append([obj.id, {k: tags[k] for k in KEEP_TAGS if k in tags}, [nd.ref for nd in obj.nodes],
@@ -108,11 +114,11 @@ def main(pbf, border_path, out_dir, highways_only=False):
                     highways.append([key, obj.id, hw, tags.get("name", ""),
                                      [[round(x, 5), round(y, 5)] for x, y in coords]])
 
-    print(f"done: {n:,} objects · {len(roads):,} MMR roads · {len(points):,} points · {len(landuse):,} landuse · "
+    print(f"done: {n:,} objects · {len(roads):,} MMR roads · {len(points):,} points · {len(landuse):,} landuse · {len(buildings):,} buildings · "
           f"{len(highways):,} highway ways")
     outputs = [("state_highways", highways)]
     if not highways_only:
-        outputs += [("mmr_roads", roads), ("mmr_points", points), ("mmr_landuse", landuse)]
+        outputs += [("mmr_roads", roads), ("mmr_points", points), ("mmr_landuse", landuse), ("mmr_buildings", buildings)]
     for name, data in outputs:
         (out / f"{name}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
 

@@ -9,7 +9,7 @@ import { Columns, HBars, Lines } from './charts';
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 const n = (v) => (v == null ? '–' : Number(v).toLocaleString('en-IN'));
 const HOUR = (h) => `${String(h).padStart(2, '0')}:00`;
-const MODEL_NAMES = { logreg: 'Logistic regression', random_forest: 'Random forest', gradient_boosting: 'Gradient boosting' };
+const MODEL_NAMES = { logreg: 'Logistic regression', logreg_inter: 'Logistic regression with interactions', random_forest: 'Random forest', gradient_boosting: 'Gradient boosting' };
 const VEHICLE = {
   LV: 'Car / jeep / taxi',
   HV: 'Heavy vehicle',
@@ -402,17 +402,26 @@ function Model({ d }) {
         </Block>
       )}
       {m.history?.length > 0 && (
-        <Block title="What we tried">
-          <ol className="space-y-1 text-[12px]">
-            {m.history.map((h) => (
-              <li key={h.round} className="flex gap-2">
-                <span className="t3 mono">{h.round}.</span>
-                <span className="min-w-0">
-                  {h.note} <span className="t3 mono">PR-AUC {h.pr_auc.toFixed(3)}</span>
-                </span>
-              </li>
-            ))}
+        <Block title="What we tried (every training round, including the ones that didn't help)">
+          <ol className="space-y-2 text-[12px]">
+            {m.history.map((h, i) => {
+              const lastKept = m.history.reduce((acc, x, j) => (x.kept === false ? acc : j), -1);
+              const status = h.kept === false ? `Not kept: ${h.reason ?? 'no improvement'}.` : i === lastKept ? 'Kept: this is the served model.' : 'Kept at the time, then improved on.';
+              return (
+                <li key={h.round} className="flex gap-2">
+                  <span className="t3 mono">{h.round}.</span>
+                  <span className="min-w-0">
+                    {h.note} <span className="t3 mono">PR-AUC {h.pr_auc.toFixed(3)}.</span>
+                    <span className={h.kept === false ? 't3' : 'font-medium'}> {status}</span>
+                  </span>
+                </li>
+              );
+            })}
           </ol>
+          <p className="t3 mt-1.5 text-[11px] leading-snug">
+            A round replaces the served model only if its held-out PR-AUC is higher <em>and</em> it does no worse on police units it never saw.
+            Differences of about 0.01 PR-AUC are within the noise between block offsets.
+          </p>
         </Block>
       )}
     </Section>

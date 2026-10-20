@@ -13,3 +13,4 @@ server/data/mmr/raw/osm/state_highways.json
 server/data/mmr/raw/reports/*.pdf
 server/data/mmr/raw/*.log
 notebooks/*.log
+server/data/mmr/raw/osm/mmr_buildings.json

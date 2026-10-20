@@ -34,14 +34,21 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import FunctionTransformer, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, PolynomialFeatures, StandardScaler
 
 warnings.filterwarnings("ignore", category=UserWarning)
 ROOT = Path.cwd() if (Path.cwd() / "server").exists() else Path.cwd().parent
 CELLS = ROOT / "server" / "data" / "mmr" / "cells.json"
 OUT = ROOT / "ml-service"
 SEED = 42
-ROUND_NOTE = "Round 2: cells next to a black spot left out of fitting (coordinates are approximate); still scored as negatives."
+# Round settings come from the environment so rounds can be scripted: MMR_NOTE (history entry), MMR_CANDIDATES
+# (comma list; default the three main ones), MMR_BUFFER (label buffer), MMR_WEIGHTS (1 = weight black spots by deaths),
+# MMR_FORCE (1 = keep the model regardless). The defaults are the served configuration (round 5 in the history).
+import os
+import re
+ROUND_NOTE = re.sub(r"^Round \d+:\s*", "", os.environ.get("MMR_NOTE", "Full run with the default configuration"))  # the history numbers rounds itself
+ONLY = [c for c in os.environ.get("MMR_CANDIDATES", "").split(",") if c]
+USE_WEIGHTS = os.environ.get("MMR_WEIGHTS", "0") == "1"
 
 # %%
 data = json.loads(CELLS.read_text())
@@ -56,7 +63,7 @@ lat, lng = np.array(C["lat"]), np.array(C["lng"])
 unit = np.array(C["unit"])
 # Black-spot coordinates are good to a few hundred metres, so the 8 cells around a black spot are
 # ambiguous: they may hold the real spot. LABEL_BUFFER = 1 keeps them out of the negatives.
-LABEL_BUFFER = 1
+LABEL_BUFFER = int(os.environ.get("MMR_BUFFER", "0"))
 ids = np.array(C["id"])
 if LABEL_BUFFER:
     ncols = meta["nCols"]
@@ -93,7 +100,7 @@ def sample_weight(yv, wv):
     # Positives weighted by deaths (1 + deaths 2021-23), rescaled so the mean positive weight is 1.
     sw = np.ones(len(yv))
     pos = yv == 1
-    if pos.any():
+    if USE_WEIGHTS and pos.any():
         sw[pos] = wv[pos] / wv[pos].mean()
     return sw
 
@@ -111,7 +118,14 @@ CANDIDATES = {
     "logreg": (Pipeline([("log", log1p), ("scale", StandardScaler().set_fit_request(sample_weight=False)),
                          ("clf", LogisticRegression(class_weight="balanced", max_iter=4000)
                           .set_fit_request(sample_weight=True))]),
-               [{"clf__C": c} for c in (0.03, 0.3, 3.0)]),
+               [{"clf__C": c} for c in (0.002, 0.005, 0.015, 0.05, 0.15, 0.5)]),
+    # Pairwise interactions (e.g. junctions x bus stops) on top of the log-scaled features, very strongly regularised.
+    "logreg_inter": (Pipeline([("log", log1p), ("scale", StandardScaler().set_fit_request(sample_weight=False)),
+                               ("poly", PolynomialFeatures(2, interaction_only=True, include_bias=False)),
+                               ("scale2", StandardScaler().set_fit_request(sample_weight=False)),
+                               ("clf", LogisticRegression(class_weight="balanced", max_iter=3000)
+                                .set_fit_request(sample_weight=True))]),
+                     [{"clf__C": c} for c in (0.00005, 0.0002, 0.001)]),
     "random_forest": (RandomForestClassifier(n_estimators=300, max_features="sqrt", class_weight="balanced_subsample",
                                              n_jobs=-1, random_state=SEED).set_fit_request(sample_weight=True),
                       [{"min_samples_leaf": m} for m in (3, 15)]),
@@ -119,6 +133,12 @@ CANDIDATES = {
                                                          random_state=SEED).set_fit_request(sample_weight=True),
                           [{"max_leaf_nodes": m, "l2_regularization": l} for m in (8, 24) for l in (1.0,)]),
 }
+
+
+if ONLY:
+    CANDIDATES = {k: v for k, v in CANDIDATES.items() if k in ONLY}
+else:
+    CANDIDATES.pop("logreg_inter", None)  # exploratory; enable with MMR_CANDIDATES=logreg_inter
 
 
 def fit(est, params, Xf, yf, wf):
@@ -299,27 +319,34 @@ lift
 # ## Save
 
 # %% [markdown]
-# A round's model replaces the served one only if its held-out PR-AUC is higher (FORCE overrides);
-# every round is logged in the history either way.
+# A round's model replaces the served one only if its held-out PR-AUC is higher AND it generalises to unseen
+# police units no worse (leave-one-unit-out ROC-AUC within 0.01): a tiny PR-AUC gain from a model that is
+# less robust is not an improvement. FORCE overrides. Every round is logged in the history either way.
 
 # %%
-FORCE = False
+FORCE = os.environ.get("MMR_FORCE", "0") == "1"
 meta_path = OUT / "mmr_model_meta.json"
 previous = json.loads(meta_path.read_text()) if meta_path.exists() else {}
 history = previous.get("history", [])
 prev_best = max((h["pr_auc"] for h in history if h.get("kept", True)), default=-1)
-keep = FORCE or results[best]["pr_auc"][0] > prev_best
+louo_mean = float(np.mean([v["roc_auc"] for v in louo.values()])) if louo else None
+prev_louo = float(np.mean([v["roc_auc"] for v in previous.get("leave_one_unit_out", {}).values()] or [0]))
+better = results[best]["pr_auc"][0] > prev_best
+robust = louo_mean is None or louo_mean >= prev_louo - 0.01
+keep = FORCE or (better and robust)
 round_entry = {"kept": keep, "round": len(history) + 1, "date": time.strftime("%Y-%m-%d %H:%M"), "note": ROUND_NOTE, "model": best,
                "pr_auc": results[best]["pr_auc"][0], "roc_auc": results[best]["roc_auc"][0],
                "recall_top10": results[best]["recall_top10"][0],
                "main_pr_auc": results[best].get("main_pr_auc", (None,))[0],
                "main_roc_auc": results[best].get("main_roc_auc", (None,))[0],
-               "holdout_median_percentile": hold["median_percentile"]}
+               "holdout_median_percentile": hold["median_percentile"], "louo_mean_roc": louo_mean}
 history.append(round_entry)
 if not keep:
+    why = "PR-AUC not higher than the best so far" if not better else f"less robust on unseen police units (leave-one-unit-out ROC-AUC {louo_mean:.3f} vs {prev_louo:.3f})"
+    history[-1]["reason"] = why
     previous["history"] = history
     meta_path.write_text(json.dumps(previous, indent=1))
-    print(f"NOT kept: PR-AUC {results[best]['pr_auc'][0]:.3f} <= best so far {prev_best:.3f}; served model unchanged")
+    print(f"NOT kept: {why} (PR-AUC {results[best]['pr_auc'][0]:.3f} vs best {prev_best:.3f}); served model unchanged")
 else:
     joblib.dump(final, OUT / "mmr_model.pkl")
     out = {

@@ -2,11 +2,11 @@
 
 Read alongside `PRD.md` (scope, locations) and `CLAUDE.md` (quick index).
 
-> **v2 (2026-10-20): MMR is now the project.** The MMR spec is in **Part B
-> (§12–§19)**, which is planned and not built yet. §2–§9 describe the v1
-> statewide view, which stays as a frozen toggle. Section numbers are kept
-> because code comments cite them (e.g. `scoring.js` → §4). Changes to v1:
-> §1 (two models), §4d (highways), §6 (new routes), §10, §11.
+> **v2 (2026-10-21): MMR is now the project.** The MMR spec is in **Part B
+> (§12–§20)** and is built. §2–§9 describe the v1 statewide view, which stays
+> as a frozen toggle. Section numbers are kept because code comments cite them
+> (e.g. `scoring.js` → §4). Changes to v1: §1 (two models), §4d (highways),
+> §6 (new routes), §10, §11.
 
 ## 1. Architecture
 
@@ -177,23 +177,27 @@ profile (State Highway, straight, 60 km/h), traffic assumed free-flowing
 (no TomTom calls) and the cell's district history. Grid cells only paint the map; the 18 locations remain the
 clickable detail points.
 
-## 4d. Statewide view — major highways (v2 addition, planned)
+## 4d. Statewide view — major highways (v2 addition, built)
 
 The only v2 change to the statewide view (`PRD.md` §9).
 
-- **Geometry:** OSM routes via Overpass, merged and simplified, stored in
-  `server/data/highways.geo.json`. Highways: Samruddhi Mahamarg,
-  Mumbai–Pune Expressway (+ old highway), NH66, NH48 (Mumbai–Ahmedabad),
-  Mumbai–Nashik–Dhule–Nagpur.
-- **Segments:** cut every ~10 km. The midpoint of each segment gets live
-  Open-Meteo weather (batched with the grid call) and the same statewide
-  composite as the grid (§4a). The road profile is National Highway at
-  80–100 km/h, traffic is assumed free-flowing, and history is the
-  segment's district. Expected ~240 segments; there are **no TomTom calls
-  per refresh** (free quota). Tapping a highway uses the normal probe (§4c),
-  which does call TomTom.
-- **Black spots:** location-wise list (§12) entries within ~1 km of the line,
-  shown as pins with yearly crashes and deaths.
+- **Geometry:** OSM ways picked by `ref` / name from the Geofabrik extract
+  (`build_highways.py`), merged, clipped to Maharashtra and simplified, stored
+  in `server/data/highways.geo.json`. Routes: Samruddhi Mahamarg
+  (ME-2), Mumbai–Pune Expressway (MPE), NH48 (Mumbai–Ahmedabad and
+  Mumbai–Pune–Kolhapur, i.e. the old highway), NH66 (Mumbai–Goa) and
+  Mumbai–Nashik–Dhule–Nagpur = NH160 (Thane–Kasara–Nashik) + NH60
+  (Nashik–Malegaon–Dhule) + NH53 (Dhule–Nagpur).
+- **Segments:** cut every ~10 km (**368** in all). Each segment takes the
+  weather of the nearest weather-grid point (§4a, cached, so **no extra
+  Open-Meteo calls**) and the same statewide composite as the grid. The road
+  profile is National Highway at 80 km/h (100 on the expressways), traffic is
+  assumed free-flowing, and history is the segment's district. There are
+  **no TomTom calls per refresh** (free quota). Tapping a highway uses the
+  normal probe (§4c), which does call TomTom. Scores refresh with the statewide
+  refresh (`services/highways.js`).
+- **Black spots:** location-wise list (§12) entries within ~1 km of a route
+  (**199**), shown as dots with yearly crashes and deaths.
 - Route: `GET /api/highways` → lines, scored segments, black spots.
 
 ## 5. Landslide score — rule-based, NOT a model feature
@@ -257,16 +261,17 @@ feature list.
 - `GET  /api/probe?lat=&lng=` — score any point on demand (§4c)
 - `GET  /api/risk/:slug/history?limit=10` — trend
 
-**v2 additions (planned; final shapes are fixed when they're built)**
+**v2 additions**
 - `GET  /api/highways` — statewide highways, scored segments, black spots (§4d)
-- `GET  /api/mmr/boundary` — MMR border GeoJSON
-- `GET  /api/mmr/areas` — ~35 areas with model risk, black spots, police-unit stats (§16)
-- `GET  /api/mmr/blackspots` — MMR black spots with yearly crashes and deaths (§12)
-- `GET  /api/mmr/surface` — hotspot cells with live composite scores (§14)
-- `GET  /api/mmr/insights` — why-panel data, every figure with its source (§17)
-- `GET  /api/probe?lat=&lng=` — routes to MMR scoring when the point is inside MMR (§15)
-- FastAPI `POST /predict/mmr`, `/predict/mmr/batch` — cell features →
-  `{hotspot_prob, risk_score}`; `GET /health` lists both models' metrics
+- `GET  /api/mmr/static` — MMR border, areas, the road-cell grid (centres, area, hill flag) and black-spot locations; cached by the browser
+- `GET  /api/mmr/risk` — latest live state: `scores[]` (aligned with the cells), per-black-spot snapshots, `areas`, `weather`, `time`, `landslides`, `modelAvailable`, `weatherAvailable`
+- `POST /api/mmr/refresh` — recompute (at most once a minute)
+- `GET  /api/mmr/spot/:id` — one black spot with live TomTom traffic; `/spot/:id/history` — its trend
+- `GET  /api/mmr/insights` — why-panel data (§17) plus the model's evaluation
+- `GET  /api/probe?lat=&lng=&region=mmr` — tap-to-score inside MMR (§15); the default region is the state
+- FastAPI `POST /predict/mmr`, `/predict/mmr/batch` — `{features, rows}` →
+  `{hotspot_prob[], risk_score[]}`; `GET /mmr/meta` — evaluation, importances and
+  history; `GET /health` lists both models' metrics
 
 ## 7. Frontend / heatmap architecture
 
@@ -346,23 +351,27 @@ testing across a build session.
   package.json             `npm run dev` starts ml + api + web
 ```
 
-**v2 additions (planned)**
+**v2 additions**
 ```
   /server/config/regions.js        region config: mmr (default), state; pune later
   /server/data/mmr/
-    raw/                           downloaded sources, one folder each (untouched)
-    blackspots_mmr.csv             parsed + hand-checked location-wise list (§12)
-    junctions_mtp.csv              Mumbai Traffic Police high-risk junctions/corridors
-    mmr.geo.json                   MMR border
-    areas.geo.json                 ~35 areas (§16)
-    cells.json                     road cells + OSM features (§13)
-    insights.json                  why-panel figures + sources (§17)
-    build_*.py                     scripts that produce the files above
-  /server/data/highways.geo.json   statewide highways (§4d)
-  /server/services/mmr*.js         MMR scoring, areas, surface
-  /notebooks/train_mmr_model.py    (+ .ipynb) MMR hotspot model (§13)
-  /ml-service/mmr_model.pkl, mmr_model_meta.json
-  /client/src/components/          RegionToggle, AreaCard, InsightsPanel, …
+    raw/                           downloaded sources, one folder each (large files not committed)
+    build_blackspots.py, build_areas.py, extract_osm.py, build_cells.py,
+    build_insights.py, build_highways.py, overpass.py     the pipeline (§12)
+    blackspots_fixes.json          hand fixes, each with its reason
+    blackspots_mmr.csv             parsed, hand-checked, snapped (115 rows)
+    junctions_mtp_src.csv, junctions_mtp.csv   Mumbai Traffic Police junctions (names → located)
+    mmr.geo.json, areas.geo.json   MMR border and the 46 areas (§16)
+    cells.json                     13,642 road cells: features, labels, hold-out flags (§13)
+    insights_src.json, insights.json   why-panel inputs and output (§17)
+  /server/data/blackspots_state.csv, highways.geo.json   statewide black spots, highways (§4d)
+  /server/services/mmr/            data.js, score.js (composite, reasons, time factor), engine.js (live state)
+  /server/services/highways.js     statewide highways scoring
+  /server/routes/mmr.js, /server/models/MmrSnapshot.js
+  /notebooks/train_mmr_model.py    (+ .ipynb, py_to_ipynb.py) MMR model rounds (§13)
+  /ml-service/mmr_model.pkl, mmr_model_meta.json, requirements-build.txt
+  /client/src/                     App.jsx (region switch), MmrApp.jsx, StateApp.jsx; components: MmrMap,
+                                   MmrRail, AreaCard, InsightsPanel, charts, HighwayCard, RegionToggle
 ```
 
 ## 11. Non-negotiables
@@ -383,115 +392,172 @@ testing across a build session.
 
 ---
 
-# Part B — MMR (v2, planned 2026-10-20)
+# Part B — MMR (v2, built 2026-10-21)
 
-Nothing in Part B is built yet. Constants marked *provisional* are fixed
-once the data is in; record the final values here when they are.
+Everything in Part B is implemented. The model numbers below are copied from
+`ml-service/mmr_model_meta.json` as of the last training round; the file (and
+the app's why-panel) is the source of truth.
 
 ## 12. MMR data pipeline
 
-**Region.** The MMRDA-notified MMR: Mumbai City + Suburban, plus the MMR
-parts of Thane, Palghar and Raigad (Panvel, Uran, Karjat, Khalapur, Pen,
-Alibag). The border is built from taluka/local-body polygons and stored as
-`server/data/mmr/mmr.geo.json`. Region settings (border, centre, zoom,
-bounds, which data files to use) live in `server/config/regions.js`, so
-Pune can be added later as config + data.
+All scripts live in `server/data/mmr/`, take their inputs from `raw/` (large
+raw files are not committed) and assert their own checks. Run order:
+`build_blackspots.py` → `build_areas.py` → `extract_osm.py` →
+`build_cells.py` → `build_insights.py` → `build_highways.py`
+(`npm run data:mmr` runs the last three).
 
-**Downloads.** Each source goes untouched into its own folder under
-`server/data/mmr/raw/`. Scripts live outside `raw/` and take paths as
-arguments. Sources and their status are listed in `PRD.md` §6.
+**Region.** Mumbai City + Mumbai Suburban districts and the talukas Thane,
+Kalyan, Ulhasnagar, Ambernath, Bhiwandi, Vasai, Palghar, Panvel, Uran,
+Karjat, Khalapur, Pen and Alibag, from OSM admin boundaries (6,597 km²).
+MMRDA's region also takes in parts of Murbad, Shahapur and Wada; those are
+left out. Region settings live in `server/config/regions.js`; the border is
+`mmr.geo.json`.
 
-**Black spots (the backbone).** Highway Traffic Police, *Black Spot
-2021–2023*, location-wise PDF. Columns: police unit, police station, road
-no. (NH/SH/OR/MDR/EW), place, chainage from–to, crashes 2021/22/23 + total,
-deaths 2021/22/23 + total, lat, lng.
-- `pdftotext -layout` jumbles the columns: unit names drift between rows,
-  and lat and lng land on different lines. The parser must work row by row
-  using the Sr. No. anchors, and the output is **hand-checked** against the
-  PDF for every MMR row.
-- Checks (asserted in the build script, as `build_districts.py` does):
-  per-unit row counts = the district-wise list (Mumbai City 30, Navi Mumbai
-  30, Raigad 26, Thane City 21, Palghar 14, MBVV 13, Thane Rural 9 = 143);
-  each row's yearly numbers add up to its total; every lat/lng falls inside
-  its police unit's area.
-- Points are then clipped to the MMR border, and units that extend past it
-  (Palghar, Thane Rural, Raigad) lose their outside rows.
-- Some coordinates are imprecise, so each point is snapped to the nearest
-  OSM road within 300 m and flagged if none is found.
-- Output: `blackspots_mmr.csv` (and the statewide list, for §4d).
+**Black spots (the labels).** *Black Spot 2021–2023, location-wise*, Highway
+Traffic Police. `build_blackspots.py` reads the PDF with pdfplumber (the
+`pdftotext` layout interleaves columns and was abandoned) and:
+- tracks the unit header ("n. Name", sometimes only "n") and road-type
+  section (NH/SH/OR/MDR/EW), then asserts, for the seven MMR units, that the
+  parsed counts per unit and road type equal the district-wise list. 772 of
+  the state's 779 rows parse; 7 rows in three non-MMR groups (Dhule NH 3,
+  Kolhapur OR 3, Wardha SH 1) are lost at page breaks and only matter to the
+  highways layer.
+- **every MMR row was checked by eye against the rendered page images.**
+  `blackspots_fixes.json` records the five hand fixes: one row split across a
+  page break (its numbers lost), the Vashi creek bridge's start latitude
+  (60 km off), and three place names garbled by overlapping cells.
+- drops coordinates that fall outside the unit's own area (+0.1°); some
+  source rows put MBVV spots in Delhi or Pune. 20 MMR-unit rows ended with no
+  usable coordinates: 3 are located by Nominatim name search (all outside the
+  MMR border), and 17 (10 of them inside it) fall back to their police
+  station and are flagged `approx_police_station`.
+- Thane City prints totals for 2021–22 only (its third-year column is not
+  credible: e.g. 40 deaths in a year at one junction), so its 2023 figures
+  are blanked and the printed totals kept.
+- Output: `server/data/blackspots_state.csv` (772 rows) and, after clipping to
+  the MMR border and snapping to the road network, `blackspots_mmr.csv`
+  (115 rows, 686 deaths in 2021–23).
 
-**Mumbai Traffic Police reports** (2019, 2020, 2023, + any others found):
-high-risk junctions and corridors (name + fatalities) are geocoded by hand
-against OSM into `junctions_mtp.csv`. The aggregate tables (victim, vehicle,
-hour, day, month) are transcribed into `insights.json` (§17).
+**Mumbai Traffic Police reports 2019–2023** (OpenCity). Clean tables are
+parsed by `build_insights.py` straight from the PDFs and checked against
+their printed totals (hour × weekday rows add to their totals; the 2023 table
+adds to 374 deaths); chart values (trend, road users, months, drink-driving,
+charges) were read from the rendered pages into `insights_src.json`. The
+38 high-risk and pedestrian-hit-and-run junctions across the five reports
+(`junctions_mtp_src.csv`) are located by OSM name matching (where two named
+roads meet) or Nominatim; 22 could be placed (`junctions_mtp.csv`) and 16 of
+those are more than 300 m from any black spot: they are the **independent
+hold-out** (§13).
 
-**OSM.** Overpass extract for the MMR bounding box: `highway=*` ways with
-tags (class, lanes, maxspeed, oneway, bridge, layer), nodes for
-`traffic_signals`, `crossing`, `bus_stop`, railway stations, and
-`landuse` / amenity polygons. Saved raw, then processed into §13 features.
+**OSM** (`extract_osm.py`). The Geofabrik "India – Western Zone" extract,
+read with pyosmium: 131,191 road ways, 13,342 points (signals, crossings, bus
+stops, stations, schools, hospitals, markets, shops), 2,130 land-use
+polygons, 284,693 building centroids, and 19,945 highway ways for the
+statewide layer. (The public Overpass servers were overloaded; the extract is
+reproducible and was done in two minutes.)
+
+**Elevation.** SRTM 90 m from the OpenTopoData public API for cell centres
+and their four neighbours (19,415 points, cached in `raw/elevation/`). The
+first attempt used Open-Meteo's elevation API and exhausted its hourly quota.
 
 ## 13. MMR hotspot model
 
 **Question it answers:** *"Is this ~500 m stretch of road the kind of place
 where serious crashes concentrate?"* This matches the official black-spot
-definition (MoRTH: a ~500 m stretch with repeated fatal/grievous crashes
-over 3 years), so labels and cells measure the same thing.
+definition (a ~500 m stretch with repeated fatal/grievous crashes over three
+years), so labels and cells measure the same thing.
 
-**Unit of analysis.** A square grid of ~500 m cells over MMR (*provisional*:
-0.005°). Only cells containing OSM road are kept, roughly 10–15k cells.
+**Unit of analysis.** Square cells of 0.005° (≈ 550 × 525 m) over MMR. A cell
+is kept if its centre is inside the border and it holds ≥ 50 m of road:
+**13,642 cells**.
 
-**Label.**
-- `1` if a snapped black spot (§12) or an MTP high-risk junction lies in
-  the cell, else `0`.
-- Sample weight = 1 + deaths 2021–23 at that spot, so deadlier spots count
-  more.
-- Caveat to state in the viva: a `0` cell means "not on an official list",
-  not "proven safe". Some negatives are unlisted dangerous spots, which
-  makes the metrics conservative.
+**Labels** (`build_cells.py`).
+- `1` if an exactly located black spot, snapped to the nearest road (≤ 300 m
+  to a main road, else ≤ 150 m to any road), falls in the cell: **101 positive
+  cells** (0.74%). Sample weight = 1 + deaths 2021–23, rescaled.
+- The 10 approximate (police-station) spots are neither positives nor
+  negatives: the 3 × 3 cells around each are **excluded** (33 cells).
+- The 16 hold-out junction cells are excluded from training.
+- A `0` means "not on an official list", not "proven safe". Some negatives are
+  unlisted dangerous places, which makes the metrics conservative.
 
-**Features (~20, from OSM, computed for the cell and its 8 neighbours):**
+**Features** (50, all from OSM / SRTM; no weather, traffic or time
+input, because the model learns *where* and the live parts add *when*):
+road length per class (motorway … minor), highest class, lanes, speed limit,
+divided-carriageway share, bridge/flyover length, ramps, curvature, gradient;
+junctions and junctions where two main roads meet; signals, crossings, bus
+stops, shops, schools/hospitals, buildings; commercial and industrial land
+share; distances to the nearest station, motorway/trunk road, signal,
+crossing and bus stop; and sums of the count-type features over the cell + 8
+neighbours and a 5 × 5 neighbourhood. The full list with descriptions is in
+`mmr_model_meta.json` (`featureDesc`).
 
-| Group | Features |
+**Evaluation** (`notebooks/train_mmr_model.py`, run as a notebook by
+`npm run train:mmr`).
+- **Spatial block cross-validation:** cells are grouped into ~5 km blocks;
+  `StratifiedGroupKFold`, 5 folds, repeated over 3 offsets of the block
+  grid. Hyper-parameters are chosen on 3 *inner* spatial folds using
+  training blocks only (nested), and the probability is calibrated
+  (sigmoid) on inner spatial folds. Only out-of-fold predictions are scored.
+- **Metrics:** ROC-AUC, PR-AUC against the base rate, recall in the riskiest
+  10% of cells, precision at k, Brier score; and the same on **main roads
+  only** (secondary road or bigger), so the model can't just claim credit
+  for "black spots are on big roads".
+- **Candidates:** logistic regression (log-scaled, class-weighted),
+  random forest, histogram gradient boosting.
+- **Leave-one-police-unit-out:** train without a unit's area, test on it.
+- **Independent hold-out:** the junctions above, never trained on: the
+  percentile of MMR road cells the model ranks below them.
+- **Importance:** permutation importance on held-out folds, and partial
+  dependence for the strongest features.
+
+**Results (selected model: logistic regression, 6 rounds logged):**
+
+| Metric | Value |
 |---|---|
-| Road class | road length per class (motorway, trunk, primary, secondary, tertiary, residential/other), highest class present |
-| Geometry | lanes (max), maxspeed (tagged, or class default), divided carriageway, flyover/bridge length, curvature (°/km), gradient (elevation API) |
-| Junctions | junction count (node degree ≥3), junctions where two primary+ roads meet, signalised share |
-| Pedestrians | crossings, bus stops, railway station distance, shops/schools/hospitals count |
-| Context | distance to nearest motorway/trunk, land-use share (commercial / industrial / residential), road density |
+| ROC-AUC (spatial CV, mean ± std over 3 offsets) | 0.957 ± 0.001 |
+| PR-AUC (a coin flip scores 0.0074) | 0.188 ± 0.014 |
+| Black spots in the riskiest 10% of cells | 85% |
+| Main roads only: ROC-AUC / PR-AUC (chance 0.021) | 0.881 / 0.189 |
+| Leave-one-police-unit-out ROC-AUC | 0.91–0.98 across the six units with ≥ 5 black spots |
+| Hold-out junctions the model never saw (n = 16) | median 98th percentile; 94% in its riskiest 20% |
+| Strongest features | Trunk road length; Junctions where two main roads meet; Primary road length; Share of main-road length that is a divided (one-way) carriageway; Motorway / expressway length in the cell |
 
-No weather, traffic or time inputs: the model learns *where*, and the live
-parts (§14) add *when*.
+Training rounds (the full history is kept in `mmr_model_meta.json` and shown in the app):
 
-**Training (`notebooks/train_mmr_model.py` → `.ipynb`, run by `npm run train:mmr`):**
-- Candidates: logistic regression (scaled, class-weighted) as the baseline,
-  RandomForest, and HistGradientBoosting. All from scikit-learn, so no new
-  dependency.
-- **Spatial block cross-validation:** cells are grouped into ~5 km blocks,
-  and GroupKFold with 5 folds is repeated over 3 block offsets. Hyperparameters
-  are tuned inside each training fold only. This stops the model scoring
-  well just by memorising neighbouring cells.
-- Extra harder check: leave one police unit out (train without Thane City,
-  test on Thane City, and so on).
-- **Metrics (all out-of-fold):** ROC-AUC; PR-AUC vs the base rate;
-  **recall@top-10%**, i.e. "the riskiest 10% of road cells hold X% of black
-  spots"; precision@k; Brier score after calibration.
-- **Calibration:** isotonic or sigmoid (`CalibratedClassifierCV`) inside CV.
-- **Explanation:** permutation importance on held-out folds; partial
-  dependence plots for the top features (in the notebook).
-- **Independent check:** MTP junctions that are *not* in the black-spot
-  list are left out of training. Report the percentile the model gives them.
-- Pick the best model by mean out-of-fold PR-AUC, then refit it on all data.
-  Save `ml-service/mmr_model.pkl` and `mmr_model_meta.json` (features, the
-  metrics above with ± std, importances, base rate, data versions).
+| Round | What changed | Model | ROC-AUC | PR-AUC | Top-10% recall | Outcome |
+|---|---|---|---|---|---|---|
+| 1 | First honest pass: OSM road features, black-spot labels, nested spatial cross-validation. | logreg | 0.953 | 0.183 | 86% | kept, then improved on |
+| 2 | Cells next to a black spot left out of fitting (their coordinates are approximate), but still scored as negatives. | logreg | 0.953 | 0.173 | 85% | not kept: PR-AUC 0.173, below round 1's 0.183 |
+| 3 | Wider regularisation grid for logistic regression (C 0.002 to 0.5): round 1's best value sat at the edge of its grid. | logreg | 0.955 | 0.177 | 83% | not kept: PR-AUC 0.177, below round 1's 0.183; the best C hit the new grid's edge again |
+| 4 | 13 more OSM features: building density, ramps and slip roads, distance to the nearest signal, crossing and bus stop, and 5 x 5-cell neighbourhood sums (37 to 50 features). | logreg | 0.956 | 0.180 | 84% | not kept: PR-AUC 0.180, no gain over round 1's 0.183 (the features are kept for round 5) |
+| 5 | No death-count sample weights (every black spot counts the same), on the 50-feature set. This is the served model. | logreg | 0.957 | 0.188 | 85% | **served** |
+| 6 | Pairwise feature interactions (e.g. junctions x bus stops) on the log-scaled features, strongly regularised. | logreg_inter | 0.949 | 0.193 | 85% | not kept: PR-AUC +0.006 is within the noise between block offsets, and it is less robust on unseen police units (leave-one-unit-out ROC-AUC 0.893 vs 0.945); logistic regression without interactions is simpler and kept |
 
-**Output.** `hotspot_prob` (calibrated) and `risk_score` = the cell's
-percentile among all MMR road cells (0–100), so the map uses the full range.
-Black-spot cells were training positives, so they score high on this part
-by construction; cards say so.
+How to read this honestly: PR-AUC is low in absolute terms because only 0.74%
+of cells are labelled, but it is many times the base rate; the main-roads
+test shows the signal isn't just road class; and the black-spot list itself
+is incomplete (precision at k is capped by unlisted dangerous places).
+Logistic regression beats the tree models: with 101 positives the extra
+flexibility overfits. Its best regularisation sat at the edge of the grid in
+two rounds, i.e. the signal is diffuse over many correlated features.
 
-**Per-cell reasons.** Features where the cell is in the top 20% of MMR,
-ranked by global permutation importance ("4 major junctions", "8-lane
-arterial", "3 bus stops"). SHAP is an optional later upgrade.
+**Output.** `hotspot_prob` (calibrated) and `risk_score` = its percentile among
+all MMR road cells (0–100, from the saved quantiles), so the map uses the
+full range. Black-spot cells were training positives, so they score high by
+construction; the cards say so.
+
+**Per-cell reasons** (`server/services/mmr/score.js`). The features where the
+cell is in the top 20% of MMR (or the bottom 20% for "distance to" features),
+taken in order of the model's permutation importance, one per idea, as plain
+phrases ("29 main-road junctions in this 500 m stretch"). They share the
+model part's points in proportion to importance.
+
+**Serving.** FastAPI loads `mmr_model.pkl` and `mmr_model_meta.json` if
+present (the statewide view works without them). `POST /predict/mmr/batch`
+takes `{features, rows}`, checks the feature list against the meta, and
+returns `hotspot_prob[]` and `risk_score[]`. Express reads `/mmr/meta` and
+sends exactly the model's columns of `cells.json`.
 
 ## 14. MMR accident score — composite
 
@@ -501,84 +567,114 @@ accident_risk = 0.40·model + 0.25·weather + 0.15·traffic + 0.20·time
 
 | Part | Source | Scoring |
 |---|---|---|
-| model | FastAPI `/predict/mmr` (§13) | cell `risk_score` (percentile) |
-| weather | Open-Meteo, live | as §4 weather **minus the night/twilight points**, which move to `time` (no double count) |
-| traffic | TomTom, live | as §4. Only fetched on tap / card open; dropped (weight redistributed) on the surface |
-| time | real MMR crash distributions (§17) | `hourRel = share(hour)×24`, `monthRel = share(month)×12`; `time = clamp((0.7·hourRel + 0.3·monthRel − 0.5)/1.5)×100`. Constants are *provisional*; weekday/weekend split if the data has it |
+| model | FastAPI `/predict/mmr` (§13) | the cell's `risk_score` (percentile) |
+| weather | Open-Meteo, live | as §4 weather **without** the night / twilight points (they are in `time`) |
+| traffic | TomTom, live | as §4. Fetched only on tap / card open; absent on the surface |
+| time | Mumbai crash record (`insights.json` → `scoreFactors`) | `time = clamp((0.7·hourRel + 0.3·monthRel − 0.5)/1.5)×100` |
 
-- Same factor/reason format, missing-part redistribution and bands as §4.
-- **No history part** in MMR: black spots are the model's labels, so they
-  can't also be an input (leakage). They're shown on cards only.
-- Weights were the user's choice (model-led), recorded 2026-10-20.
+- `hourRel` = deaths in that hour ÷ the mean hour, from the 1,559 Mumbai road
+  deaths in the 2019–21 and 2023 hour × weekday tables, weekday and weekend
+  separately, smoothed with a 3-hour circular moving average. `monthRel` =
+  fatal crashes in that month ÷ the mean month, from 2022–23 (2021 left out:
+  the report ties its April dip to COVID restrictions). Both are 1.0 for an
+  average hour or month. The month factor is weak (the report finds no clear
+  seasonality).
+- Same factor / reason format and bands as §4.
+- **Missing parts:** if weather or traffic is unavailable it is dropped and
+  its weight shared over the others (weather is not a model input here, so
+  unlike v1 it doesn't blank the score). With neither model nor weather a
+  cell has no score. The snapshot carries `weatherAvailable`, and the UI shows
+  a notice when the weather feed is down.
+- **No history part:** black spots are the model's labels, so they can't also
+  be an input (leakage). They are shown on cards only.
+- Weights were the user's choice (model-led). They are not calibrated
+  against outcomes.
 
 ## 15. Tap anywhere in MMR
 
-Same flow as §4c (TomTom snap → Nominatim → elevation → weather). Then:
-snapped point → its cell (or the nearest road cell) → features →
-`/predict/mmr` → §14 composite. The card adds the nearest black spot
-within 1 km (name, deaths 2021–23) and the cell's top feature reasons.
-Hill roads get the §5 landslide score as in v1. Points outside MMR in the
-MMR view return 400. In the statewide view the v1 probe is unchanged.
+`GET /api/probe?lat&lng&region=mmr` reuses the §4c flow (TomTom snap →
+Nominatim → SRTM terrain along ±1.5 km), then: weather from the MMR weather
+grid (no extra Open-Meteo call) → the road cell under the snapped point (or
+the nearest road cell) → its features → `/predict/mmr` → the §14 composite.
+The response adds the cell's area and police unit and the nearest official
+black spot within 1 km. Points outside MMR return a 400 telling the user to
+switch to the Maharashtra view. Hill roads (terrain gradient ≥ 4% or relief ≥
+120 m) also get the §5 landslide score. Results are cached 5 minutes per
+~100 m, and taps are limited to 40 per 10 minutes per visitor.
 
 ## 16. MMR areas
 
-- **Units:** BMC's 24 wards; Thane, Kalyan-Dombivli, Navi Mumbai,
-  Mira-Bhayandar, Vasai-Virar, Bhiwandi-Nizampur, Ulhasnagar and Panvel
-  corporations; councils and rural parts grouped to ~35 areas.
-- **Boundary sources (to confirm):** BMC ward GeoJSON (OpenCity / BMC open
-  data); OSM administrative boundaries for the other local bodies;
-  taluka polygons for the rural rest. All clipped to `mmr.geo.json` →
-  `areas.geo.json`.
-- **Stats per area:** mean and p90 model `risk_score` over its road cells;
-  black spots + their crashes and deaths (2021–23); its **police unit's**
-  2022 crashes and deaths (`mh_crashes_2022.csv`), labelled unit-level.
-  Mapping: BMC wards → MUMBAI CITY; Thane / KDMC / Bhiwandi / Ulhasnagar /
-  Ambernath / Badlapur → THANE CITY; Navi Mumbai / Panvel / Uran → NAVI
-  MUMBAI; Mira-Bhayandar / Vasai-Virar → MBVV; rest by taluka → THANE (R) /
-  PALGHAR / RAIGAD. Final table in the build script.
-- Choropleth on mean model risk. No per-ward death counts exist publicly,
-  so none are shown.
+**46 areas** (`build_areas.py`): 24 BMC wards (OSM admin level 10), 10 urban
+bodies (level 8), and 12 rest-of-taluka areas (taluka minus the urban
+bodies, kept if ≥ 4 km²), clipped to the border and simplified (~60 m). Each
+carries its police unit's official 2022 crashes, deaths, grievous and minor
+injuries (`mh_crashes_2022.csv`), labelled as unit-level. The server adds the
+mean and 90th-percentile model `risk_score` over the area's road cells and
+the mean live score. The choropleth uses the mean model risk; no per-area
+death counts are shown because none exist publicly.
 
 ## 17. Why-panel data (`insights.json`)
 
-Hand-transcribed from the reports in `PRD.md` §6, one record per figure:
-
-```json
-{"id": "mumbai_deaths_2023", "value": 374, "unit": "deaths", "year": 2023,
- "area": "Mumbai (MTP)", "source": {"title": "Mumbai Road Safety Report 2023",
- "org": "Mumbai Traffic Police / Bloomberg Philanthropies", "url": "…", "page": 0}}
-```
-
-- Sections follow `PRD.md` §8: trend · who · when · where · causes · major
-  crashes · what the model learned (the last read from `mmr_model_meta.json`).
-- The build script checks transcribed tables against printed totals (as
-  `build_districts.py` does) and lists gaps explicitly. Gaps are shown in
-  the UI as "not published".
-- The hour and month distributions here also drive §14 `time`.
+Built by `build_insights.py` from the reports (§12), one block per section of
+`PRD.md` §8, each with `source` and `page`. The script asserts totals (trend
+checks against the report text, road users vs deaths, months vs fatal crashes,
+hour × weekday rows vs totals, corridor deaths + serious injuries = total,
+the impacting-vehicle table's total = 374). Case studies carry their sources
+and are located by Nominatim name search or by an official black spot. `gaps`
+lists what the data can't tell us and is shown at the bottom of the panel.
+`GET /api/mmr/insights` returns it together with the model's evaluation.
 
 ## 18. Frontend (v2)
 
-- **Region toggle** in the toolbar: **MMR** (default) | **Maharashtra**.
-  Deep link `?region=state`; every v1 link keeps working under it.
-- **MMR modes:** Live (surface + black-spot pins + tap-to-score) · Areas
-  (choropleth + ranked list + area card) · **Why** (insights panel: right
-  drawer on desktop, bottom sheet on mobile, with charts).
-- **Surface:** cells drawn directly as ~500 m squares on the canvas (no
-  IDW needed at this resolution), clipped to the MMR border. Calm cells fade
-  as in v1, and heatmap view shows the full surface.
-- **Black-spot pins:** clustered, sized by deaths 2021–23. The card shows
-  yearly crashes and deaths, the road and chainage, and the live composite.
-- Map fits MMR bounds; the Stadia tiles are unchanged.
-- Statewide view: v1 UI plus a Highways toggle (§4d).
+- **Region toggle** in the toolbar: **MMR** (default) | **Maharashtra**
+  (`?region=state`; every v1 link works under it). Two apps behind one
+  switch: `MmrApp.jsx` and `StateApp.jsx` (the v1 App, with the highways
+  layer).
+- **MMR views:** Live (cell surface, clustered black-spot pins, tap to score) ·
+  Areas (choropleth, ranked list, area card) · Why (the panel: a left column
+  on desktop, the bottom sheet on a phone). Landslide mode and the heatmap
+  view are as in v1. Selecting a pin or area flies the map there and
+  places the card clear of the panels.
+- **Surface:** each cell is drawn as its own ~500 m square on a canvas
+  (`renderCells` in `lib/surface.js`), clipped to the border. Calm cells fade
+  in the map view; the heatmap view shows everything.
+- **Charts** (`components/charts.jsx`): hand-rolled SVG (no library): thin
+  marks, a 4 px rounded bar end, 2 px lines, hover tooltips, a legend for two or
+  more series, end labels that step aside rather than collide, text in text
+  colours. The four series colours (`--series-1…4` in `index.css`) are the
+  validated reference palette, checked in light and dark.
+- **Phones:** the toolbar stacks into two rows; the bottom sheet carries the
+  rail, the card details and the why-panel.
 
 ## 19. MMR refresh & quotas
 
-- **Weather:** a ~0.05° (~5 km) weather point grid over MMR (~150–250
-  points, *provisional*), one batched Open-Meteo call, cached 10 min. Each
-  cell uses its nearest weather point (Open-Meteo is no sharper than this).
-- **Model:** `/predict/mmr/batch` over all road cells at startup and on
-  refresh (served live, never baked into JS).
-- **TomTom:** only on tap or card open, cached 5 min. It is never called
-  per refresh (143 spots × refreshes would blow the 2,500/day free quota).
-- **Mongo:** one snapshot per black spot per refresh (trend view);
-  the surface is kept in memory like the v1 grid.
+- **Weather:** one batched Open-Meteo call for **75** points on a 0.1° grid
+  inside (or within half a step of) the border, cached 10 minutes. Each road
+  cell and black spot uses its nearest point. A failed fetch keeps the last
+  good data; if there never was any, scores run without weather (§14).
+- **Model:** `/predict/mmr/batch` over all 13,642 cells on each refresh.
+- **TomTom:** only on tap or when a black-spot card opens, cached 5 minutes.
+- **Mongo:** one `MmrSnapshot` per black spot per refresh (for the trend line
+  on its card); the surface is kept in memory.
+- `POST /api/mmr/refresh` recomputes at most once a minute; a refresh takes a
+  few seconds.
+
+## 20. Approximations and known gaps
+
+Stated in the UI or the docs where they matter:
+- No crash-level data: the model learns from official black-spot and junction
+  lists (incomplete: unlisted places are treated as negatives).
+- 10 of 115 MMR black spots are at police-station coordinates (never labels,
+  drawn dim); the other coordinates are good to a few hundred metres.
+- Thane City's black-spot totals cover 2021–22 only.
+- 7 non-MMR black-spot rows were lost at PDF page breaks (highways layer
+  only); NH48 and NH53 etc. are clipped to Maharashtra.
+- The border omits the Murbad / Shahapur / Wada parts of MMRDA's region.
+- Time-of-day and month factors are Mumbai-only and the season effect is
+  weak; the 2022 hour table mixes deaths and injuries so it is left out; the
+  2024 report was not available.
+- Mumbai's per-ward crash data is not public: areas are shaded by the model.
+- SRTM at 90 m with a 550 m cell gives a coarse slope: the landslide glow
+  marks 2,234 cells at ≥ 8% and is an estimate.
+- Open-Meteo's free tier can rate-limit; the app degrades as described in §14.
+- The live-part point values and all weights are illustrative defaults.

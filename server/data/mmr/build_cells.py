@@ -81,12 +81,22 @@ FEATURE_DESC = {
     "landuse_commercial": "Share of the cell that is commercial / retail land",
     "landuse_industrial": "Share of the cell that is industrial land",
     "road_m": "Total road length (m)",
+    "buildings": "Mapped buildings (an activity / population proxy)",
+    "link_m": "Ramp / slip-road length (m): interchanges and flyover ramps",
+    "signal_km": "Distance to the nearest traffic signal (km)",
+    "crossing_km": "Distance to the nearest marked pedestrian crossing (km)",
+    "bus_stop_km": "Distance to the nearest bus stop (km)",
 }
 NEIGHBOUR_SUMS = ["junctions", "arterial_junctions", "signals", "crossings", "bus_stops", "shops",
-                  "schools_hospitals", "len_motorway", "len_trunk", "len_primary", "len_secondary", "road_m"]
-FEATURES = list(FEATURE_DESC) + [f"{k}_n" for k in NEIGHBOUR_SUMS]
+                  "schools_hospitals", "len_motorway", "len_trunk", "len_primary", "len_secondary", "road_m",
+                  "buildings", "link_m"]
+# 5 x 5 cells (~2.7 km): how urban / busy the wider neighbourhood is.
+WIDE_SUMS = ["arterial_junctions", "bus_stops", "shops", "buildings", "signals", "len_primary"]
+FEATURES = list(FEATURE_DESC) + [f"{k}_n" for k in NEIGHBOUR_SUMS] + [f"{k}_w" for k in WIDE_SUMS]
 for k in NEIGHBOUR_SUMS:
     FEATURE_DESC[f"{k}_n"] = FEATURE_DESC[k] + ", this cell and its 8 neighbours"
+for k in WIDE_SUMS:
+    FEATURE_DESC[f"{k}_w"] = FEATURE_DESC[k] + ", within ~1.4 km (5 x 5 cells)"
 
 
 def metres(a, b):
@@ -126,9 +136,10 @@ class Grid:
         r, c = divmod(cid, self.nc)
         return self.lng0 + (c + 0.5) * CELL_DEG, self.lat0 + (r + 0.5) * CELL_DEG
 
-    def neighbours(self, cid):
+    def neighbours(self, cid, radius=1):
         r, c = divmod(cid, self.nc)
-        return [(r + dr) * self.nc + (c + dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1)]
+        rng = range(-radius, radius + 1)
+        return [(r + dr) * self.nc + (c + dc) for dr in rng for dc in rng]
 
 
 def elevations(points, cache_path):
@@ -206,6 +217,8 @@ def main():
                 c = acc[cid]
                 c[f"len_{g}"] += L
                 c["road_m"] += L
+                if tags["highway"].endswith("_link"):
+                    c["link_m"] += L
                 c["speed_x_len"] += speed * L
                 c["lanes_max"] = max(c["lanes_max"], lanes)
                 c["top_class"] = max(c["top_class"], RANK[g])
@@ -253,6 +266,7 @@ def main():
         X["speed_mean"][i] = c["speed_x_len"] / c["road_m"]
         X["divided_share"][i] = c["oneway_major_m"] / c["major_m"] if c["major_m"] else 0
         X["bridge_m"][i] = c["bridge_m"]
+        X["link_m"][i] = c["link_m"]
         X["curvature"][i] = min(c["turn_deg"] / (c["major_m"] / 1000), 2000) if c["major_m"] > 100 else 0
         X["junctions"][i] = c["junctions"]
         X["arterial_junctions"][i] = c["arterial_junctions"]
@@ -260,10 +274,13 @@ def main():
     # ---------- points ----------
     pts = json.loads((RAW / "osm" / "mmr_points.json").read_text())
     stations = []
+    near_pts = defaultdict(list)  # for "distance to the nearest …" features
     for lng, lat, kind in pts:
         if kind == "station":
             stations.append((lng, lat))
             continue
+        if kind in ("signals", "crossing", "bus_stop"):
+            near_pts[kind].append((lng, lat))
         i = index.get(grid.cid(lng, lat))
         if i is None:
             continue
@@ -282,6 +299,12 @@ def main():
 
     X["station_km"] = nearest_km(stations)
     X["trunk_km"] = nearest_km(trunk_pts)
+    for feat, kind in (("signal_km", "signals"), ("crossing_km", "crossing"), ("bus_stop_km", "bus_stop")):
+        X[feat] = nearest_km(near_pts[kind])
+    for lng, lat in json.loads((RAW / "osm" / "mmr_buildings.json").read_text()):
+        i = index.get(grid.cid(lng, lat))
+        if i is not None:
+            X["buildings"][i] += 1
     print(f"stations: {len(stations)}, motorway/trunk sample points: {len(trunk_pts):,}")
 
     # ---------- land use ----------
@@ -334,6 +357,12 @@ def main():
         for cid, i in index.items():
             out[i] = sum(base[index[nb]] for nb in grid.neighbours(cid) if nb in index)
         X[f"{k}_n"] = out
+    for k in WIDE_SUMS:
+        base = X[k]
+        out = np.zeros(n)
+        for cid, i in index.items():
+            out[i] = sum(base[index[nb]] for nb in grid.neighbours(cid, 2) if nb in index)
+        X[f"{k}_w"] = out
 
     # ---------- areas ----------
     area_of = []
