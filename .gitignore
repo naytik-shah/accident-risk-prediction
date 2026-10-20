@@ -6,7 +6,9 @@ __pycache__/
 .ipynb_checkpoints/
 # Large downloaded/derived MMR build inputs (re-create with the scripts in server/data/mmr/)
 server/data/mmr/raw/osm/*.pbf
-server/data/mmr/raw/osm/mmr_*.json
+server/data/mmr/raw/osm/mmr_roads.json
+server/data/mmr/raw/osm/mmr_points.json
+server/data/mmr/raw/osm/mmr_landuse.json
 server/data/mmr/raw/osm/state_highways.json
 server/data/mmr/raw/reports/*.pdf
 server/data/mmr/raw/*.log
