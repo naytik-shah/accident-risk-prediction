@@ -139,6 +139,7 @@ function When({ d }) {
       <Block title={`Road deaths by hour of day, Mumbai (n = ${n(w.n)})`} src={<Src data={d} refs={w.source} />}>
         <Lines
           x={w.hours.map((_, h) => (h % 3 === 0 ? String(h) : ''))}
+          tipLabels={w.hours.map((_, h) => `${HOUR(h)}–${HOUR((h + 1) % 24)}`)}
           series={[
             { label: 'Weekdays (avg per weekday)', values: w.weekday.map((v) => Math.round((v / 5) * 10) / 10) },
             { label: 'Weekends (avg per weekend day)', values: w.weekend.map((v) => Math.round((v / 2) * 10) / 10) },
@@ -347,6 +348,7 @@ function Model({ d }) {
         <Lines
           x={m.lift.map((l) => ([10, 20, 50, 100].includes(l.cells_pct) ? `${l.cells_pct}%` : ''))}
           xPos={m.lift.map((l) => l.cells_pct)}
+          tipLabels={m.lift.map((l) => `riskiest ${l.cells_pct}% of road checked`)}
           series={[{ label: 'Model', values: m.lift.map((l) => Math.round(l.blackspots_pct)) }, { label: 'Random guess', values: m.lift.map((l) => l.cells_pct) }]}
           yMax={100}
           unit="% of black spots"

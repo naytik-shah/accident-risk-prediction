@@ -42,6 +42,7 @@ const nearestPoint = (lat, lng) => {
 const CELL_WEATHER = CELLS.map((c) => nearestPoint(c.lat, c.lng));
 
 let weatherCache = { at: 0, data: null };
+let weatherFailedAt = 0; // after a failed fetch, wait a minute before asking Open-Meteo again (it may be rate-limiting us)
 let preds = null; // { hotspot_prob[], risk_score[] } aligned with CELLS
 let meta = null;
 let latest = null;
@@ -50,13 +51,17 @@ let inFlight = null;
 export const mmrModelMeta = () => meta;
 export const latestMmr = () => latest;
 
+const WEATHER_RETRY_MS = 60 * 1000;
+const noWeather = () => WEATHER_POINTS.map(() => ({ error: 'weather feed unavailable' }));
+
 async function weatherNow() {
-  if (!weatherCache.data || Date.now() - weatherCache.at > WEATHER_TTL_MS) {
+  const stale = !weatherCache.data || Date.now() - weatherCache.at > WEATHER_TTL_MS;
+  if (stale && Date.now() - weatherFailedAt > WEATHER_RETRY_MS) {
     const data = await fetchWeatherForAll(WEATHER_POINTS);
     if (data.some((w) => !w.error)) weatherCache = { at: Date.now(), data };
-    else if (!weatherCache.data) return data;
+    else weatherFailedAt = Date.now();
   }
-  return weatherCache.data;
+  return weatherCache.data ?? noWeather(); // last good data if there is any (even if stale), else "no weather"
 }
 
 export const weatherAt = async (lat, lng) => (await weatherNow())[nearestPoint(lat, lng)];

@@ -528,9 +528,9 @@ Training rounds (the full history is kept in `mmr_model_meta.json` and shown in 
 | Round | What changed | Model | ROC-AUC | PR-AUC | Top-10% recall | Outcome |
 |---|---|---|---|---|---|---|
 | 1 | First honest pass: OSM road features, black-spot labels, nested spatial cross-validation. | logreg | 0.953 | 0.183 | 86% | kept, then improved on |
-| 2 | Cells next to a black spot left out of fitting (their coordinates are approximate), but still scored as negatives. | logreg | 0.953 | 0.173 | 85% | not kept: PR-AUC 0.173, below round 1's 0.183 |
-| 3 | Wider regularisation grid for logistic regression (C 0.002 to 0.5): round 1's best value sat at the edge of its grid. | logreg | 0.955 | 0.177 | 83% | not kept: PR-AUC 0.177, below round 1's 0.183; the best C hit the new grid's edge again |
-| 4 | 13 more OSM features: building density, ramps and slip roads, distance to the nearest signal, crossing and bus stop, and 5 x 5-cell neighbourhood sums (37 to 50 features). | logreg | 0.956 | 0.180 | 84% | not kept: PR-AUC 0.180, no gain over round 1's 0.183 (the features are kept for round 5) |
+| 2 | Cells next to a black spot left out of fitting (their coordinates are approximate), but still scored as negatives. | logreg | 0.953 | 0.173 | 85% | not kept: below round 1's 0.183 |
+| 3 | Wider regularisation grid for logistic regression (C 0.002 to 0.5): round 1's best value sat at the edge of its grid. | logreg | 0.955 | 0.177 | 83% | not kept: below round 1's 0.183; the best C hit the new grid's edge again |
+| 4 | 13 more OSM features: building density, ramps and slip roads, distance to the nearest signal, crossing and bus stop, and 5 x 5-cell neighbourhood sums (37 to 50 features). | logreg | 0.956 | 0.180 | 84% | not kept: no gain over round 1's 0.183 (the features are kept for round 5) |
 | 5 | No death-count sample weights (every black spot counts the same), on the 50-feature set. This is the served model. | logreg | 0.957 | 0.188 | 85% | **served** |
 | 6 | Pairwise feature interactions (e.g. junctions x bus stops) on the log-scaled features, strongly regularised. | logreg_inter | 0.949 | 0.193 | 85% | not kept: PR-AUC +0.006 is within the noise between block offsets, and it is less robust on unseen police units (leave-one-unit-out ROC-AUC 0.893 vs 0.945); logistic regression without interactions is simpler and kept |
 
@@ -651,11 +651,12 @@ lists what the data can't tell us and is shown at the bottom of the panel.
 - **Weather:** one batched Open-Meteo call for **75** points on a 0.1° grid
   inside (or within half a step of) the border, cached 10 minutes. Each road
   cell and black spot uses its nearest point. A failed fetch keeps the last
-  good data; if there never was any, scores run without weather (§14).
+  good data and is not retried for a minute (Open-Meteo's free tier can
+  rate-limit); if there never was any, scores run without weather (§14).
 - **Model:** `/predict/mmr/batch` over all 13,642 cells on each refresh.
 - **TomTom:** only on tap or when a black-spot card opens, cached 5 minutes.
 - **Mongo:** one `MmrSnapshot` per black spot per refresh (for the trend line
-  on its card); the surface is kept in memory.
+  on its card, expiring after 30 days); the surface is kept in memory.
 - `POST /api/mmr/refresh` recomputes at most once a minute; a refresh takes a
   few seconds.
 

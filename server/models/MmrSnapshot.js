@@ -6,7 +6,7 @@ const { Mixed } = mongoose.Schema.Types;
 // Kept apart from RiskSnapshot so the statewide view's data is untouched.
 const mmrSnapshotSchema = new mongoose.Schema({
   slug: { type: String, required: true }, // "bs-<black spot id>"
-  createdAt: { type: Date, default: Date.now },
+  createdAt: { type: Date, default: Date.now, expires: '30d' }, // trends only need recent history
   status: { type: String, default: 'ok' },
   riskScore: { type: Number, default: null },
   landslideScore: { type: Number, default: null },

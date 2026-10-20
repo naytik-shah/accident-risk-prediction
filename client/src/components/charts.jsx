@@ -129,7 +129,7 @@ export function HBars({ rows, unit = '', max: forcedMax, color = 'var(--series-1
 }
 
 /** Multi-series line chart with a crosshair tooltip and end labels. */
-export function Lines({ x, xPos, series, height = 130, unit = '', yMax }) {
+export function Lines({ x, xPos, tipLabels, series, height = 130, unit = '', yMax }) {
   const [hover, setHover] = useState(null);
   const gid = useId();
   const W = 320;
@@ -195,7 +195,7 @@ export function Lines({ x, xPos, series, height = 130, unit = '', yMax }) {
       </svg>
       {hover != null && (
         <Tip pct={(px(hover) / W) * 100} y={pad.t + 4}>
-          <div className="t2 mb-0.5">{x[hover]}</div>
+          <div className="t2 mb-0.5">{(tipLabels ?? x)[hover]}</div>
           {series.map((s, si) => (
             <div key={s.label} className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full" style={{ background: s.color ?? SERIES[si] }} />

@@ -52,7 +52,8 @@ router.get('/risk', wrap(async (req, res) => {
 // Recompute live — at most once a minute (Open-Meteo and the model service are shared).
 let last = 0;
 router.post('/refresh', wrap(async (req, res) => {
-  if (Date.now() - last > 60 * 1000 || !latestMmr()) {
+  // The throttle doesn't apply while the last state has no model (e.g. the model service was still starting).
+  if (Date.now() - last > 60 * 1000 || !latestMmr() || !latestMmr().modelAvailable) {
     last = Date.now();
     await refreshMmr().catch((err) => {
       last = 0;
