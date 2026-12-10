@@ -59,17 +59,17 @@ export default function ReportCard({ report: r, user, onVote, onRemove, onClose,
         </button>
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-1.5">
+      <div className="mt-3 flex flex-wrap gap-1.5">
         <Chip icon="refresh">{now - r.createdAt < 60000 ? 'Just now' : `${mins(now - r.createdAt)} ago`}</Chip>
         <Chip icon={r.gpsVerified ? 'nav' : 'tap'}>{r.gpsVerified ? 'GPS-verified' : 'Placed on map'}</Chip>
         <Chip icon="check">
-          <span className="mono">{r.still}</span> still · <span className="mono">{r.gone}</span> gone
+          <span className="mono">{r.still}</span> confirmed
         </Chip>
       </div>
 
       {r.note && <p className="mt-3 text-[13px] leading-snug">“{r.note}”</p>}
       <p className="t2 mt-2 text-[12px] leading-snug">
-        Reported by a user, not checked by the police. Trust <span className="mono text-[var(--text)]">{Math.round(r.trust * 100)}%</span>; it fades out in{' '}
+        Reported by a user{r.gpsVerified ? ' standing there' : ''}, not checked by the police. {r.gone ? `${r.gone} said it's gone. ` : ''} Trust <span className="mono text-[var(--text)]">{Math.round(r.trust * 100)}%</span>; it fades out in{' '}
         {mins(r.expiresAt - now)}.{r.mine ? ' This is your report.' : ''}
       </p>
 

@@ -522,28 +522,26 @@ export default function MmrApp({ region, setRegion }) {
           setHeatOnly={setHeatOnly}
           compact={!desktop}
           leading={<RegionToggle region={region} setRegion={setRegion} compact={!desktop} />}
-          extra={
-            desktop ? (
-              <>
-                <div className="mx-0.5 h-5 w-px bg-[var(--line-2)]" />
-                <button
-                  type="button"
-                  onClick={openReport}
-                  className="flex h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition hover:bg-[var(--card-2)] active:scale-95"
-                >
-                  <Icon name="megaphone" size={15} stroke={2} />
-                  Report
-                </button>
-                <IconButton onClick={openAccount} label={auth.user ? `Account: ${auth.user.name}` : 'Log in'} active={trip.sharing}>
-                  <Icon name={trip.sharing ? 'nav' : 'user'} size={16} stroke={2} />
-                </IconButton>
-              </>
-            ) : null
-          }
         />
       </div>
 
-      {/* v3 on a phone: Report and account float under the toolbar (the toolbar itself is unchanged). */}
+      {/* v3: Report and account sit in their own small card under the toolbar, so the toolbar itself
+          (and the rail it would otherwise cover at 1280 px) stays exactly as it was. */}
+      {desktop && !heatOnly && !showDrawer && (
+        <div className="card absolute top-[76px] right-4 z-[600] flex items-center gap-0.5 rounded-full p-1.5">
+          <button
+            type="button"
+            onClick={openReport}
+            className="flex h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition hover:bg-[var(--card-2)] active:scale-95"
+          >
+            <Icon name="megaphone" size={15} stroke={2} />
+            Report
+          </button>
+          <IconButton onClick={openAccount} label={auth.user ? `Account: ${auth.user.name}` : 'Log in'} active={trip.sharing}>
+            <Icon name={trip.sharing ? 'nav' : 'user'} size={16} stroke={2} />
+          </IconButton>
+        </div>
+      )}
       {!desktop && !heatOnly && !sheetExpanded && !popup && (
         <div className="card absolute top-[112px] right-3 z-[600] flex flex-col gap-0.5 rounded-full p-1">
           <IconButton onClick={openReport} label="Send a live report">
