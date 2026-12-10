@@ -115,6 +115,18 @@ const PATHS = {
     </>
   ),
   layers: <path d="M12 3 2.5 8 12 13l9.5-5zM2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5" />,
+  // v3 (accounts, live reports, trip sharing)
+  user: (
+    <>
+      <circle cx="12" cy="8" r="3.8" />
+      <path d="M4.5 20.5c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7" />,
+  logout: <path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 8l-4 4 4 4M6 12h10" />,
+  nav: <path d="M12 2.5 19.5 21 12 17l-7.5 4z" />,
+  megaphone: <path d="M4 10v4h3l8 4.5V5.5L7 10H4zM18 9.5a3.5 3.5 0 0 1 0 5M7.5 14.5 9 20h2.5l-1-5" />,
 };
 
 export default function Icon({ name, size = 18, stroke = 1.8, className = '', style }) {

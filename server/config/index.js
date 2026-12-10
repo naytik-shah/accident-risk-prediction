@@ -10,6 +10,10 @@ export const config = {
   })(),
   tomtomKey: process.env.TOMTOM_API_KEY || '',
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  // v3 accounts (TRD §21). Without JWT_SECRET a random one is used, so logins reset on restart.
+  jwtSecret: process.env.JWT_SECRET || '',
+  // Accounts whose email is listed here can remove any report and run the simulated trip.
+  adminEmails: (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
   // External calls should never hang a refresh cycle.
   httpTimeoutMs: 8000,
 };

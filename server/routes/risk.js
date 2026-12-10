@@ -8,6 +8,7 @@ import { BOUNDARY, latestGrid } from '../services/grid.js';
 import { DISTRICTS } from '../services/districts.js';
 import { probe, ProbeError } from '../services/probe.js';
 import { HIGHWAYS, latestHighways } from '../services/highways.js';
+import { rateLimiter } from '../middleware/rateLimit.js';
 
 const router = Router();
 
@@ -74,24 +75,14 @@ router.get('/highways', (req, res) => {
 });
 
 // Each probe costs one TomTom call: cap it per visitor (40 taps / 10 min).
-const PROBE_LIMIT = 40;
-const PROBE_WINDOW_MS = 10 * 60 * 1000;
-const probeHits = new Map();
-function probeAllowed(ip) {
-  const now = Date.now();
-  const hits = (probeHits.get(ip) ?? []).filter((t) => now - t < PROBE_WINDOW_MS);
-  if (hits.length >= PROBE_LIMIT) return false;
-  hits.push(now);
-  probeHits.set(ip, hits);
-  if (probeHits.size > 5000) probeHits.delete(probeHits.keys().next().value);
-  return true;
-}
+const probeLimit = rateLimiter({
+  limit: 40,
+  windowMs: 10 * 60 * 1000,
+  message: 'Too many taps — please wait a few minutes and try again.',
+});
 
 // Tap-anywhere: score any point in Maharashtra on demand (not stored).
-router.get('/probe', async (req, res, next) => {
-  if (!probeAllowed(req.ip)) {
-    return res.status(429).json({ error: 'Too many taps — please wait a few minutes and try again.' });
-  }
+router.get('/probe', probeLimit, async (req, res, next) => {
   try {
     const region = req.query.region === 'mmr' ? 'mmr' : 'state';
     res.json(await probe(Number(req.query.lat), Number(req.query.lng), { region }));

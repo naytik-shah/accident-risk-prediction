@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -7,12 +8,17 @@ import { config } from './config/index.js';
 import { seedLocations } from './db.js';
 import riskRoutes from './routes/risk.js';
 import mmrRoutes from './routes/mmr.js';
+import authRoutes from './routes/auth.js';
+import { optionalUser } from './middleware/auth.js';
 import { wakeModelService } from './services/model.js';
 
 const app = express();
 app.set('trust proxy', 1); // behind Render's proxy: real client IPs for rate limiting
-app.use(cors({ origin: config.clientOrigin }));
+app.use(cors({ origin: config.clientOrigin, credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
+app.use(optionalUser); // v3: req.user when logged in (viewing never needs it)
+app.use('/api/auth', authRoutes);
 app.use('/api/mmr', mmrRoutes);
 app.use('/api', riskRoutes);
 

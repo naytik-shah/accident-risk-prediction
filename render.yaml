@@ -29,3 +29,7 @@ services:
         sync: false
       - key: ML_SERVICE_URL # public URL of maharashtra-risk-ml, e.g. https://maharashtra-risk-ml.onrender.com
         sync: false
+      - key: JWT_SECRET # v3: long random string that signs login sessions
+        generateValue: true
+      - key: ADMIN_EMAILS # v3: comma-separated admin emails
+        sync: false
