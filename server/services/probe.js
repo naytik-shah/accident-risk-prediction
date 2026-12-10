@@ -169,7 +169,14 @@ export async function probe(lat, lng, { region = 'state' } = {}) {
 
   const key = `${region}:${lat.toFixed(3)},${lng.toFixed(3)}`;
   const hit = resultCache.get(key);
-  if (hit && Date.now() - hit.at < RESULT_TTL) return hit.result;
+  if (hit && Date.now() - hit.at < RESULT_TTL) {
+    // v3: MMR live reports and trip speeds change faster than the 5-min cache, so re-score from the
+    // cached inputs (no new TomTom / weather calls).
+    if (region !== 'mmr') return hit.result;
+    const snapshot = await scoreMmrProbe(hit.result.location, hit.weather, hit.traffic);
+    snapshot.createdAt = new Date();
+    return { location: hit.result.location, snapshot };
+  }
 
   const traffic = await fetchTraffic({ lat, lng }, { geometry: true });
 
@@ -240,7 +247,7 @@ export async function probe(lat, lng, { region = 'state' } = {}) {
   const snapshot = region === 'mmr' ? await scoreMmrProbe(location, weather, liveTraffic) : await scorePlace(location, weather, liveTraffic);
   snapshot.createdAt = new Date();
   const result = { location, snapshot };
-  resultCache.set(key, { at: Date.now(), result });
+  resultCache.set(key, { at: Date.now(), result, weather, traffic: liveTraffic });
   if (resultCache.size > 500) resultCache.delete(resultCache.keys().next().value);
   return result;
 }

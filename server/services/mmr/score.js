@@ -3,7 +3,10 @@ import { FEATURE_STATS, INSIGHTS, featureValue } from './data.js';
 
 // MMR accident score (TRD §14): model 40 · weather 25 · traffic 15 · time-of-day & season 20.
 // Black spots are the model's labels, so they are never a separate part (no leakage).
-export const MMR_WEIGHTS = { model: 0.4, weather: 0.25, traffic: 0.15, time: 0.2 };
+// v3 (TRD §23): live user reports 15, a rule-based part that exists only where recent reports do.
+// composite() renormalises over the parts present, so with no reports nearby the weights — and the
+// score — are exactly the v2 ones.
+export const MMR_WEIGHTS = { model: 0.4, weather: 0.25, traffic: 0.15, time: 0.2, reports: 0.15 };
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -161,7 +164,7 @@ function summarize(score, reasons) {
  * Score one MMR place (black spot, tapped road or cell). Same snapshot shape as the statewide
  * scorePlace() so the card and drawer render both; region: 'mmr' marks the different parts.
  */
-export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlope = null, now = Date.now() }) {
+export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlope = null, now = Date.now(), reports = null, crowd = null }) {
   // Weather isn't a model input in MMR, so if the feed is down its weight is shared over the other
   // parts (like traffic) instead of blanking the score; the snapshot says so.
   const weatherOk = Boolean(weather) && !weather.error;
@@ -172,6 +175,9 @@ export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlop
     weatherAvailable: weatherOk,
     traffic,
     trafficAvailable: Boolean(traffic?.available),
+    // v3: crowd speed from shared trips stands in for traffic only where TomTom has no data (TRD §24).
+    crowd: !traffic?.available && crowd ? crowd : null,
+    reportsCount: reports ? reports.factors.length : 0,
     model: pred ? { hotspotProb: pred.hotspot_prob, riskScore: pred.risk_score } : { error: 'model unavailable' },
     modelUnavailable: !pred,
     landslide: null,
@@ -190,8 +196,9 @@ export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlop
     {
       model: modelPart(cellIndex, pred),
       weather: weatherOk ? weatherHazard(weather, { lighting: false }) : null,
-      traffic: trafficHazard(traffic),
+      traffic: traffic?.available ? trafficHazard(traffic) : crowd ? crowdHazard(crowd) : null,
       time: timeHazard(now),
+      reports,
     },
     MMR_WEIGHTS,
   );
@@ -202,12 +209,32 @@ export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlop
   return snap;
 }
 
+/**
+ * v3 crowd traffic (TRD §24): median speed of shared trips on this stretch vs what the road should
+ * allow, scored like TomTom's slowdown (§4) so the two read the same way.
+ */
+export function crowdHazard(c) {
+  const slow = clamp((c.expectedKmh - c.speedKmh) / c.expectedKmh);
+  const points = slow >= 0.05 ? r1(clamp(slow / 0.6) * 100) : 0;
+  const who = `${c.trips} trip${c.trips === 1 ? '' : 's'}${c.simulated ? ' (simulated)' : ''}`;
+  return {
+    score: points,
+    factors: points
+      ? [{ key: 'crowd', icon: 'car', short: slow > 0.4 ? 'heavy congestion' : 'slow traffic',
+          label: `${slow > 0.4 ? 'Heavy congestion' : 'Slow traffic'} (crowd)`,
+          detail: `${Math.round(c.speedKmh)} km/h from ${who} vs ~${Math.round(c.expectedKmh)} km/h expected · shared by app users`, points }]
+      : [],
+  };
+}
+
 /** Fast numeric composite for the ~13k-cell surface (no factor objects). */
-export function fastScore(modelScore, weatherScore, timeScore) {
+export function fastScore(modelScore, weatherScore, timeScore, reportsScore = null, trafficScore = null) {
   const parts = [
     [MMR_WEIGHTS.model, modelScore],
     [MMR_WEIGHTS.weather, weatherScore],
+    [MMR_WEIGHTS.traffic, trafficScore],
     [MMR_WEIGHTS.time, timeScore],
+    [MMR_WEIGHTS.reports, reportsScore],
   ].filter(([, v]) => v != null);
   const ws = parts.reduce((s, [w]) => s + w, 0);
   return ws ? r1(parts.reduce((s, [w, v]) => s + w * v, 0) / ws) : null;

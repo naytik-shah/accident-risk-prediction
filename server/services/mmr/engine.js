@@ -5,7 +5,9 @@ import { fetchTraffic } from '../traffic.js';
 import { mmrMeta, predictMmrBatch } from '../model.js';
 import { landslide, weatherHazard } from '../scoring.js';
 import { AREAS, AREA_PROPS, BLACKSPOTS, CELLS, FEATURES, MMR_BOUNDS, cellAt, cellIndexById, insideMmr, rowsFor } from './data.js';
-import { HILL_GRADIENT_PCT, fastScore, scoreMmrPlace, setImportance, slopeFactor, timeHazard } from './score.js';
+import { HILL_GRADIENT_PCT, crowdHazard, fastScore, scoreMmrPlace, setImportance, slopeFactor, timeHazard } from './score.js';
+import { REACH_M, activeReports, metres as reportMetres, reportsPart, reportsScore } from '../reports.js';
+import { cellSpeeds, crowdAtCell } from '../crowd.js';
 
 // Live MMR state (TRD §19): weather on a ~0.1° grid (one batched Open-Meteo call, cached 10 min),
 // the hotspot model over every road cell (served live by FastAPI), the composite surface,
@@ -47,6 +49,8 @@ let preds = null; // { hotspot_prob[], risk_score[] } aligned with CELLS
 let meta = null;
 let latest = null;
 let inFlight = null;
+let surfaceInputs = null; // v3: per-cell model / weather / time scores of the last refresh, so live reports can patch cells
+let lastWeather = null;
 
 export const mmrModelMeta = () => meta;
 export const latestMmr = () => latest;
@@ -100,11 +104,12 @@ export function refreshMmr() {
 
       // No weather → the cell is scored from the model and time alone (weights shared); with neither
       // the model nor weather there is nothing meaningful to show.
-      const scores = CELLS.map((c, i) => {
-        const ws = wScore[CELL_WEATHER[i]];
-        if (ws == null && !p) return null;
-        return fastScore(p ? p.risk_score[i] : null, ws, time?.score ?? null);
-      });
+      // v3: live user reports and crowd trip speeds tint the cells they touch (TRD §23–§24).
+      const reps = activeReports();
+      const speeds = cellSpeeds(now);
+      surfaceInputs = { model: p ? p.risk_score : null, ws: CELLS.map((c, i) => wScore[CELL_WEATHER[i]]), time: time?.score ?? null };
+      lastWeather = weather;
+      const scores = CELLS.map((c, i) => cellScore(i, now, reps, speeds));
       const landslides = [];
       CELLS.forEach((c, i) => {
         const w = weather[CELL_WEATHER[i]];
@@ -114,7 +119,8 @@ export function refreshMmr() {
       const spots = BLACKSPOTS.map((b) => {
         const idx = cellIndexById(b.cell);
         const s = scoreMmrPlace({ cellIndex: idx, pred: idx != null ? predFor(idx) : null,
-          weather: weather[nearestPoint(b.lat, b.lng)], traffic: null, now });
+          weather: weather[nearestPoint(b.lat, b.lng)], traffic: null, now,
+          reports: reps.length ? reportsPart(b.lat, b.lng, now, reps) : null, crowd: crowdAtCell(idx, speeds) });
         return { id: b.id, snapshot: s };
       });
       MmrSnapshot.insertMany(
@@ -161,6 +167,54 @@ export function refreshMmr() {
   return inFlight;
 }
 
+/** One surface cell's live score from the last refresh's inputs plus current reports / crowd speeds. */
+function cellScore(i, now, reps, speeds) {
+  const { model, ws, time } = surfaceInputs;
+  if (ws[i] == null && !model) return null;
+  const c = CELLS[i];
+  const rep = reps.length ? reportsScore(c.lat, c.lng, now, reps) : null;
+  const crowd = speeds.get(i);
+  return fastScore(model ? model[i] : null, ws[i], time, rep, crowd ? crowdHazard(crowd).score : null);
+}
+
+/**
+ * v3 (TRD §25): after a report or trip changes, re-score only the surface cells and black spots near
+ * the given points, update the live state in place and return the patch to push to every map.
+ */
+export function applyLive(points, cellIdx = []) {
+  if (!latest || !surfaceInputs) return null;
+  const now = Date.now();
+  const reps = activeReports();
+  const speeds = cellSpeeds(now);
+  const touched = new Set(cellIdx);
+  const reach = REACH_M + 300; // cover cells a removed report used to reach
+  if (points.length) {
+    CELLS.forEach((c, i) => {
+      if (points.some((p) => Math.abs(p.lat - c.lat) < 0.012 && Math.abs(p.lng - c.lng) < 0.012 && reportMetres(p.lat, p.lng, c.lat, c.lng) < reach)) touched.add(i);
+    });
+  }
+  const scores = [];
+  for (const i of touched) {
+    const s = cellScore(i, now, reps, speeds);
+    if (s !== latest.scores[i]) {
+      latest.scores[i] = s;
+      scores.push([i, s]);
+    }
+  }
+  const blackspots = {};
+  for (const b of BLACKSPOTS) {
+    const idx = cellIndexById(b.cell);
+    const near = points.some((p) => reportMetres(p.lat, p.lng, b.lat, b.lng) < reach) || (idx != null && touched.has(idx));
+    if (!near) continue;
+    const s = scoreMmrPlace({ cellIndex: idx, pred: idx != null ? predFor(idx) : null, weather: lastWeather?.[nearestPoint(b.lat, b.lng)] ?? null,
+      traffic: null, now, reports: reportsPart(b.lat, b.lng, now, reps), crowd: crowdAtCell(idx, speeds) });
+    const spot = latest.blackspots.find((x) => x.id === b.id);
+    if (spot) spot.snapshot = s;
+    blackspots[b.id] = s;
+  }
+  return { scores, blackspots };
+}
+
 // ---- a tapped road (TRD §15): probe.js has already snapped it and measured terrain ----
 const metres = (a, b) => Math.hypot((a.lat - b.lat) * 110574, (a.lng - b.lng) * 105250);
 
@@ -177,7 +231,8 @@ export async function scoreMmrProbe(location, weather, traffic) {
       deaths: near.b.deaths, crashes: near.b.crashes } : null,
   };
   return scoreMmrPlace({ cellIndex: idx, pred: idx != null ? predFor(idx) : null, weather, traffic,
-    landslideSlope: location.isLandslideZone ? location.slopeRiskFactor : null });
+    landslideSlope: location.isLandslideZone ? location.slopeRiskFactor : null,
+    reports: reportsPart(location.lat, location.lng), crowd: crowdAtCell(idx) });
 }
 
 // ---- one black spot with live traffic (card open) ----
@@ -187,15 +242,18 @@ const SPOT_TTL_MS = 5 * 60 * 1000;
 export async function scoreSpot(id) {
   const b = BLACKSPOTS.find((s) => s.id === id);
   if (!b) return null;
-  const hit = spotCache.get(id);
-  if (hit && Date.now() - hit.at < SPOT_TTL_MS) return hit.item;
+  // Cache the live inputs (5 min, one TomTom call), not the score: reports and trips change it sooner.
+  let hit = spotCache.get(id);
+  if (!hit || Date.now() - hit.at >= SPOT_TTL_MS) {
+    const [w, traffic] = await Promise.all([weatherAt(b.lat, b.lng), fetchTraffic({ lat: b.lat, lng: b.lng })]);
+    hit = { at: Date.now(), w, traffic };
+    spotCache.set(id, hit);
+  }
   if (!preds) await modelNow();
   const idx = cellIndexById(b.cell);
-  const [w, traffic] = await Promise.all([weatherAt(b.lat, b.lng), fetchTraffic({ lat: b.lat, lng: b.lng })]);
-  const snapshot = scoreMmrPlace({ cellIndex: idx, pred: idx != null ? predFor(idx) : null, weather: w, traffic });
-  const item = { location: blackspotLocation(b), snapshot };
-  spotCache.set(id, { at: Date.now(), item });
-  return item;
+  const snapshot = scoreMmrPlace({ cellIndex: idx, pred: idx != null ? predFor(idx) : null, weather: hit.w, traffic: hit.traffic,
+    reports: reportsPart(b.lat, b.lng), crowd: crowdAtCell(idx) });
+  return { location: blackspotLocation(b), snapshot };
 }
 
 export function blackspotLocation(b) {

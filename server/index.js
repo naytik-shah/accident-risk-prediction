@@ -9,6 +9,8 @@ import { seedLocations } from './db.js';
 import riskRoutes from './routes/risk.js';
 import mmrRoutes from './routes/mmr.js';
 import authRoutes from './routes/auth.js';
+import liveRoutes from './routes/live.js';
+import { loadReports } from './services/reports.js';
 import { optionalUser } from './middleware/auth.js';
 import { wakeModelService } from './services/model.js';
 
@@ -19,6 +21,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(optionalUser); // v3: req.user when logged in (viewing never needs it)
 app.use('/api/auth', authRoutes);
+app.use('/api', liveRoutes); // v3: reports, trips, live stream
 app.use('/api/mmr', mmrRoutes);
 app.use('/api', riskRoutes);
 
@@ -49,6 +52,7 @@ for (let attempt = 1; ; attempt++) {
   }
 }
 await seedLocations();
+await loadReports().catch((err) => console.error(`Live reports: ${err.message}`));
 app.listen(config.port, () => {
   console.log(`API on http://localhost:${config.port}  (ML: ${config.mlServiceUrl})${existsSync(dist) ? ' · serving client/dist' : ''}`);
 });
