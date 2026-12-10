@@ -3,16 +3,16 @@
   "private": true,
   "description": "AI-Based Dynamic Accident & Landslide Risk Prediction, Maharashtra",
   "scripts": {
-    "setup": "npm install && npm --prefix server install && npm --prefix client install && python -m venv ml-service/.venv && ml-service\\.venv\\Scripts\\python -m pip install -r ml-service/requirements.txt",
+    "setup": "npm install && npm --prefix server install && npm --prefix client install && node scripts/py.js --create-venv && node scripts/py.js -m pip install -r ml-service/requirements.txt",
     "db": "docker compose up -d",
     "dev": "npm run db && concurrently -k -n ml,api,web -c magenta,blue,green \"npm:dev:ml\" \"npm:dev:api\" \"npm:dev:web\"",
-    "dev:ml": "cd ml-service && .venv\\Scripts\\python -m uvicorn main:app --port 8000",
+    "dev:ml": "node scripts/py.js --cwd ml-service -m uvicorn main:app --port 8000",
     "dev:api": "npm --prefix server run dev",
     "dev:web": "npm --prefix client run dev",
-    "train": "cd notebooks && ..\\ml-service\\.venv\\Scripts\\python -m jupyter nbconvert --to notebook --execute --inplace train_model.ipynb",
+    "train": "node scripts/py.js --cwd notebooks -m jupyter nbconvert --to notebook --execute --inplace train_model.ipynb",
     "start": "npm run db && concurrently -k -n ml,api -c magenta,blue \"npm:dev:ml\" \"npm --prefix server start\"",
-    "train:mmr": "cd notebooks && ..\\ml-service\\.venv\\Scripts\\python py_to_ipynb.py train_mmr_model.py train_mmr_model.ipynb && ..\\ml-service\\.venv\\Scripts\\python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 train_mmr_model.ipynb",
-    "data:mmr": "cd server\\data\\mmr && ..\\..\\..\\ml-service\\.venv\\Scripts\\python -I build_cells.py && ..\\..\\..\\ml-service\\.venv\\Scripts\\python -I build_insights.py && ..\\..\\..\\ml-service\\.venv\\Scripts\\python -I build_highways.py"
+    "train:mmr": "node scripts/py.js --cwd notebooks py_to_ipynb.py train_mmr_model.py train_mmr_model.ipynb && node scripts/py.js --cwd notebooks -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 train_mmr_model.ipynb",
+    "data:mmr": "node scripts/py.js --cwd server/data/mmr -I build_cells.py && node scripts/py.js --cwd server/data/mmr -I build_insights.py && node scripts/py.js --cwd server/data/mmr -I build_highways.py"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"
