@@ -284,3 +284,43 @@ body {
 .text-\[12px\] { font-size: 12.5px; }
 .text-\[12\.5px\] { font-size: 13px; }
 .tracking-\[0\.12em\] { letter-spacing: 0.05em; }
+
+/* ---------- v3 live layer (additions only; nothing above is changed) ---------- */
+/* Shared trips: an anonymous moving dot with a speed pill (TRD §24). */
+.trip-dot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 1.4s linear;
+}
+.trip-dot-core {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 3px solid var(--card);
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.5);
+}
+.trip-dot-core::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  background: var(--accent);
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+.trip-dot.is-sim .trip-dot-core,
+.trip-dot.is-sim .trip-dot-core::after {
+  background: #8c8c95;
+}
+.trip-dot.is-mine .trip-dot-core,
+.trip-dot.is-mine .trip-dot-core::after {
+  background: #2a78d6;
+}
+/* While picking a spot for a report, the map shows a crosshair. */
+.leaflet-container.picking,
+.leaflet-container.picking.leaflet-grab {
+  cursor: crosshair;
+}

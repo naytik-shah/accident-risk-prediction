@@ -44,3 +44,4 @@ export const getTrips = () => request('/trips');
 export const sendTripPings = (tripId, points) => send('/trips/ping', 'POST', { tripId, points });
 export const endTrip = (tripId) => send('/trips/end', 'POST', { tripId });
 export const simulateTrip = () => send('/trips/simulate', 'POST');
+export const stopSimulatedTrip = () => send('/trips/simulate/stop', 'POST');

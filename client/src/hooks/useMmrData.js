@@ -52,5 +52,15 @@ export function useMmrData() {
     return () => clearInterval(id);
   }, [live, refresh]);
 
-  return { stat, risk, updatedAt: risk?.updatedAt, refreshing, error, health, live, setLive, nextRefreshAt, refresh };
+  // v3 (TRD §25): a live report or trip re-scored some cells / black spots; merge them in place.
+  const applyPatch = useCallback((patch) => {
+    setRisk((r) => {
+      if (!r) return r;
+      const scores = r.scores ? [...r.scores] : r.scores;
+      if (scores) for (const [i, s] of patch.scores ?? []) scores[i] = s;
+      return { ...r, scores, blackspots: { ...r.blackspots, ...(patch.blackspots ?? {}) } };
+    });
+  }, []);
+
+  return { stat, risk, updatedAt: risk?.updatedAt, refreshing, error, health, live, setLive, nextRefreshAt, refresh, applyPatch };
 }

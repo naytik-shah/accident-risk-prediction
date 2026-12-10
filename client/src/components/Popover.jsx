@@ -62,7 +62,9 @@ export default function Popover({ item, mode, onDetails, onClose, extra = null }
   const lvl = levelFor(score, scoreMode);
   const w = s?.weather;
   const ok = s && s.status !== 'unavailable';
-  const reasons = userReasons(s).slice(0, 3);
+  // v3: a live user report is news, so it leads the list when there is one (otherwise unchanged).
+  const all = userReasons(s);
+  const reasons = [...all.filter((r) => r.component === 'reports'), ...all.filter((r) => r.component !== 'reports')].slice(0, 3);
 
   return (
     <div className="p-4">
@@ -112,6 +114,10 @@ export default function Popover({ item, mode, onDetails, onClose, extra = null }
                         <span className="mono">{s.traffic.currentSpeed}</span> km/h
                       </>
                     )
+                  ) : s.crowd ? (
+                    <>
+                      <span className="mono">{Math.round(s.crowd.speedKmh)}</span> km/h{s.crowd.simulated ? ' (sim)' : ''}
+                    </>
                   ) : (
                     'No data'
                   )}

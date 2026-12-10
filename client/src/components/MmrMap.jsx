@@ -6,6 +6,8 @@ import { levelFor, rampRGB } from '../lib/risk';
 import { renderCells } from '../lib/surface';
 import { useIsDark } from '../hooks/useMedia';
 import { ATTRIBUTION, PopupPan, STADIA_OK, TILES, TapHandler, WORLD, isolatePopup, markInPopup, pinIcon, probeIcon } from './RiskMap';
+import { ReportPins, TripDots } from './LiveLayers';
+import { useNow } from '../hooks/useMedia';
 
 // The MMR map (TRD §18): ~500 m cell surface from the hotspot model + live weather + time,
 // official black-spot pins, area choropleth, landslide glow on hill roads, tap-to-score.
@@ -35,6 +37,15 @@ function Camera({ bounds, fly, resetKey, pad, flownRef }) {
     map.flyTo(target, z, { duration: 0.8, easeLinearity: 0.2 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, fly?.key]);
+  return null;
+}
+
+// v3: crosshair cursor while the user picks where a report goes.
+function PickCursor({ on }) {
+  const map = useMap();
+  useEffect(() => {
+    map.getContainer().classList.toggle('picking', on);
+  }, [map, on]);
   return null;
 }
 
@@ -149,8 +160,10 @@ function Areas({ data, stats, selectedId, onSelect, dark }) {
   );
 }
 
-export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect, onTap, onBlankClick, onAreaSelect, selectedArea, probe, focus, fly, popup, hidePopup, heatOnly, pad }) {
+export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect, onTap, onBlankClick, onAreaSelect, selectedArea, probe, focus, fly, popup, hidePopup, heatOnly, pad,
+  reports = [], selectedReport = null, onReportSelect, tripDots = [], picking = false }) {
   const dark = useIsDark();
+  const now = useNow(60000);
   const flownRef = useRef(null);
   const rings = useMemo(() => {
     const g = stat?.border.geometry;
@@ -214,12 +227,16 @@ export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect,
 
       {live && mode === 'landslide' && <HillHeat points={hillPoints} />}
       <Camera bounds={bounds} fly={fly} resetKey={`${view}-${heatOnly}`} pad={pad} flownRef={flownRef} />
-      {!heatOnly && <TapHandler onTap={live ? onTap : onBlankClick} />}
+      <PickCursor on={picking} />
+      {!heatOnly && <TapHandler onTap={live || picking ? onTap : onBlankClick} />}
       {!heatOnly && focus && !hidePopup && <PopupPan focus={focus} pad={pad} flownRef={flownRef} />}
 
       {live && !heatOnly && mode === 'accident' && stat && (
         <SpotPins spots={stat.blackspots} scores={risk?.blackspots} selectedSlug={selectedSlug} onSelect={onSelect} />
       )}
+
+      {live && !heatOnly && <ReportPins reports={reports} selectedId={selectedReport} onSelect={onReportSelect} now={now} />}
+      {live && !heatOnly && <TripDots dots={tripDots} />}
 
       {live && !heatOnly && probe && (
         <Marker

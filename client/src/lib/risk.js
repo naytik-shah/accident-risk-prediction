@@ -90,6 +90,8 @@ export const MMR_PARTS = [
   { key: 'traffic', label: 'Traffic', icon: 'car' },
   { key: 'time', label: 'Time of day & season', icon: 'moon' },
 ];
+// v3: shown in the breakdown only where live user reports exist, so other cards look exactly as before.
+export const REPORTS_PART = { key: 'reports', label: 'Live user reports (unverified)', icon: 'warning' };
 
 // District choropleth: deaths per lakh people (2022) on the same colour ramp
 // (≈20/lakh reads as high).

@@ -13,8 +13,16 @@ import Legend from './components/Legend';
 import Icon from './components/Icon';
 import { useMmrData } from './hooks/useMmrData';
 import { useIsDesktop } from './hooks/useMedia';
-import { getMmrSpot, getMmrSpotHistory, probeAtRegion } from './api/client';
-import { MMR_PARTS } from './lib/risk';
+import { getMmrSpot, getMmrSpotHistory, probeAtRegion, removeReport, simulateTrip, stopSimulatedTrip, voteReport } from './api/client';
+import { MMR_PARTS, REPORTS_PART } from './lib/risk';
+import { IconButton } from './components/Controls';
+import AuthDialog from './components/AuthDialog';
+import AccountSheet from './components/AccountSheet';
+import ReportSheet from './components/ReportSheet';
+import ReportCard from './components/ReportCard';
+import { useAuth } from './hooks/useAuth';
+import { useLive } from './hooks/useLive';
+import { useTrip } from './hooks/useTrip';
 
 // MMR view (PRD §3, TRD §18): the project's main screen.
 const ease = { type: 'spring', stiffness: 380, damping: 38 };
@@ -46,6 +54,34 @@ function StatusPill({ health, error, weatherDown }) {
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+/** v3 notices (new report, trip sharing, pick a spot): same pill as StatusPill, under the toolbar. */
+function LiveNotices({ items, desktop }) {
+  return (
+    <div className={`pointer-events-none absolute left-1/2 z-[650] flex -translate-x-1/2 flex-col items-center gap-1.5 ${desktop ? 'top-[76px]' : 'top-[112px]'}`}>
+      <AnimatePresence>
+        {items.map((n) => (
+          <motion.div
+            key={n.key}
+            layout
+            initial={{ y: -12, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -12, opacity: 0 }}
+            className="card pointer-events-auto flex max-w-[92vw] items-center gap-2 rounded-full px-4 py-2 text-[12.5px] font-medium"
+          >
+            <Icon name={n.icon} size={14} stroke={2.2} className="shrink-0" style={n.color ? { color: n.color } : undefined} />
+            <span className="truncate">{n.text}</span>
+            {n.action && (
+              <button type="button" onClick={n.action.onClick} className="chip -my-1 -mr-2 ml-1 shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium">
+                {n.action.label}
+              </button>
+            )}
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -102,6 +138,42 @@ export default function MmrApp({ region, setRegion }) {
   const [fly, setFly] = useState(null);
   const probeSeq = useRef(0);
 
+  // ---- v3: accounts, live reports, shared trips (TRD §21–§25) ----
+  const auth = useAuth();
+  const trip = useTrip();
+  const [reportId, setReportId] = useState(null);
+  const [dialog, setDialog] = useState(null); // 'auth' | 'account' | 'report'
+  const [authReason, setAuthReason] = useState(null);
+  const [afterAuth, setAfterAuth] = useState(null);
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState(null);
+  const [toast, setToast] = useState(null); // { key, icon, text, color? }
+  const sentByMe = useRef(new Set());
+  const showToast = useCallback((t) => setToast({ key: Date.now(), ...t }), []);
+  useEffect(() => {
+    if (!toast) return undefined;
+    const id = setTimeout(() => setToast(null), 4500);
+    return () => clearTimeout(id);
+  }, [toast]);
+  const feed = useLive({
+    user: auth.user,
+    onPatch: data.applyPatch,
+    onNewReport: (r) => {
+      if (sentByMe.current.has(r.id)) return;
+      showToast({ icon: r.icon, text: `New report: ${r.label}${r.area ? ` · ${r.area}` : ''}` });
+    },
+  });
+  const report = reportId ? feed.reports.find((r) => r.id === reportId) ?? null : null;
+  const simulating = feed.trips.dots.some((d) => d.simulated);
+  const tripDots = feed.trips.dots.map((d) => (d.id === trip.tripId ? { ...d, mine: true } : d));
+  const needLogin = useCallback((reason, then = null) => {
+    setAuthReason(reason);
+    setAfterAuth(() => then);
+    setDialog('auth');
+  }, []);
+  const openReport = () => (auth.user ? setDialog('report') : needLogin('to send a live report', () => setDialog('report')));
+  const openAccount = () => (auth.user ? setDialog('account') : needLogin(null));
+
   useEffect(() => {
     const hash = selectedSlug && !isProbe(selectedSlug) ? `#${selectedSlug}${detailsOpen ? '/details' : ''}` : '';
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
@@ -110,6 +182,7 @@ export default function MmrApp({ region, setRegion }) {
   const spotLoc = useMemo(() => stat?.blackspots.find((b) => b.slug === selectedSlug) ?? null, [stat, selectedSlug]);
 
   // A selected black spot shows the refresh snapshot at once, then the live-traffic version.
+  // v3: it is re-fetched when a live report changes, so its card and breakdown stay current.
   useEffect(() => {
     if (!spotLoc) return undefined;
     let alive = true;
@@ -119,7 +192,7 @@ export default function MmrApp({ region, setRegion }) {
     return () => {
       alive = false;
     };
-  }, [spotLoc, updatedAt]);
+  }, [spotLoc, updatedAt, feed.version]);
 
   const selected = isProbe(selectedSlug)
     ? probe?.key === selectedSlug
@@ -137,11 +210,13 @@ export default function MmrApp({ region, setRegion }) {
     setSelectedSlug(null);
     setDetailsOpen(false);
     setProbe(null);
+    setReportId(null);
   }, []);
 
   const select = useCallback(
     (slug) => {
       setProbe(null);
+      setReportId(null);
       setSelectedSlug(slug);
       if (!desktop) setSheetExpanded(false);
     },
@@ -151,6 +226,7 @@ export default function MmrApp({ region, setRegion }) {
   const onTap = useCallback(
     async (latlng) => {
       const key = `probe:${++probeSeq.current}`;
+      setReportId(null);
       setDetailsOpen(false);
       setProbe({ key, tapped: { lat: latlng.lat, lng: latlng.lng } });
       // At overview zoom a tap also zooms in; once zoomed in the card is just nudged into view.
@@ -163,6 +239,41 @@ export default function MmrApp({ region, setRegion }) {
       } catch (err) {
         setProbe((p) => (p?.key === key ? { ...p, error: err.message } : p));
       }
+    },
+    [desktop],
+  );
+
+  // v3: an open road card is re-scored (cheaply, from the server's cached inputs) when a report
+  // changes, and every 15 s while shared trips are reporting speeds.
+  const probeRef = useRef(probe);
+  probeRef.current = probe;
+  const rescoreProbe = useCallback(async () => {
+    const p = probeRef.current;
+    if (!p?.item) return;
+    try {
+      const item = await probeAtRegion(p.tapped.lat, p.tapped.lng, 'mmr');
+      setProbe((cur) => (cur?.key === p.key ? { ...cur, item } : cur));
+    } catch {
+      // keep the card as it is
+    }
+  }, []);
+  useEffect(() => {
+    if (feed.version > 1) rescoreProbe();
+  }, [feed.version, rescoreProbe]);
+  const tripsActive = feed.trips.cells.length > 0;
+  useEffect(() => {
+    if (!tripsActive) return undefined;
+    const id = setInterval(rescoreProbe, 15000);
+    return () => clearInterval(id);
+  }, [tripsActive, rescoreProbe]);
+
+  const selectReport = useCallback(
+    (id) => {
+      setProbe(null);
+      setSelectedSlug(null);
+      setDetailsOpen(false);
+      setReportId(id);
+      if (!desktop) setSheetExpanded(false);
     },
     [desktop],
   );
@@ -232,7 +343,11 @@ export default function MmrApp({ region, setRegion }) {
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== 'Escape') return;
-      if (detailsOpen) setDetailsOpen(false);
+      if (picking) {
+        setPicking(false);
+        setDialog('report');
+      } else if (reportId) setReportId(null);
+      else if (detailsOpen) setDetailsOpen(false);
       else if (selectedSlug) clearSelection();
       else if (area) setArea(null);
       else if (heatOnly) setHeatOnlyState(false);
@@ -286,6 +401,26 @@ export default function MmrApp({ region, setRegion }) {
     ) : (
       <PopoverLoading onClose={clearSelection} />
     );
+  } else if (view === 'live' && report) {
+    focus = { key: `report:${report.id}`, kind: 'location', lat: report.lat, lng: report.lng, ready: true, cardH: 300 };
+    popup = (
+      <ReportCard
+        report={report}
+        user={auth.user}
+        onClose={() => setReportId(null)}
+        onNeedLogin={() => needLogin('to confirm or dismiss reports')}
+        onVote={async (value) => {
+          await voteReport(report.id, value);
+          await feed.reloadReports();
+        }}
+        onRemove={async () => {
+          await removeReport(report.id);
+          setReportId(null);
+          await feed.reloadReports();
+          showToast({ icon: 'check', text: 'Report removed' });
+        }}
+      />
+    );
   } else if (view === 'live' && spotLoc) {
     focus = { key: spotLoc.slug, kind: 'location', lat: spotLoc.lat, lng: spotLoc.lng, ready: Boolean(selected), cardH: 500 };
     popup = selected ? (
@@ -323,7 +458,7 @@ export default function MmrApp({ region, setRegion }) {
       item={selected}
       updatedAt={updatedAt}
       onClose={() => setDetailsOpen(false)}
-      parts={MMR_PARTS}
+      parts={selected.snapshot?.components?.reports ? [...MMR_PARTS, REPORTS_PART] : MMR_PARTS}
       fetchHistory={getMmrSpotHistory}
       historyKey={spotLoc?.blackspot.id}
       extra={spotLoc ? <SpotRecord b={spotLoc.blackspot} /> : null}
@@ -346,6 +481,12 @@ export default function MmrApp({ region, setRegion }) {
           railProps.onSelect(slug);
         }}
         onTap={(latlng) => {
+          if (picking) {
+            setPicking(false);
+            setPicked({ lat: latlng.lat, lng: latlng.lng, at: Date.now() });
+            setDialog('report');
+            return;
+          }
           if (view !== 'live') setViewState('live');
           onTap(latlng);
         }}
@@ -359,6 +500,14 @@ export default function MmrApp({ region, setRegion }) {
         hidePopup={showDrawer}
         heatOnly={heatOnly}
         pad={pad}
+        reports={feed.reports}
+        selectedReport={reportId}
+        onReportSelect={(id) => {
+          if (view !== 'live') setViewState('live');
+          selectReport(id);
+        }}
+        tripDots={tripDots}
+        picking={picking}
       />
 
       <div className={`absolute z-[600] ${desktop ? 'top-4 right-4' : 'top-3 right-3 left-3 flex justify-center'}`}>
@@ -373,8 +522,107 @@ export default function MmrApp({ region, setRegion }) {
           setHeatOnly={setHeatOnly}
           compact={!desktop}
           leading={<RegionToggle region={region} setRegion={setRegion} compact={!desktop} />}
+          extra={
+            desktop ? (
+              <>
+                <div className="mx-0.5 h-5 w-px bg-[var(--line-2)]" />
+                <button
+                  type="button"
+                  onClick={openReport}
+                  className="flex h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition hover:bg-[var(--card-2)] active:scale-95"
+                >
+                  <Icon name="megaphone" size={15} stroke={2} />
+                  Report
+                </button>
+                <IconButton onClick={openAccount} label={auth.user ? `Account: ${auth.user.name}` : 'Log in'} active={trip.sharing}>
+                  <Icon name={trip.sharing ? 'nav' : 'user'} size={16} stroke={2} />
+                </IconButton>
+              </>
+            ) : null
+          }
         />
       </div>
+
+      {/* v3 on a phone: Report and account float under the toolbar (the toolbar itself is unchanged). */}
+      {!desktop && !heatOnly && !sheetExpanded && !popup && (
+        <div className="card absolute top-[112px] right-3 z-[600] flex flex-col gap-0.5 rounded-full p-1">
+          <IconButton onClick={openReport} label="Send a live report">
+            <Icon name="megaphone" size={16} stroke={2} />
+          </IconButton>
+          <IconButton onClick={openAccount} label={auth.user ? `Account: ${auth.user.name}` : 'Log in'} active={trip.sharing}>
+            <Icon name={trip.sharing ? 'nav' : 'user'} size={16} stroke={2} />
+          </IconButton>
+        </div>
+      )}
+
+      <LiveNotices
+        desktop={desktop}
+        items={[
+          picking && {
+            key: 'picking',
+            icon: 'tap',
+            text: 'Tap the road where it is',
+            action: { label: 'Cancel', onClick: () => { setPicking(false); setDialog('report'); } },
+          },
+          trip.sharing && {
+            key: 'trip',
+            icon: 'nav',
+            color: '#2a78d6',
+            text: trip.error ?? (trip.fix ? `Sharing your trip · ±${trip.fix.accuracy} m · ${trip.sent} points sent` : 'Sharing your trip · waiting for GPS…'),
+            action: { label: 'Stop', onClick: () => trip.stop() },
+          },
+          simulating && !picking && { key: 'sim', icon: 'car', color: '#8c8c95', text: 'Simulated trip running (demo data)' },
+          toast,
+        ].filter(Boolean)}
+      />
+
+      <AuthDialog
+        open={dialog === 'auth'}
+        onClose={() => setDialog(null)}
+        desktop={desktop}
+        auth={auth}
+        reason={authReason}
+        onDone={() => {
+          if (afterAuth) afterAuth();
+          setAfterAuth(null);
+        }}
+      />
+      <AccountSheet
+        open={dialog === 'account'}
+        onClose={() => setDialog(null)}
+        desktop={desktop}
+        auth={auth}
+        trip={trip}
+        simulating={simulating}
+        myReports={feed.reports.filter((r) => r.mine).length}
+        onSimulate={async () => {
+          await simulateTrip();
+          if (view !== 'live') setView('live');
+          setFly({ key: `sim:${Date.now()}`, lat: 19.12, lng: 72.93, zoom: 12.5 });
+          showToast({ icon: 'car', text: 'Simulated trip started: Thane → Sion' });
+        }}
+        onStopSimulation={stopSimulatedTrip}
+      />
+      <ReportSheet
+        open={dialog === 'report'}
+        onClose={() => setDialog(null)}
+        desktop={desktop}
+        types={feed.types}
+        picked={picked}
+        onPick={() => {
+          setDialog(null);
+          clearSelection();
+          if (view !== 'live') setView('live');
+          setHeatOnlyState(false);
+          setPicking(true);
+          if (!desktop) setSheetExpanded(false);
+        }}
+        onSent={(r) => {
+          sentByMe.current.add(r.id);
+          feed.reloadReports();
+          showToast({ icon: 'check', text: `Report sent: ${r.label}. Others can see it now.` });
+        }}
+      />
 
       <StatusPill health={health} error={error} weatherDown={risk?.weatherAvailable === false} />
 
