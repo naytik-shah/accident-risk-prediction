@@ -180,7 +180,8 @@ export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect,
   }, [rings, risk, stat, mode, heatOnly, live]);
 
   const hillPoints = useMemo(
-    () => (risk?.landslides ?? []).map(([i, sc]) => [stat.cells.lat[i], stat.cells.lng[i], Math.max(0.15, sc / 100)]),
+    // The live scores can arrive before the static layers on a slow link; wait for both.
+    () => (stat ? risk?.landslides ?? [] : []).map(([i, sc]) => [stat.cells.lat[i], stat.cells.lng[i], Math.max(0.15, sc / 100)]),
     [risk, stat],
   );
   const holes = useMemo(() => (rings ? rings.map((r) => r.map(([x, y]) => [y, x])) : []), [rings]);

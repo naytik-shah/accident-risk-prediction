@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import Report from '../models/Report.js';
 import { requireAdmin, requireUser } from '../middleware/auth.js';
 import { rateLimiter } from '../middleware/rateLimit.js';
-import { addClient, broadcast } from '../services/live.js';
+import { addClient, broadcast, eventsSince } from '../services/live.js';
 import { REPORT_TYPES, activeReports, broadcastReport, metres, publicReport, sweep, tally, track, HIDE_AFTER_GONE } from '../services/reports.js';
 import { addPoints, crowdCells, endTrip, sweepCrowd, tripDots, tripOwner } from '../services/crowd.js';
 import { startSimulation, stopSimulation, simulationRunning } from '../services/simulate.js';
@@ -17,11 +17,18 @@ const byUser = (req) => req.user?.id ?? req.ip;
 
 // ---- the live stream (Server-Sent Events) ----
 router.get('/live/stream', (req, res) => {
-  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
-  res.flushHeaders();
+  // Raw headers: Express's res.set would append "; charset=utf-8", and cloudflared (the phone demo
+  // link) only streams events immediately when the type is exactly text/event-stream.
+  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
   res.write('retry: 5000\n\n');
   const remove = addClient(res);
   req.on('close', remove);
+});
+
+// Polling fallback for connections that can't stream (see services/live.js).
+router.get('/live/events', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(eventsSince(Number(req.query.since)));
 });
 
 /** Re-score around the given points / cells and push the result to every open map. */

@@ -10,6 +10,7 @@
     "dev:api": "npm --prefix server run dev",
     "dev:web": "npm --prefix client run dev",
     "train": "node scripts/py.js --cwd notebooks -m jupyter nbconvert --to notebook --execute --inplace train_model.ipynb",
+    "share": "node scripts/share.js",
     "start": "npm run db && concurrently -k -n ml,api -c magenta,blue \"npm:dev:ml\" \"npm --prefix server start\"",
     "train:mmr": "node scripts/py.js --cwd notebooks py_to_ipynb.py train_mmr_model.py train_mmr_model.ipynb && node scripts/py.js --cwd notebooks -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 train_mmr_model.ipynb",
     "data:mmr": "node scripts/py.js --cwd server/data/mmr -I build_cells.py && node scripts/py.js --cwd server/data/mmr -I build_insights.py && node scripts/py.js --cwd server/data/mmr -I build_highways.py"

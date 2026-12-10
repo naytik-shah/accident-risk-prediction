@@ -88,3 +88,15 @@ test('crowd hazard reads like TomTom slowdown and stands in only when TomTom has
   const viaTomTom = scoreMmrPlace({ cellIndex: 0, pred, weather, traffic, now: NOW, crowd });
   assert.equal(viaTomTom.components.traffic.score, trafficHazard(traffic).score);
 });
+
+test('live events can be fetched by number when a link cannot stream them', async () => {
+  const { broadcast, eventsSince } = await import('../services/live.js');
+  const start = eventsSince(-1);
+  assert.equal(start.reset, true);
+  broadcast('report:new', { id: 'x' });
+  broadcast('report:remove', { id: 'x' });
+  const got = eventsSince(start.seq);
+  assert.deepEqual(got.events.map((e) => e.event), ['report:new', 'report:remove']);
+  assert.equal(got.reset, false);
+  assert.equal(eventsSince(got.seq).events.length, 0);
+});

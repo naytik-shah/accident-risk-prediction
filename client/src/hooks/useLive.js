@@ -4,7 +4,7 @@ import { getReports, getTrips } from '../api/client';
 /**
  * v3 live layer (TRD §25): reports and shared trips, kept current by the server's event stream.
  * New reports, votes and trip speeds arrive within a second on every open map; if the stream can't
- * connect (some networks block it) the lists are re-fetched every 30 s instead.
+ * get through (a Cloudflare quick tunnel holds it back) the same events are fetched every 3 s instead.
  * `onPatch` receives re-scored surface cells / black spots; `onNewReport` a just-posted report.
  */
 export function useLive({ user, onPatch, onNewReport }) {
@@ -45,42 +45,78 @@ export function useLive({ user, onPatch, onNewReport }) {
   useEffect(() => {
     let es = null;
     let poll = null;
-    const startPolling = () => {
-      if (poll) return;
-      poll = setInterval(() => {
+    let watchdog = null;
+    let lastSeq = -1;
+    let lastHeard = Date.now();
+    let stopped = false;
+
+    const handle = (event, data) => {
+      if (event === 'report:new' || event === 'report:update' || event === 'report:remove') {
         loadReports();
-        loadTrips();
-      }, 30 * 1000);
+        if (event === 'report:new') cb.current.onNewReport?.(data);
+      } else if (event === 'surface:patch') cb.current.onPatch?.(data);
+      else if (event === 'trips') setTrips((t) => ({ ...t, ...data }));
     };
+
+    // Fallback: some links (a Cloudflare quick tunnel, some proxies) hold streamed events back, so
+    // if the stream goes quiet, fetch the same numbered events every 3 s instead.
+    const startPolling = () => {
+      if (poll || stopped) return;
+      es?.close();
+      clearInterval(watchdog);
+      setConnected(false);
+      const tick = async () => {
+        try {
+          const r = await fetch(`/api/live/events?since=${lastSeq}`, { cache: 'no-store' }).then((x) => x.json());
+          if (r.reset) {
+            loadReports();
+            loadTrips();
+          } else for (const e of r.events) handle(e.event, e.data);
+          lastSeq = r.seq;
+        } catch {
+          // try again next tick
+        }
+      };
+      tick();
+      poll = setInterval(tick, 3000);
+    };
+
     try {
       es = new EventSource('/api/live/stream');
-      es.onopen = () => {
+      const heard = (e) => {
+        lastHeard = Date.now();
+        if (e?.lastEventId) lastSeq = Number(e.lastEventId);
+      };
+      es.addEventListener('hello', (e) => {
+        heard(e);
+        lastSeq = JSON.parse(e.data).seq;
         setConnected(true);
-        clearInterval(poll);
-        poll = null;
-      };
-      es.onerror = () => {
-        setConnected(false);
-        startPolling();
-      };
-      const onReport = (e) => {
-        loadReports();
-        if (e.type === 'report:new') cb.current.onNewReport?.(JSON.parse(e.data));
-      };
-      es.addEventListener('report:new', onReport);
-      es.addEventListener('report:update', onReport);
-      es.addEventListener('report:remove', onReport);
-      es.addEventListener('surface:patch', (e) => cb.current.onPatch?.(JSON.parse(e.data)));
-      es.addEventListener('trips', (e) => {
-        const d = JSON.parse(e.data);
-        setTrips((t) => ({ ...t, ...d }));
       });
+      es.addEventListener('ping', (e) => {
+        heard(e);
+        lastSeq = Math.max(lastSeq, Number(e.data));
+      });
+      for (const name of ['report:new', 'report:update', 'report:remove', 'surface:patch', 'trips']) {
+        es.addEventListener(name, (e) => {
+          heard(e);
+          handle(name, JSON.parse(e.data));
+        });
+      }
+      es.onerror = () => {
+        if (es.readyState === EventSource.CLOSED) startPolling();
+      };
+      // No hello within 6 s, or silence for 45 s (pings come every 20 s): the stream is stuck.
+      watchdog = setInterval(() => {
+        if (lastSeq < 0 ? Date.now() - lastHeard > 6000 : Date.now() - lastHeard > 45000) startPolling();
+      }, 2000);
     } catch {
       startPolling();
     }
     return () => {
+      stopped = true;
       es?.close();
       clearInterval(poll);
+      clearInterval(watchdog);
     };
   }, [loadReports, loadTrips]);
 
