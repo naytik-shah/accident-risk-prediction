@@ -44,6 +44,20 @@ FastAPI (scikit-learn) · Leaflet + Stadia/OpenStreetMap tiles**.
 - **Degrades gracefully:** if the weather feed is down or rate-limited, scores
   use the model, traffic and time of day (and the app says so).
 
+**Live layer (v3)**
+
+- **Accounts.** Email + password, only for reporting; viewing is open.
+- **Live road reports.** Accident, heavy traffic, waterlogging, landslide,
+  road work or pothole, from the phone's GPS or a tapped point. Every open map
+  gets them within seconds; nearby scores rise through a separate, labelled
+  part, "Live user reports (unverified)". Reports fade out on their own.
+- **Still there / Gone.** Other users confirm or dismiss; three "Gone" votes
+  hide a report; the reporter or an admin can remove it.
+- **Share my trip.** Phones that opt in send their speed; the server turns it
+  into per-road speeds (anonymous dots on the map), used as traffic where
+  TomTom has none. Admins can run a labelled **simulated trip** for demos.
+- **Phone demo link.** `npm run share` prints an https link to the laptop.
+
 **Maharashtra view (toggle, the v1 app)**
 
 - Tap-to-score anywhere in the state, 18 curated locations, an 87-cell live
@@ -145,9 +159,9 @@ Full formulas, data pipeline and API contracts: [`docs/TRD.md`](docs/TRD.md).
   one, traffic is marked unavailable and its weight is shared across the
   other parts)
 
-> The npm scripts use Windows paths for the Python venv
-> (`ml-service\.venv\Scripts\python`). On macOS/Linux, replace that path with
-> `ml-service/.venv/bin/python` in the root `package.json`.
+> The npm scripts run Python through `scripts/py.js`, which finds the venv on
+> Windows, macOS and Linux. On a Mac, port 5000 is taken by AirPlay: set
+> `PORT=5001` in `server/.env` and `API_PORT=5001` in `client/.env`.
 
 ### 1. Install
 
@@ -171,6 +185,8 @@ locally:
 | `ML_SERVICE_URL` | `http://localhost:8000` | FastAPI model service |
 | `TOMTOM_API_KEY` | — | TomTom Traffic Flow |
 | `CLIENT_ORIGIN` | `http://localhost:5173` | CORS |
+| `JWT_SECRET` | random per start | Signs log-in sessions (v3); set a long random value to keep sessions across restarts |
+| `ADMIN_EMAILS` | — | Comma-separated emails that get admin rights (remove any report, simulated trip) |
 
 ### 3. Run
 
@@ -197,6 +213,9 @@ the API to start; the app copes.
 | `npm run train:mmr` | Train and evaluate the MMR hotspot model (`notebooks/train_mmr_model.ipynb`); writes `ml-service/mmr_model.pkl` and `mmr_model_meta.json` **only if the round beats the previous best**. Set `MMR_NOTE`, `MMR_CANDIDATES`, `MMR_FORCE` to script rounds |
 | `npm run data:mmr` | Rebuild the MMR road cells, insights and highways from `server/data/mmr/raw/` |
 | `npm --prefix server run seed` | Re-seed the 18 statewide locations |
+| `npm --prefix server run seed:demo` | Create a demo admin and user; their passwords are written to `server/.env` only |
+| `npm --prefix server test` | Server unit tests (scores unchanged without reports, decay, trust, crowd-speed filters, auth) |
+| `npm run share` | Build the app, start it, keep the Mac awake and print an https link for phones (needs `cloudflared`) |
 
 ### Rebuilding the MMR data from scratch
 
@@ -255,6 +274,11 @@ deployed model service needs `mmr_model.pkl` (committed) and nothing from
 | GET | `/probe?lat=&lng=&region=mmr` | Score any MMR point on demand (default region is the state) |
 | GET | `/highways` | Statewide highways, scored stretches and black spots |
 | GET | `/locations`, `/risk`, `POST /risk/refresh`, `/risk/:slug/history`, `/boundary`, `/districts` | The v1 statewide routes, unchanged |
+| POST | `/auth/signup`, `/auth/login`, `/auth/logout`; GET `/auth/me` | v3 accounts (httpOnly session cookie) |
+| GET | `/reports` | Active live reports (public) |
+| POST / DELETE | `/reports`, `/reports/:id/vote`, `/reports/:id` | Send, vote on, remove a report (logged in) |
+| GET / POST | `/trips`, `/trips/ping`, `/trips/end`, `/trips/simulate` | Trip dots and crowd speeds; share a trip; admin simulated trip |
+| GET | `/live/stream`, `/live/events?since=` | Live events (server-sent events, or polled) |
 
 **FastAPI** (`http://localhost:8000`)
 

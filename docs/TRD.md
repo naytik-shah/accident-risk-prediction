@@ -8,6 +8,10 @@ Read alongside `PRD.md` (scope, locations) and `CLAUDE.md` (quick index).
 > (e.g. `scoring.js` → §4). Changes to v1: §1 (two models), §4d (highways),
 > §6 (new routes), §10, §11.
 
+> **v3 (2026-12-11): accounts and live updates** are in **Part C
+> (§21–§27)**. They amend §6 (routes), §8 (live push), §10 (files), §11 and
+> §14 (a new, conditional score part); each amendment is marked "v3".
+
 ## 1. Architecture
 
 Two backend services — final, do not collapse into one:
@@ -273,6 +277,28 @@ feature list.
   `{hotspot_prob[], risk_score[]}`; `GET /mmr/meta` — evaluation, importances and
   history; `GET /health` lists both models' metrics
 
+**v3 routes (Part C).** Viewing routes need no login; the others need the
+session cookie (§21).
+- `POST /api/auth/signup` `{name, email, password}` · `POST /api/auth/login`
+  `{email, password}` · `POST /api/auth/logout` · `GET /api/auth/me` → `{user}`
+  where `user = {id, name, email, isAdmin}` or `null`
+- `GET /api/reports` → `{types, reports[]}` (public) · `POST /api/reports`
+  `{type, lat, lng, source: gps|map, device?: {lat, lng, accuracy}, note?}` ·
+  `POST /api/reports/:id/vote` `{value: still|gone}` · `DELETE /api/reports/:id`
+- `GET /api/trips` → `{dots[], cells[], simulating}` · `POST /api/trips/ping`
+  `{tripId, points: [{lat, lng, accuracy, t}]}` · `POST /api/trips/end` ·
+  admin: `POST /api/trips/simulate`, `POST /api/trips/simulate/stop`
+- `GET /api/live/stream` (server-sent events) · `GET /api/live/events?since=N`
+  (the same events, for polling)
+
+A report as the API returns it:
+```json
+{"id":"6b1b2965…","type":"accident","label":"Accident","icon":"warning","lat":19.0392,"lng":72.8621,
+ "area":"F/N Ward (BMC)","source":"gps","gpsVerified":true,"note":"Two cars, left lane blocked",
+ "still":1,"gone":0,"trust":0.9,"createdAt":1796942181035,"expiresAt":1796952981034,
+ "mine":false,"myVote":null,"canRemove":false}
+```
+
 ## 7. Frontend / heatmap architecture
 
 - **Map:** Leaflet with Stadia "Alidade Smooth" / "Alidade Smooth Dark"
@@ -313,6 +339,10 @@ Rate-limit check: TomTom's free tier allows 2,500 non-tile requests/day. At
 18 locations per refresh, a 3-minute interval run for a full hour of testing
 is 18 × 20 = 360 requests — comfortably inside budget even with repeated
 testing across a build session.
+
+**v3:** live *events* (reports, votes, trip speeds) are pushed as they
+happen (§25). That is not polling: the server sends small messages only
+when something changes. The full refresh stays behind the toggle.
 
 ## 9. Error handling summary
 
@@ -374,6 +404,21 @@ testing across a build session.
                                    MmrRail, AreaCard, InsightsPanel, charts, HighwayCard, RegionToggle
 ```
 
+**v3 additions**
+```
+  /server/models/User.js, Report.js, TripPing.js      accounts, reports (2dsphere + TTL), trip speeds (TTL)
+  /server/middleware/auth.js, rateLimit.js            session cookie, requireUser / requireAdmin; limiter
+  /server/routes/auth.js, live.js                     §21; reports, trips, live stream (§22–§25)
+  /server/services/reports.js                         report index, trust, decay, the reports part (§23)
+  /server/services/crowd.js, simulate.js              crowd speed (§24), the admin's simulated trip
+  /server/services/live.js                            event stream + numbered event log (§25)
+  /server/scripts/seedDemo.js                         demo admin + user (passwords go to server/.env only)
+  /server/test/                                       node:test unit tests (`npm --prefix server test`)
+  /scripts/share.js                                   `npm run share`: phone demo link (§27)
+  /client/src/components/                             Modal, AuthDialog, AccountSheet, ReportSheet, ReportCard, LiveLayers
+  /client/src/hooks/                                  useAuth, useLive, useTrip
+```
+
 ## 11. Non-negotiables
 
 - Two services, live models — never bake weights into JS.
@@ -388,7 +433,12 @@ testing across a build session.
   (they're shown on cards only).
 - **No invented numbers:** every figure in the why-panel cites its source;
   missing data is shown as missing.
-- No auth, no admin panel, no notifications.
+- No auth, no admin panel, no notifications. **v3:** accounts exist only
+  to send, vote on and remove live reports and to share a trip (Part C);
+  viewing stays open; there is still no admin panel and no notifications.
+- **v3:** live reports and crowd speed are rule-based parts, like traffic.
+  They are never model inputs or labels, and everything from users is
+  labelled "unverified" (and "simulated" where it is).
 
 ---
 
@@ -589,6 +639,10 @@ accident_risk = 0.40·model + 0.25·weather + 0.15·traffic + 0.20·time
   be an input (leakage). They are shown on cards only.
 - Weights were the user's choice (model-led). They are not calibrated
   against outcomes.
+- **v3:** a fifth part, `reports` (weight 0.15), applies only where live
+  reports are within 750 m (§23); elsewhere it is `null`, dropped, and the
+  score is exactly the four-part score above. Where TomTom has no data,
+  crowd trip speed (§24) fills the `traffic` part.
 
 ## 15. Tap anywhere in MMR
 
@@ -679,3 +733,135 @@ Stated in the UI or the docs where they matter:
   marks 2,234 cells at ≥ 8% and is an estimate.
 - Open-Meteo's free tier can rate-limit; the app degrades as described in §14.
 - The live-part point values and all weights are illustrative defaults.
+
+
+---
+
+# Part C — accounts and live updates (v3, built 2026-12-11)
+
+Faculty asked for authentication and live updates (`PRD.md` §1, §3c). Both
+live in Express; FastAPI and the trained model are unchanged.
+
+## 21. Accounts
+
+- `User`: `email` (unique, lower-case), `name` (≤ 60), `passwordHash`
+  (bcrypt, cost 10), `createdAt`. Passwords need 8+ characters.
+- Session: a JWT (HS256, 7 days) in an **httpOnly, SameSite=Lax** cookie
+  `mmr_session`, `secure` when the request came over https (`trust proxy` is
+  on, so this works behind Render or the tunnel). The page only ever sees
+  `{id, name, email, isAdmin}`.
+- `JWT_SECRET` in `server/.env`; if it is missing (or still the
+  `change_me…` placeholder) a random one is used and sessions end on restart.
+- **Admin** = an email listed in `ADMIN_EMAILS` (comma-separated). Admins can
+  remove any report and run the simulated trip. No admin panel.
+- Limits: 10 sign-up / log-in tries per 10 minutes per IP; log-in failures
+  return one generic message.
+- `npm --prefix server run seed:demo` creates `admin@demo.test` and
+  `user@demo.test` with generated passwords written only to `server/.env`.
+
+## 22. Live reports
+
+| Type | Lifetime | Points |
+|---|---|---|
+| accident | 3 h | 100 |
+| landslide / debris | 12 h | 100 |
+| waterlogging | 6 h | 80 |
+| heavy traffic | 1 h | 60 |
+| road work / closure | 12 h | 50 |
+| pothole / bad road | 24 h | 40 |
+
+- A report must be inside MMR and near a mapped road cell (`cellAt`); it
+  stores the cell and its area.
+- **GPS-verified:** sent from the phone's location with accuracy ≤ 100 m and
+  the phone within 300 m of the point.
+- The same person reporting the same type within 200 m while theirs is still
+  active gets "already reported" (409).
+- Votes: "still" or "gone", one per user per report (a new vote replaces the
+  old one), never on your own report. Hidden when gone ≥ 3 and gone > still.
+  The reporter or an admin can remove it.
+- Limits: 5 reports and 30 votes per 10 minutes per user.
+- Storage: MongoDB (2dsphere index; a TTL index deletes it at `expiresAt`)
+  and an in-memory index loaded at start-up; a sweep every 30 s expires them
+  live.
+
+## 23. The reports part (amends §14)
+
+For a point, every active report within **750 m** adds:
+
+```
+points = typePoints × freshness × reach × trust
+freshness = 1 → 0.3, linearly over the report's lifetime
+reach     = 1 within 150 m → 0 at 750 m
+trust     = clamp(0.6 + 0.2·gpsVerified + min(0.3, 0.1·still) − 0.25·gone, 0.1, 1)
+reports   = min(100, Σ points)        (null when there are none)
+```
+
+Each report becomes a ranked reason in the §4 format, e.g. "Accident reported
+12 min ago — 130 m away · 1 confirmed · GPS-verified · unverified user report".
+The breakdown shows the row "Live user reports (unverified)" only when the part
+exists, and the card lists a report reason first. Weights, points, lifetimes
+and distances are illustrative defaults. Unit test: with no reports, every
+score equals the four-part v2 score.
+
+## 24. Share my trip → crowd speed
+
+- The phone (page open, after a privacy notice) sends `{lat, lng, accuracy,
+  t}` every ~10 s in batches; the screen is kept on (Wake Lock) where allowed.
+- Speeds come from consecutive points 3–120 s apart, accuracy ≤ 50 m, under
+  150 km/h, and only once the trip has moved ≥ 200 m in the last 5 minutes
+  (so waiting or parking doesn't read as a jam). Each speed is credited to
+  the 500 m road cell it was measured on.
+- Per cell: the **median** speed over the last 15 minutes vs what the road
+  should allow (the cell's mapped speed limits, clamped 20–100, else 40 km/h).
+  `slowdown = (expected − speed) / expected`; `traffic = clamp(slowdown / 0.6)
+  × 100` (0 below 5%), the same shape as the TomTom part.
+- Used as the traffic part **only where TomTom has no data**: the map surface
+  and black-spot pins (which never call TomTom), and taps where TomTom fails.
+  Real TomTom data wins on a tap.
+- Privacy: other people see an anonymous dot and its speed, never a name.
+  Points (`TripPing`) are deleted after 30 minutes (simulated: 15).
+- **Simulated trip (admin):** a server-side drive of 9 waypoints Thane → Sion
+  on the Eastern Express Highway, replayed 6× faster than real time with set
+  speeds (55 → 9 km/h near Vikhroli → 35). Tagged `simulated` in the data,
+  the dot, the reason ("… from 1 trip (simulated)") and the notice.
+
+## 25. Live push (amends §8)
+
+- `GET /api/live/stream`: server-sent events, no extra library. Events:
+  `hello`, `report:new|update|remove` (the public report, no user ids),
+  `surface:patch` (`{scores: [[cellIndex, score]…], blackspots: {id:
+  snapshot}}` for cells and black spots near the change), `trips` (`{dots,
+  cells}`), and a `ping` every 20 s.
+- After any change the server re-scores only nearby cells (`applyLive`,
+  using the last refresh's model / weather / time inputs) and black spots;
+  the page merges the patch into the surface.
+- An open road card is re-scored from the server's cached inputs (no new
+  TomTom or weather call); an open black-spot card is re-fetched.
+- **Fallback:** every event is also numbered and the last 300 are kept. If
+  the stream goes quiet (no `hello` in 6 s, or nothing for 45 s) the page
+  polls `GET /api/live/events?since=N` every 3 s instead. This matters on the
+  phone demo link: Cloudflare quick tunnels hold event streams back.
+
+## 26. Privacy and abuse
+
+- Viewing needs no account; accounts hold only name, email and a hash.
+- Reports carry no user name in public; the API says only `mine` / `myVote`
+  / `canRemove` for the viewer.
+- Everything from users is labelled unverified, fades out, and can be voted
+  down; limits per §21–§22; inputs are validated server-side (bounds, types,
+  note ≤ 140).
+- Trip points expire after 30 minutes; there is no trip history.
+- Known limit: reports and trips are also held in one server's memory, so
+  v3 assumes a single API instance.
+
+## 27. Phone demo link
+
+`npm run share` (`scripts/share.js`): builds the client, starts the
+database, model service and API in production mode (or reuses them if the
+API already answers), keeps the Mac awake with `caffeinate -dims` while it
+runs, and opens a Cloudflare quick tunnel (`cloudflared tunnel --url
+http://localhost:<PORT>`) whose https link it prints. The API serves the
+built page on the same port. https matters: phones only give a page GPS on
+a secure link. The link changes each run, needs no Cloudflare account, and
+stops with Ctrl+C. `cloudflared` is found on the PATH, in `~/.local/bin`, or
+via `CLOUDFLARED=`.

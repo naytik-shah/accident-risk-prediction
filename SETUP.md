@@ -29,11 +29,11 @@ v1 statewide line and is behind `mmr`.
 
 ## Install and run (macOS)
 
-The root `package.json` scripts use **Windows venv paths**
-(`ml-service\.venv\Scripts\python`). They will NOT work on a Mac as they are.
-Either run the commands below by hand, or replace `ml-service\\.venv\\Scripts\\python`
-with `ml-service/.venv/bin/python` (and `\\` with `/` in the `cd` paths) in the
-root `package.json`.
+**Update (Mac setup, 2026-12):** the root scripts now run Python through
+`scripts/py.js`, so `npm run setup` and `npm run dev` work on macOS as they
+are. macOS AirPlay holds port 5000, so this Mac uses `PORT=5001` in
+`server/.env` and `API_PORT=5001` in `client/.env`. The manual steps below
+still work.
 
 ```bash
 # 1. Environment files
@@ -63,6 +63,21 @@ Optional extras:
 - Retrain MMR model: needs `ml-service/requirements-build.txt` and jupyter; see `npm run train:mmr` in `package.json`.
 - Rebuild MMR data (`npm run data:mmr`): needs the raw OSM files listed below.
 - Production-style: `npm --prefix client run build`, then `npm --prefix server start` serves everything on :5000.
+
+## v3: demo accounts, tests and the phone demo link
+
+```bash
+npm --prefix server run seed:demo   # demo admin + user; passwords are written to server/.env only
+npm --prefix server test            # unit tests
+npm run share                       # https link for a phone (Ctrl+C to stop)
+```
+
+**Phone demo link** needs `cloudflared`. On an Apple-silicon Mac, download
+`cloudflared-darwin-arm64.tgz` from https://github.com/cloudflare/cloudflared/releases
+(check its sha256 against the release page), unpack it and put `cloudflared`
+in `~/.local/bin`. `npm run share` builds the app, starts it (or reuses a
+running `npm run dev`), keeps the Mac awake and prints the link. A brand-new
+link can take a minute before your network's DNS finds it.
 
 ## Environment variables (no real values here)
 

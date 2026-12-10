@@ -9,6 +9,13 @@ Working document for building, not a submission deliverable. Read alongside
 > v2 is **built** (status and known gaps in §10). The statewide spec (§3b, §4)
 > is kept unchanged because code comments cite it.
 
+> **Version 3 (2026-12-11): accounts and live updates.** After the second
+> faculty review, logged-in users can send **live road reports** (accident,
+> heavy traffic, waterlogging…) that every open map receives within seconds,
+> confirm or dismiss other people's reports, and **share a trip** so phone
+> speeds fill in traffic where TomTom has none. Viewing never needs an account.
+> Scope: §3c; criteria: §5; status: §10b; technical spec: `TRD.md` Part C.
+
 ## 1. Problem
 
 Faculty PS: predict accident risk dynamically from live weather + traffic
@@ -24,6 +31,14 @@ reflects current conditions, not a static historical map.
 v1's weak point was the model: it was trained on a near-synthetic Kaggle
 file (CV accuracy 0.33 = chance), with only 28 Mumbai rows. v2 replaces it
 for MMR with a model trained on **real, located MMR crash records** (§6).
+
+**Faculty feedback on v2 (2026-12):**
+3. **Add an authentication module.**
+4. **Make it live.** The map should update by itself when something
+   happens on the road, not only when a timer or button refreshes it.
+
+v3 answers both together (§3c): an account is what lets a person report
+what they see, and their reports and trips are what make the map live.
 
 ## 2. Users & context
 
@@ -94,10 +109,42 @@ layer (§9).
 - Last-few-snapshots trend view per location.
 
 **Explicitly out of scope (both views):**
-- User auth / login, admin CRUD panels, notifications/alerts/SMS,
+- User auth / login, admin CRUD panels, notifications/alerts/SMS (v1 only:
+  v3 adds accounts and live reports to the MMR view, §3c),
   free-text location search (tapping the map is the only way to pick a
   non-curated place). Anything not listed above is scope creep —
   decline it and point back here.
+
+## 3c. Scope (v3 — accounts and live updates, MMR only)
+
+- **Accounts:** email + password sign-up / log in. Needed only to report,
+  vote or share a trip; looking at the map stays open to everyone.
+- **Live reports:** six types (accident, landslide / debris, waterlogging,
+  heavy traffic, road work / closure, pothole / bad road), placed from the
+  phone's GPS or by tapping the map, with an optional 140-character note.
+  Each fades out after a lifetime that suits its type (1 h for traffic up to
+  24 h for a pothole).
+- **Moderation:** other users mark a report "Still there" or "Gone"; three or
+  more "Gone" votes (outnumbering "Still there") hide it. The reporter and
+  admins (emails listed in `server/.env`) can remove it.
+- **Score:** a new, clearly labelled part, **"Live user reports
+  (unverified)"**, applies only where reports are near. Everywhere else the
+  score is exactly the v2 score.
+- **Live push:** new reports, votes and trip speeds reach every open map
+  within about a second (3 s on the phone demo link), re-colouring the
+  nearby surface and re-scoring any open card. The full refresh stays behind
+  the Live switch (§3, `TRD.md` §8).
+- **Share my trip (m-Indicator style):** with a privacy notice first, the
+  phone sends its position every ~10 s; the server turns that into speeds per
+  500 m road stretch, used as traffic where TomTom has no data. Others see an
+  anonymous dot only.
+- **Simulated trip (admin, demo only):** a labelled drive Thane → Sion on the
+  Eastern Express Highway with a jam near Vikhroli, so the feature can be
+  shown without a car. Its data says "Simulated" everywhere.
+- **Phone demo link:** `npm run share` gives an https link (Cloudflare quick
+  tunnel) so a phone can use GPS against the laptop's server.
+- **Not in v3:** push notifications / SMS, photo uploads, password reset by
+  email, social login, a separate admin panel, reports in the statewide view.
 
 ## 4. Locations — statewide curated set (v1, frozen)
 
@@ -142,6 +189,17 @@ points; 12 non-landslide points span MMR, Pune, Nashik, Nagpur, Aurangabad,
 and Konkan so the map doesn't visually cluster around Mumbai alone.
 
 ## 5. Success criteria
+
+**v3 (accounts and live updates) — met on 2026-12-11 (see §10b):**
+- With no reports or trips, every MMR score is identical to v2 (unit test).
+- A report sent from one browser appears on another within seconds, raises
+  the nearby score and shows as its own breakdown row, labelled unverified.
+- Votes, hiding and removal work as in §3c; limits stop floods (5 reports
+  and 30 votes per 10 minutes per user; 10 log-in tries per 10 minutes).
+- A shared or simulated trip shows a moving dot and road speeds, labelled
+  simulated where it is.
+- `npm run share` gives a working https link; the existing UI is unchanged
+  apart from the new Report and account buttons.
 
 **v2 (MMR) — all met on 2026-10-21 (see §10):**
 - The app opens on MMR. The hotspot surface, black-spot pins and area view
@@ -291,6 +349,24 @@ border leaves out the Murbad, Shahapur and Wada parts of MMRDA's region; the
 2024 Mumbai report and any Thane / Navi Mumbai time-of-day data are not
 available; Open-Meteo's free tier can rate-limit (the app then scores from
 road layout and time of day and says so).
+
+## 10b. Status (v3) — built and checked 2026-12-11
+
+| Item | Status |
+|---|---|
+| Accounts: sign up, log in, log out, session cookie, admin by email | Done |
+| Live reports: create, vote, hide, remove, expire | Done |
+| "Live user reports (unverified)" score part (only where reports exist) | Done, unit-tested |
+| Live push (server-sent events) + 3 s polling fallback | Done |
+| Share my trip + crowd speed; admin simulated trip | Done |
+| Phone demo link (`npm run share`) | Done |
+| Feature guide PDF (`docs/v3-feature-guide.pdf`) | Done |
+
+**Known limits:** reports and trips are kept in server memory as well as
+MongoDB, so v3 assumes one API server (fine for the demo and a single Render
+instance). Report weights and lifetimes are illustrative, not calibrated.
+Phone browsers stop GPS when the page is in the background, so trip sharing
+needs the page open. The quick-tunnel link changes each run.
 
 ## 11. Future — Pune / rest of Raigad
 

@@ -10,10 +10,15 @@ College PBL project — do not add anything beyond what's scoped below.
 > **frozen**: its only addition is a major-highways layer. Do not spend time
 > improving it. Status and known gaps: `PRD.md` §10.
 
+> **v3 (built 2026-12-11): accounts and live updates.** Logged-in users send
+> live road reports, confirm or dismiss them, and share trips (crowd speed);
+> every open map gets these within seconds. Viewing needs no account. Scope
+> `PRD.md` §3c / §10b; spec `TRD.md` Part C §21–§27.
+
 **Product scope, MMR data and areas, why-panel, status → `PRD.md`**
-(v2: §1–§3, §5–§11; v1 statewide: §3b, §4)
-**Technical spec → `TRD.md`** (v2 MMR: Part B §12–§20; v1 statewide: §1–§9;
-highways: §4d)
+(v2: §1–§3, §5–§11; v3: §3c, §10b; v1 statewide: §3b, §4)
+**Technical spec → `TRD.md`** (v2 MMR: Part B §12–§20; v3 live layer: Part C
+§21–§27; v1 statewide: §1–§9; highways: §4d)
 
 Read both before proposing anything not already decided in them. If a
 choice isn't covered by either file, stop and ask rather than assuming.
@@ -49,10 +54,19 @@ Keep the existing section numbers: code comments cite them.
 - **Points:** MMR = official black spots + tap-anywhere in MMR. Statewide =
   the fixed 18 in `PRD.md` §4 + tap-anywhere. No free-text geocoding or
   location search.
-- **No auth, no admin panel, no notifications, no user accounts.**
+- **Accounts only for the live layer (v3).** Email + password, needed only to
+  report, vote or share a trip; viewing stays open. Admins are emails in
+  `ADMIN_EMAILS`. Still no admin panel, no notifications, no social login.
+- **User data is rule-based and labelled (v3).** Live reports are their own
+  score part ("Live user reports (unverified)", 15%) that exists only where
+  reports are near (`TRD.md` §23); crowd trip speed stands in for traffic only
+  where TomTom has none (§24). Neither is ever a model input or label. With no
+  reports or trips, scores must equal the v2 scores (unit-tested). Simulated
+  trips are labelled simulated everywhere.
 - **Map: Leaflet + Stadia Alidade Smooth tiles (OSM data).** No Mapbox/Google
   Maps. Stadia is key-free on localhost only.
 - **Live refresh is toggle-gated** (`TRD.md` §8) — not always-on polling.
+  v3's push stream (§25) only carries small events when something changes.
 - **Scores are weighted composites with ranked reasons:**
   - MMR (`TRD.md` §14): model 40 · weather 25 · traffic 15 · time-of-day /
     season 20 (from real crash distributions). A missing weather or traffic
@@ -80,8 +94,11 @@ a MoRTH / NCRB cause breakdown; Pune; per-cell SHAP reasons.
 
 `npm run setup` once, then `npm run dev` (Docker Desktop must be running for
 Mongo). Web :5173 · API :5000 · model :8000. Retrain v1: `npm run train`.
-Retrain MMR: `npm run train:mmr`. Rebuild MMR data: `npm run data:mmr`
-(needs `ml-service/requirements-build.txt` and the raw downloads, see
+Retrain MMR: `npm run train:mmr`. v3: `npm --prefix server run seed:demo`
+(demo admin + user, passwords into `server/.env`), `npm --prefix server test`
+(unit tests), `npm run share` (https phone link via Cloudflare, `TRD.md` §27).
+On this Mac the API runs on :5001 (macOS AirPlay holds :5000).
+Rebuild MMR data: `npm run data:mmr` (needs `ml-service/requirements-build.txt` and the raw downloads, see
 `README.md`).
 
 ## Folder structure
