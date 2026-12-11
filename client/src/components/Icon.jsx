@@ -100,6 +100,7 @@ const PATHS = {
   grid: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
   arrowR: <path d="M5 12h14M13 6l6 6-6 6" />,
   list: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
+  more: <path d="M5.5 12h.01M12 12h.01M18.5 12h.01" />,
   chevronL: <path d="M15 5l-7 7 7 7" />,
   chevronR: <path d="M9 5l7 7-7 7" />,
   refresh: (

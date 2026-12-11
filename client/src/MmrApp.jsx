@@ -27,7 +27,7 @@ import { useTrip } from './hooks/useTrip';
 // MMR view (PRD §3, TRD §18): the project's main screen.
 const ease = { type: 'spring', stiffness: 380, damping: 38 };
 const VIEWS = [
-  { value: 'live', label: 'Live' },
+  { value: 'live', label: 'Map' },
   { value: 'areas', label: 'Areas' },
   { value: 'why', label: 'Why' },
 ];
@@ -521,37 +521,30 @@ export default function MmrApp({ region, setRegion }) {
           heatOnly={heatOnly}
           setHeatOnly={setHeatOnly}
           compact={!desktop}
-          leading={<RegionToggle region={region} setRegion={setRegion} compact={!desktop} />}
+          leading={<RegionToggle region={region} setRegion={setRegion} />}
+          extra={
+            <>
+              {desktop ? (
+                <button
+                  type="button"
+                  onClick={openReport}
+                  className="flex h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition hover:bg-[var(--card-2)] active:scale-95"
+                >
+                  <Icon name="megaphone" size={15} stroke={2} />
+                  Report
+                </button>
+              ) : (
+                <IconButton onClick={openReport} label="Send a live report">
+                  <Icon name="megaphone" size={16} stroke={2} />
+                </IconButton>
+              )}
+              <IconButton onClick={openAccount} label={auth.user ? `Account: ${auth.user.name}` : 'Log in'} active={trip.sharing}>
+                <Icon name={trip.sharing ? 'nav' : 'user'} size={16} stroke={2} />
+              </IconButton>
+            </>
+          }
         />
       </div>
-
-      {/* v3: Report and account sit in their own small card under the toolbar, so the toolbar itself
-          (and the rail it would otherwise cover at 1280 px) stays exactly as it was. */}
-      {desktop && !heatOnly && !showDrawer && (
-        <div className="card absolute top-[76px] right-4 z-[600] flex items-center gap-0.5 rounded-full p-1.5">
-          <button
-            type="button"
-            onClick={openReport}
-            className="flex h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition hover:bg-[var(--card-2)] active:scale-95"
-          >
-            <Icon name="megaphone" size={15} stroke={2} />
-            Report
-          </button>
-          <IconButton onClick={openAccount} label={auth.user ? `Account: ${auth.user.name}` : 'Log in'} active={trip.sharing}>
-            <Icon name={trip.sharing ? 'nav' : 'user'} size={16} stroke={2} />
-          </IconButton>
-        </div>
-      )}
-      {!desktop && !heatOnly && !sheetExpanded && !popup && (
-        <div className="card absolute top-[112px] right-3 z-[600] flex flex-col gap-0.5 rounded-full p-1">
-          <IconButton onClick={openReport} label="Send a live report">
-            <Icon name="megaphone" size={16} stroke={2} />
-          </IconButton>
-          <IconButton onClick={openAccount} label={auth.user ? `Account: ${auth.user.name}` : 'Log in'} active={trip.sharing}>
-            <Icon name={trip.sharing ? 'nav' : 'user'} size={16} stroke={2} />
-          </IconButton>
-        </div>
-      )}
 
       <LiveNotices
         desktop={desktop}

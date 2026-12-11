@@ -1,10 +1,13 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { IconButton, Segmented, Switch } from './Controls';
 import Icon from './Icon';
 import { timeAgo } from '../lib/risk';
 import { useNow } from '../hooks/useMedia';
+import { LIVE_INTERVAL_MS } from '../hooks/useRiskData';
 
 const VIEWS = [
-  { value: 'live', label: 'Live' },
+  { value: 'live', label: 'Map' },
   { value: 'districts', label: 'Districts' },
 ];
 const MODES = [
@@ -19,12 +22,58 @@ function countdown(ms) {
 
 const Divider = ({ className = 'mx-0.5' }) => <div className={`${className} h-5 w-px bg-[var(--line-2)]`} />;
 
+/** One row of the ⋯ menu: icon, label (+ optional hint) and an optional control on the right. */
+function MenuRow({ icon, label, hint, onClick, right, disabled }) {
+  const body = (
+    <>
+      {typeof icon === 'string' ? <Icon name={icon} size={15} stroke={2} className="t2 shrink-0" /> : icon}
+      <span className="min-w-0 flex-1 text-left leading-tight">
+        <span className="block text-[12.5px] font-medium">{label}</span>
+        {hint && <span className="t3 mono block text-[10.5px]">{hint}</span>}
+      </span>
+      {right}
+    </>
+  );
+  const cls = 'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2';
+  return onClick ? (
+    <button type="button" onClick={onClick} disabled={disabled} className={`${cls} transition hover:bg-[var(--card-2)] active:scale-[0.98] disabled:opacity-50`}>
+      {body}
+    </button>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
+}
+
 /**
- * Floating control strip: region, view, mode, live refresh (TRD §8), refresh, heatmap view.
- * On desktop it is one pill; on a phone (`compact`) it stacks into two rows so it fits 375 px.
+ * Floating control strip. The bar keeps what people use most: view, mode, the live status and `extra`
+ * (Report + account in MMR, Highways in the statewide view). Auto-refresh (TRD §8), Refresh now,
+ * Heatmap and the region switch (`leading`) sit in the ⋯ menu. On a phone (`compact`) it stacks
+ * into two rows so it fits 375 px.
  */
 export default function Toolbar({ view, setView, mode, setMode, heatOnly, setHeatOnly, live, setLive, refresh, refreshing, updatedAt, nextRefreshAt, compact, views = VIEWS, leading = null, extra = null }) {
   const now = useNow(1000);
+  const [menu, setMenu] = useState(false);
+  const wrap = useRef(null);
+
+  // Close the menu on an outside tap or Escape (capture, so Escape doesn't also clear the map selection).
+  useEffect(() => {
+    if (!menu) return;
+    const onDown = (e) => {
+      if (!wrap.current?.contains(e.target)) setMenu(false);
+    };
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setMenu(false);
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('keydown', onKey, true);
+    };
+  }, [menu]);
+
   const status = refreshing
     ? 'Updating…'
     : live && nextRefreshAt
@@ -33,68 +82,130 @@ export default function Toolbar({ view, setView, mode, setMode, heatOnly, setHea
 
   const viewSwitch = !heatOnly && <Segmented id="view" options={views} value={view} onChange={setView} />;
   const modeSwitch = view === 'live' && <Segmented id="mode" options={MODES} value={mode} onChange={setMode} />;
-  const liveControls = !heatOnly && (
-    <>
-      <div className="flex items-center gap-2 pl-1">
-        <span className="relative grid h-2 w-2 place-items-center" style={{ color: live ? 'var(--accent)' : 'var(--text-3)' }}>
-          <span className={`relative h-2 w-2 rounded-full bg-current ${live ? 'pulse-dot' : ''}`} />
-        </span>
-        {!compact && (
-          <div className="leading-tight">
-            <div className="text-[12.5px] font-medium">Live</div>
-            <div className="t3 mono text-[10.5px]">{status}</div>
-          </div>
-        )}
-        <Switch checked={live} onChange={setLive} label="Toggle live auto-refresh" />
-      </div>
-      <IconButton onClick={refresh} label="Refresh now" disabled={refreshing}>
-        <Icon name="refresh" size={16} stroke={2} className={refreshing ? 'animate-spin' : ''} />
-      </IconButton>
-    </>
+
+  const liveDot = (
+    <span className="relative grid h-[15px] w-[15px] shrink-0 place-items-center" style={{ color: live ? 'var(--accent)' : 'var(--text-3)' }}>
+      <span className={`relative h-2 w-2 rounded-full bg-current ${live ? 'pulse-dot' : ''}`} />
+    </span>
   );
-  const heat = view === 'live' && (
+
+  // Live status: the dot pulses while auto-refresh is on. Tapping it opens the menu, where the switch is.
+  const liveStatus = !heatOnly && (
     <button
       type="button"
-      onClick={() => setHeatOnly(!heatOnly)}
-      className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition active:scale-95 ${
-        heatOnly ? 'bg-[var(--text)] text-[var(--card)]' : 'hover:bg-[var(--card-2)]'
-      }`}
+      onClick={() => setMenu(!menu)}
+      aria-label={live ? `Live auto-refresh on, ${status}` : `Auto-refresh off, ${status}`}
+      title="Live refresh"
+      className={`flex items-center gap-2 rounded-full transition hover:bg-[var(--card-2)] active:scale-95 ${compact ? 'h-9 w-9 justify-center' : 'h-9 px-2.5'}`}
     >
-      <Icon name={heatOnly ? 'close' : 'layers'} size={15} stroke={2} />
-      {heatOnly ? 'Exit heatmap' : compact ? '' : 'Heatmap'}
+      <span className="relative grid h-2 w-2 place-items-center" style={{ color: live ? 'var(--accent)' : 'var(--text-3)' }}>
+        <span className={`relative h-2 w-2 rounded-full bg-current ${live ? 'pulse-dot' : ''}`} />
+      </span>
+      {!compact && (
+        <span className="text-left leading-tight">
+          <span className="block text-[12.5px] font-medium">{live ? 'Live' : 'Auto-refresh off'}</span>
+          <span className="t3 mono block text-[10.5px]">{status}</span>
+        </span>
+      )}
     </button>
+  );
+
+  const exitHeat = heatOnly && (
+    <button
+      type="button"
+      onClick={() => setHeatOnly(false)}
+      className="flex h-9 items-center gap-1.5 rounded-full bg-[var(--text)] px-3 text-[12.5px] font-medium text-[var(--card)] transition active:scale-95"
+    >
+      <Icon name="close" size={15} stroke={2} />
+      Exit heatmap
+    </button>
+  );
+
+  const menuButton = !heatOnly && (
+    <IconButton onClick={() => setMenu(!menu)} label="More options" active={menu}>
+      <Icon name="more" size={16} stroke={3} />
+    </IconButton>
+  );
+
+  const menuPanel = (
+    <AnimatePresence>
+      {menu && !heatOnly && (
+        <motion.div
+          initial={{ opacity: 0, y: -6, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.98 }}
+          transition={{ duration: 0.16 }}
+          role="menu"
+          className={`card absolute top-[calc(100%+8px)] z-10 w-[250px] origin-top-right rounded-[20px] p-1.5 ${compact ? 'left-1/2' : 'right-0'}`}
+          style={compact ? { marginLeft: -125 } : undefined}
+        >
+          <MenuRow
+            icon={liveDot}
+            label="Auto-refresh"
+            hint={`every ${Math.round(LIVE_INTERVAL_MS / 60000)} min`}
+            right={<Switch checked={live} onChange={setLive} label="Toggle live auto-refresh" />}
+          />
+          <MenuRow
+            icon="refresh"
+            label={refreshing ? 'Updating…' : 'Refresh now'}
+            hint={`Updated ${timeAgo(updatedAt, now)}`}
+            disabled={refreshing}
+            onClick={() => {
+              refresh();
+              setMenu(false);
+            }}
+          />
+          {view === 'live' && (
+            <MenuRow
+              icon="layers"
+              label="Heatmap"
+              hint="full-screen risk map"
+              onClick={() => {
+                setHeatOnly(true);
+                setMenu(false);
+              }}
+            />
+          )}
+          {leading && (
+            <>
+              <div className="mx-2.5 my-1 h-px bg-[var(--line-2)]" />
+              <div className="px-2.5 pt-1 pb-1.5">
+                <div className="t3 mb-1.5 text-[10.5px] font-semibold tracking-[0.08em] uppercase">Region</div>
+                {leading}
+              </div>
+            </>
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 
   if (compact) {
     return (
-      <div className="card flex max-w-full flex-col items-center gap-1.5 rounded-[26px] p-1.5">
-        {!heatOnly && (
-          <div className="flex items-center gap-1.5">
-            {leading}
-            {viewSwitch}
-          </div>
-        )}
+      <div ref={wrap} className="card relative flex max-w-full flex-col items-center gap-1.5 rounded-[26px] p-1.5">
+        {viewSwitch}
         <div className="flex items-center gap-1">
           {modeSwitch}
-          {liveControls}
+          {liveStatus}
           {!heatOnly && extra}
-          {heat}
+          {menuButton}
+          {exitHeat}
         </div>
+        {menuPanel}
       </div>
     );
   }
 
   return (
-    <div className="card flex items-center gap-1.5 rounded-full p-1.5 pl-2">
-      {!heatOnly && leading}
-      {!heatOnly && leading && <Divider />}
+    <div ref={wrap} className="card relative flex items-center gap-1.5 rounded-full p-1.5 pl-2">
       {viewSwitch}
       {modeSwitch}
       {!heatOnly && <Divider className="mx-1" />}
-      {liveControls}
+      {liveStatus}
       {!heatOnly && extra}
-      {view === 'live' && <Divider />}
-      {heat}
+      {menuButton}
+      {exitHeat}
+      {menuPanel}
     </div>
   );
 }

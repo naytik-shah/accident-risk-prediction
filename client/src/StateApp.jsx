@@ -280,7 +280,7 @@ export default function StateApp({ region, setRegion }) {
           heatOnly={heatOnly}
           setHeatOnly={setHeatOnly}
           compact={!desktop}
-          leading={<RegionToggle region={region} setRegion={setRegion} compact={!desktop} />}
+          leading={<RegionToggle region={region} setRegion={setRegion} />}
           extra={
             view === 'live' && mode === 'accident' ? (
               <button
