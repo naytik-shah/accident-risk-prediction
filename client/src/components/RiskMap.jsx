@@ -129,6 +129,76 @@ export function PopupPan({ focus, pad, flownRef }) {
   return null;
 }
 
+// After a card is drawn, measure it: if it overlaps the floating toolbar or runs off the screen's side (its real height can be more
+// than PopupPan's estimate, and a fly centres the point without room for the card), nudge the map down
+// so the card sits just below the bar. Cards animate in and grow as their content loads, so this checks
+// for a few seconds after the map settles, and stops as soon as the user drags or zooms the map.
+export function PopupClear({ cardKey, lat, lng }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!cardKey) return undefined;
+    let stopped = false;
+    let tries = 0;
+    let last = '';
+    let quietSince = Date.now();
+    const started = Date.now();
+    const check = () => {
+      if (stopped) return;
+      const now = Date.now();
+      if (now - started > 10000) return stop();
+      const card = map.getContainer().querySelector('.risk-popup');
+      const bar = document.querySelector('[data-toolbar]');
+      if (!card || !bar) return;
+      const c = card.getBoundingClientRect();
+      const t = bar.getBoundingClientRect();
+      // Wait until the card has stopped moving (fly, pan, entry animation, content loading).
+      const shape = `${Math.round(c.top)},${Math.round(c.left)},${Math.round(c.height)}`;
+      if (shape !== last) {
+        last = shape;
+        quietSince = now;
+        return;
+      }
+      const gap = 12;
+      const edge = 8;
+      // dy: move the card down below the bar. dx: keep it inside the screen's left/right edges.
+      const dy = c.top < t.bottom + gap - 1 && c.right > t.left - gap && c.left < t.right + gap ? Math.ceil(t.bottom + gap - c.top) : 0;
+      const room = window.innerWidth - 2 * edge >= c.width;
+      const dx = !room ? 0 : c.left < edge - 1 ? Math.ceil(edge - c.left) : c.right > window.innerWidth - edge + 1 ? Math.floor(window.innerWidth - edge - c.right) : 0;
+      if (dx || dy) {
+        tries += 1;
+        if (tries === 1) map.panBy([-dx, -dy], { duration: 0.25 });
+        else if (tries <= 3) {
+          // The nudge didn't stick: the map is at its edge (maxBounds) when zoomed out. Zoom in a step
+          // around the point, landing it (dx, dy) px over, so there is room for the card.
+          const z = Math.min(map.getMaxZoom(), map.getZoom() + 1);
+          const size = map.getSize();
+          const pt = map.latLngToContainerPoint([lat, lng]);
+          const centre = map.project([lat, lng], z).subtract([pt.x + dx - size.x / 2, pt.y + dy - size.y / 2]);
+          map.flyTo(map.unproject(centre, z), z, { duration: 0.5 });
+        } else stop();
+      } else if (now - quietSince > 2500) stop();
+    };
+    const timer = setInterval(check, 150);
+    const container = map.getContainer();
+    function stop() {
+      stopped = true;
+      clearInterval(timer);
+    }
+    map.on('dragstart', stop);
+    container.addEventListener('wheel', stop, { passive: true });
+    container.addEventListener('touchmove', stop, { passive: true });
+    return () => {
+      stop();
+      map.off('dragstart', stop);
+      container.removeEventListener('wheel', stop);
+      container.removeEventListener('touchmove', stop);
+    };
+    // lat/lng belong to cardKey; re-running on them alone would restart the checks mid-way.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, cardKey]);
+  return null;
+}
+
 // Map taps: in Live view they score the road under the finger; in Districts
 // view a tap on empty map clears the selection. Popovers are opened/closed
 // only through React state (Leaflet's own auto-close is disabled).
@@ -460,6 +530,7 @@ export default function RiskMap({
       <Camera fly={focus?.fly ? focus : null} resetKey={`${view}-${heatOnly}`} pad={pad} />
       {!heatOnly && <TapHandler onTap={live ? onTap : onBlankClick} />}
       {!heatOnly && focus && !focus.fly && !hidePopup && <PopupPan focus={focus} pad={pad} />}
+      {!heatOnly && focus && popup && !hidePopup && <PopupClear cardKey={`${focus.key}${focus.ready ? ':ready' : ''}`} lat={focus.lat} lng={focus.lng} />}
 
       {live && !heatOnly && <Pins items={items} mode={mode} selectedSlug={selectedSlug} onSelect={onSelect} />}
 

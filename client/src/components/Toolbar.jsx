@@ -182,7 +182,7 @@ export default function Toolbar({ view, setView, mode, setMode, heatOnly, setHea
 
   if (compact) {
     return (
-      <div ref={wrap} className="card relative flex max-w-full flex-col items-center gap-1.5 rounded-[26px] p-1.5">
+      <div ref={wrap} data-toolbar className="card relative flex max-w-full flex-col items-center gap-1.5 rounded-[26px] p-1.5">
         {viewSwitch}
         <div className="flex items-center gap-1">
           {modeSwitch}
@@ -197,7 +197,7 @@ export default function Toolbar({ view, setView, mode, setMode, heatOnly, setHea
   }
 
   return (
-    <div ref={wrap} className="card relative flex items-center gap-1.5 rounded-full p-1.5 pl-2">
+    <div ref={wrap} data-toolbar className="card relative flex items-center gap-1.5 rounded-full p-1.5 pl-2">
       {viewSwitch}
       {modeSwitch}
       {!heatOnly && <Divider className="mx-1" />}

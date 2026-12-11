@@ -5,7 +5,7 @@ import { GeoJSON, ImageOverlay, MapContainer, Marker, Pane, Polygon, Popup, Tile
 import { levelFor, rampRGB } from '../lib/risk';
 import { renderCells } from '../lib/surface';
 import { useIsDark } from '../hooks/useMedia';
-import { ATTRIBUTION, PopupPan, STADIA_OK, TILES, TapHandler, WORLD, isolatePopup, markInPopup, pinIcon, probeIcon } from './RiskMap';
+import { ATTRIBUTION, PopupClear, PopupPan, STADIA_OK, TILES, TapHandler, WORLD, isolatePopup, markInPopup, pinIcon, probeIcon } from './RiskMap';
 import { ReportPins, TripDots } from './LiveLayers';
 import { useNow } from '../hooks/useMedia';
 
@@ -231,6 +231,7 @@ export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect,
       <PickCursor on={picking} />
       {!heatOnly && <TapHandler onTap={live || picking ? onTap : onBlankClick} />}
       {!heatOnly && focus && !hidePopup && <PopupPan focus={focus} pad={pad} flownRef={flownRef} />}
+      {!heatOnly && focus && popup && !hidePopup && <PopupClear cardKey={`${focus.key}${focus.ready ? ':ready' : ''}`} lat={focus.lat} lng={focus.lng} />}
 
       {live && !heatOnly && mode === 'accident' && stat && (
         <SpotPins spots={stat.blackspots} scores={risk?.blackspots} selectedSlug={selectedSlug} onSelect={onSelect} />
