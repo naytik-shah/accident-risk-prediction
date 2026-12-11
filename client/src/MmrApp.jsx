@@ -31,6 +31,7 @@ const VIEWS = [
   { value: 'areas', label: 'Areas' },
   { value: 'why', label: 'Why' },
 ];
+const SHEET_PEEK = 0.24; // phone sheet at rest: just the region score, so the map gets the room
 const isProbe = (key) => typeof key === 'string' && key.startsWith('probe:');
 const QUERY = new URLSearchParams(window.location.search);
 
@@ -163,6 +164,8 @@ export default function MmrApp({ region, setRegion }) {
       showToast({ icon: r.icon, text: `New report: ${r.label}${r.area ? ` · ${r.area}` : ''}` });
     },
   });
+  // Reports you said are gone leave your own map at once; for everyone else they go after enough "Gone" votes.
+  const shownReports = useMemo(() => feed.reports.filter((r) => r.myVote !== 'gone'), [feed.reports]);
   const report = reportId ? feed.reports.find((r) => r.id === reportId) ?? null : null;
   const simulating = feed.trips.dots.some((d) => d.simulated);
   const tripDots = feed.trips.dots.map((d) => (d.id === trip.tripId ? { ...d, mine: true } : d));
@@ -359,12 +362,22 @@ export default function MmrApp({ region, setRegion }) {
 
   const showDrawer = Boolean(detailsOpen && selected && !heatOnly && view === 'live');
   const whyDesktop = desktop && view === 'why';
+  // Phones: a card docks at the bottom of the screen (in place of the sheet), so the map keeps the
+  // space above it; `dockH` is that card's measured height.
+  const [dockH, setDockH] = useState(0);
+  const dockObserver = useRef(null);
+  const dockRef = useCallback((el) => {
+    dockObserver.current?.disconnect();
+    if (!el) return setDockH(0);
+    dockObserver.current = new ResizeObserver(() => setDockH(Math.round(el.getBoundingClientRect().height)));
+    dockObserver.current.observe(el);
+  }, []);
   const pad = useMemo(
     () =>
       desktop
         ? { left: whyDesktop ? 480 : railOpen && !heatOnly ? 336 : 24, right: showDrawer ? 420 : 24, top: 80, bottom: 24 }
-        : { left: 16, right: 16, top: 120, bottom: heatOnly ? 90 : Math.round(window.innerHeight * 0.36) },
-    [desktop, railOpen, heatOnly, showDrawer, whyDesktop],
+        : { left: 16, right: 16, top: 120, bottom: heatOnly ? 90 : dockH ? dockH + 8 : Math.round(window.innerHeight * SHEET_PEEK), dock: true },
+    [desktop, railOpen, heatOnly, showDrawer, whyDesktop, dockH],
   );
 
   let focus = null;
@@ -410,8 +423,12 @@ export default function MmrApp({ region, setRegion }) {
         onClose={() => setReportId(null)}
         onNeedLogin={() => needLogin('to confirm or dismiss reports')}
         onVote={async (value) => {
-          await voteReport(report.id, value);
+          const res = await voteReport(report.id, value);
+          setReportId(null);
           await feed.reloadReports();
+          if (value === 'still') showToast({ icon: 'check', text: `Thanks, confirmed · ${res.report.still} confirmed` });
+          else if (res.hidden) showToast({ icon: 'check', text: 'Report removed from the map' });
+          else showToast({ icon: 'check', text: `Hidden on your map · it goes for everyone after ${res.goneNeeded} "Gone" votes` });
         }}
         onRemove={async () => {
           await removeReport(report.id);
@@ -429,6 +446,8 @@ export default function MmrApp({ region, setRegion }) {
       <PopoverLoading onClose={clearSelection} />
     );
   }
+
+  const docked = !desktop && Boolean(popup) && !showDrawer && !heatOnly;
 
   // Fly to a deep-linked black spot once the static data arrives.
   const flewToHash = useRef(false);
@@ -498,9 +517,10 @@ export default function MmrApp({ region, setRegion }) {
         fly={fly}
         popup={popup}
         hidePopup={showDrawer}
+        docked={!desktop}
         heatOnly={heatOnly}
         pad={pad}
-        reports={feed.reports}
+        reports={shownReports}
         selectedReport={reportId}
         onReportSelect={(id) => {
           if (view !== 'live') setViewState('live');
@@ -667,11 +687,30 @@ export default function MmrApp({ region, setRegion }) {
         </AnimatePresence>
       )}
 
-      {!desktop && !heatOnly && (
-        <BottomSheet expanded={sheetExpanded} setExpanded={setSheetExpanded}>
+      {!desktop && !heatOnly && !docked && (
+        <BottomSheet expanded={sheetExpanded} setExpanded={setSheetExpanded} peek={SHEET_PEEK}>
           {view === 'why' ? <InsightsPanel onFocus={focusOn} /> : showDrawer ? drawer : <MmrRail {...railProps} mobile />}
         </BottomSheet>
       )}
+
+      {/* Phones: the road / spot / report / area card docks at the bottom (like a maps app) instead of
+          floating over the small map, so the map above stays free to pinch and drag. */}
+      <AnimatePresence>
+        {docked && (
+          <motion.div
+            key="dock"
+            ref={dockRef}
+            initial={{ y: 48, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 48, opacity: 0 }}
+            transition={ease}
+            className="card no-scrollbar absolute right-0 bottom-0 left-0 z-[560] max-h-[58%] overflow-y-auto rounded-t-[24px] pb-[env(safe-area-inset-bottom)] text-[13px] leading-[1.4]"
+          >
+            <div className="mx-auto mt-2 h-[5px] w-10 rounded-full bg-[var(--line-2)]" />
+            {popup}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   );
 }

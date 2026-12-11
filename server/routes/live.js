@@ -90,12 +90,13 @@ router.post('/reports/:id/vote', requireUser, voteLimit, wrap(async (req, res) =
   doc.votes = doc.votes.filter((v) => String(v.user) !== req.user.id);
   doc.votes.push({ user: req.user.id, value });
   const { still, gone } = tally({ votes: doc.votes.map((v) => ({ value: v.value })) });
-  if (gone >= HIDE_AFTER_GONE && gone > still) doc.status = 'hidden';
+  // Hidden for everyone once enough people say it's gone, or at once when an admin does.
+  if ((gone >= HIDE_AFTER_GONE && gone > still) || (value === 'gone' && req.user.isAdmin)) doc.status = 'hidden';
   await doc.save();
   const r = track(doc);
   broadcast(r.status === 'active' ? 'report:update' : 'report:remove', broadcastReport(r));
   pushPatch([{ lat: r.lat, lng: r.lng }]);
-  res.json({ report: publicReport(r, req.user) });
+  res.json({ report: publicReport(r, req.user), hidden: r.status !== 'active', goneNeeded: HIDE_AFTER_GONE });
 }));
 
 router.delete('/reports/:id', requireUser, wrap(async (req, res) => {

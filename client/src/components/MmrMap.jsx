@@ -30,13 +30,68 @@ function Camera({ bounds, fly, resetKey, pad, flownRef }) {
     const z = Math.max(map.getZoom(), fly.zoom ?? 13);
     // Land the point low and clear of the side panels so the card above it (`cardH` px) fits on screen.
     const size = map.getSize();
-    const dy = fly.cardH ? Math.min(Math.max(0, pad.top + fly.cardH + 26 - size.y / 2), size.y / 2 - pad.bottom - 70) : 0;
+    // Phones dock the card at the bottom of the screen: land the point in the middle of the map left above it.
+    const dy = pad.dock
+      ? (pad.top - (fly.cardH ? Math.max(pad.bottom, size.y * 0.5) : pad.bottom)) / 2
+      : fly.cardH
+        ? Math.min(Math.max(0, pad.top + fly.cardH + 26 - size.y / 2), size.y / 2 - pad.bottom - 70)
+        : 0;
     const dx = (pad.left - pad.right) / 2;
     const target = map.unproject(map.project([fly.lat, fly.lng], z).subtract([dx, dy]), z);
     if (flownRef) flownRef.current = fly.forKey ?? null;
     map.flyTo(target, z, { duration: 0.8, easeLinearity: 0.2 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, fly?.key]);
+  return null;
+}
+
+// Phones: the card is docked at the bottom of the screen, not on the map. Once the map stops moving, keep
+// the tapped point (and its pin) in the map area left between the toolbar and the card. Stops when the
+// user drags or zooms the map.
+function DockPan({ focus, pad }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!focus) return undefined;
+    let stopped = false;
+    let last = '';
+    let quietSince = Date.now();
+    const started = Date.now();
+    const container = map.getContainer();
+    const stop = () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+    const check = () => {
+      if (stopped) return;
+      const now = Date.now();
+      if (now - started > 8000) return stop();
+      const p = map.latLngToContainerPoint([focus.lat, focus.lng]);
+      const shape = `${Math.round(p.x)},${Math.round(p.y)}`;
+      if (shape !== last) {
+        last = shape;
+        quietSince = now;
+        return;
+      }
+      const size = map.getSize();
+      const top = pad.top + 56; // room for the pin above the point
+      const bottom = size.y - pad.bottom - 16;
+      const left = pad.left + 24;
+      const right = size.x - pad.right - 24;
+      const dx = p.x < left ? left - p.x : p.x > right ? right - p.x : 0;
+      const dy = bottom - top < 0 ? 0 : p.y < top ? top - p.y : p.y > bottom ? bottom - p.y : 0;
+      if (dx || dy) map.panBy([-dx, -dy], { duration: 0.25 });
+      else if (now - quietSince > 1500) stop();
+    };
+    const timer = setInterval(check, 150);
+    map.on('dragstart', stop);
+    container.addEventListener('touchmove', stop, { passive: true });
+    return () => {
+      stop();
+      map.off('dragstart', stop);
+      container.removeEventListener('touchmove', stop);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, focus?.key, pad.bottom]);
   return null;
 }
 
@@ -160,7 +215,7 @@ function Areas({ data, stats, selectedId, onSelect, dark }) {
   );
 }
 
-export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect, onTap, onBlankClick, onAreaSelect, selectedArea, probe, focus, fly, popup, hidePopup, heatOnly, pad,
+export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect, onTap, onBlankClick, onAreaSelect, selectedArea, probe, focus, fly, popup, hidePopup, docked, heatOnly, pad,
   reports = [], selectedReport = null, onReportSelect, tripDots = [], picking = false }) {
   const dark = useIsDark();
   const now = useNow(60000);
@@ -230,8 +285,9 @@ export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect,
       <Camera bounds={bounds} fly={fly} resetKey={`${view}-${heatOnly}`} pad={pad} flownRef={flownRef} />
       <PickCursor on={picking} />
       {!heatOnly && <TapHandler onTap={live || picking ? onTap : onBlankClick} />}
-      {!heatOnly && focus && !hidePopup && <PopupPan focus={focus} pad={pad} flownRef={flownRef} />}
-      {!heatOnly && focus && popup && !hidePopup && <PopupClear cardKey={`${focus.key}${focus.ready ? ':ready' : ''}`} lat={focus.lat} lng={focus.lng} />}
+      {!heatOnly && focus && !hidePopup && !docked && <PopupPan focus={focus} pad={pad} flownRef={flownRef} />}
+      {!heatOnly && focus && popup && !hidePopup && !docked && <PopupClear cardKey={`${focus.key}${focus.ready ? ':ready' : ''}`} lat={focus.lat} lng={focus.lng} />}
+      {!heatOnly && focus && docked && <DockPan focus={focus} pad={pad} />}
 
       {live && !heatOnly && mode === 'accident' && stat && (
         <SpotPins spots={stat.blackspots} scores={risk?.blackspots} selectedSlug={selectedSlug} onSelect={onSelect} />
@@ -249,7 +305,7 @@ export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect,
         />
       )}
 
-      {!heatOnly && focus && popup && !hidePopup && (
+      {!heatOnly && focus && popup && !hidePopup && !docked && (
         <Popup
           key={`${focus.key}${focus.ready ? ':ready' : ''}`}
           position={[focus.lat, focus.lng]}

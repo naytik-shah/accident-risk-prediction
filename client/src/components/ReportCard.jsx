@@ -83,6 +83,11 @@ export default function ReportCard({ report: r, user, onVote, onRemove, onClose,
           </ChipButton>
         </div>
       )}
+      {!r.mine && (
+        <p className="t3 mt-1.5 text-[11px] leading-snug">
+          {user?.isAdmin ? '"Gone" removes it for everyone (admin).' : '"Gone" hides it on your map; 3 "Gone" votes remove it for everyone.'}
+        </p>
+      )}
       {r.canRemove && (
         <ChipButton onClick={() => act('remove', onRemove)} disabled={busy != null} className="mt-1.5 w-full text-[#ff453a]">
           {busy === 'remove' ? <span className="probe-spin" /> : <Icon name="close" size={14} stroke={2.2} />} {r.mine ? 'Remove my report' : 'Remove (admin)'}
