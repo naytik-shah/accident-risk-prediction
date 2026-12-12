@@ -615,7 +615,60 @@ takes `{features, rows}`, checks the feature list against the meta, and
 returns `hotspot_prob[]` and `risk_score[]`. Express reads `/mmr/meta` and
 sends exactly the model's columns of `cells.json`.
 
-## 14. MMR accident score — composite
+## 14. MMR accident score
+
+### 14.0 v3.2: road colour + live arrow (the default)
+
+The old 0–100 composite (§14.1) hid two different things in one number. v3.2 shows them apart.
+`CALIBRATION=legacy` brings the old composite back (for before/after screenshots); the default is `new`.
+Code: `server/services/mmr/multipliers.js`.
+
+```
+road multiple = hotspot probability / base rate            (1.0 = an average road)
+live multiple = road multiple × time × weather × traffic × reports
+```
+
+- **Base rate** = 0.00743 (`base_rate` in `ml-service/mmr_model_meta.json`: the share of road cells that are black spots).
+- **Map colour = the road multiple:** green < 1×, yellow 1–2×, orange 2–4×, red ≥ 4×. Measured on the 13,642
+  cells: 84.8% green, 5.0% yellow, 4.2% orange, 5.9% red (the model's stored quantiles say 85 / 5 / 4.5 / 5.5).
+  Live conditions do not repaint the map; they show on the card.
+- **Card:** the base colour, "Road risk: 2.0× an average road", an arrow line ("↑ ×1.4 now: night + rain"; ↑ if the
+  four live multipliers multiply to more than 1.1, ↓ if below 0.9, else "normal right now"), and
+  "Live risk now: 2.8× an average road".
+- **time** = `hourRel × monthRel` from `insights.json` (`scoreFactors`; weekday and weekend hour curves), used as they
+  are. The old `0.7 / 0.3` mix is gone.
+- **weather, traffic, reports:** relative risks from the research summary (`Claude outputs/Claude.pdf`, page 9). Default
+  column = **all crashes** (`SEVERITY=fatal` switches to the fatal/serious column, where a jam *lowers* risk).
+
+| Condition | All crashes | Fatal/serious |
+|---|---|---|
+| Dry, no rain in the last 3 h | 1.0 | 1.0 |
+| Wet road (rain stopped within 3 h) | 1.1 | 1.0 |
+| Light rain (0.1–2.5 mm/h) | 1.3 | 1.2 |
+| Moderate rain (2.5–7.6 mm/h) | 1.7 | 1.4 |
+| Heavy rain (≥ 7.6 mm/h), capped | 2.0 | 1.6 |
+| Visibility < 1 km | 1.2 | 1.8 |
+| Darkness (twilight hours only) | 1.3 | 1.5 |
+| Traffic speed ratio ≥ 0.8 (free) | 1.0 | 1.0 |
+| Speed ratio 0.5–0.8 | 1.2 | 1.0 |
+| Speed ratio 0.25–0.5 | 1.6 | 0.8 |
+| Speed ratio < 0.25 (stop-and-go) | 1.8 | 0.6 |
+| Accident report within 150 m | 1.5 *(placeholder)* | 1.5 *(placeholder)* |
+
+- **Speed ratio** = 1 − slowdown (§19): the exact TomTom call, else the tile, else trip speeds, else a reported jam
+  (counted as ratio 0.4, a placeholder). No traffic data = ×1.0 *and* "not checked" on the card, never "free-flowing".
+  A road closure has no multiplier (the research has none).
+- **No double counting** (from the research): darkness counts only in the twilight hours 06, 07, 18, 19 IST because the
+  hour curve already contains the hours that are dark all year; fog and darkness use the larger of the two, not the
+  product; when the speed ratio is below 0.5 rain counts one step lower (heavy → moderate).
+- **Left out:** "first rain after a dry spell ×1.5" needs days since the last rain, which we do not store. Other report
+  types (landslide, waterlogging, road work, pothole) count 1.0 until they have values.
+- **Honest caveat:** the studies are mostly Western. Indian studies often find heavy monsoon rain *lowers* crash counts,
+  which is why heavy rain is capped at 2.0. Fog and congestion are the weakest. These are estimates, not Mumbai measurements.
+- **Statewide view:** unchanged (§4 composite and the 30/50/70 bands).
+- The Areas view still shades areas by the average model percentile (a ranking), as before.
+
+### 14.1 The legacy composite (`CALIBRATION=legacy`)
 
 ```
 accident_risk = 0.40·model + 0.25·weather + 0.15·traffic + 0.20·time

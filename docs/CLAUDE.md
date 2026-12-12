@@ -70,7 +70,9 @@ Keep the existing section numbers: code comments cite them.
 - **Live refresh is toggle-gated** (`TRD.md` §8) — not always-on polling.
   v3's push stream (§25) only carries small events when something changes.
 - **Scores are weighted composites with ranked reasons:**
-  - MMR (`TRD.md` §14): model 40 · weather 25 · traffic 15 · time-of-day /
+  - MMR (`TRD.md` §14.0, v3.2): road colour = hotspot probability ÷ base rate; live
+    arrow = time × weather × traffic × reports (relative risks, `SEVERITY=all`).
+    `CALIBRATION=legacy` keeps the old composite (§14.1): model 40 · weather 25 · traffic 15 · time-of-day /
     season 20 (from real crash distributions). A missing weather or traffic
     part is dropped and its weight shared; the UI says so.
   - Statewide (`TRD.md` §4, v3.1): weather 37.5 · road 25 · traffic 18.75 ·
