@@ -164,7 +164,7 @@ function summarize(score, reasons) {
  * Score one MMR place (black spot, tapped road or cell). Same snapshot shape as the statewide
  * scorePlace() so the card and drawer render both; region: 'mmr' marks the different parts.
  */
-export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlope = null, now = Date.now(), reports = null, crowd = null }) {
+export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlope = null, now = Date.now(), reports = null, crowd = null, trafficReports = null }) {
   // Weather isn't a model input in MMR, so if the feed is down its weight is shared over the other
   // parts (like traffic) instead of blanking the score; the snapshot says so.
   const weatherOk = Boolean(weather) && !weather.error;
@@ -196,7 +196,7 @@ export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlop
     {
       model: modelPart(cellIndex, pred),
       weather: weatherOk ? weatherHazard(weather, { lighting: false }) : null,
-      traffic: traffic?.available ? trafficHazard(traffic) : crowd ? crowdHazard(crowd) : null,
+      traffic: traffic?.available ? trafficHazard(traffic) : strongest(crowd ? crowdHazard(crowd) : null, trafficReports),
       time: timeHazard(now),
       reports,
     },
@@ -208,6 +208,9 @@ export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlop
   snap.summary = summarize(result.score, result.reasons);
   return snap;
 }
+
+/** Of two traffic clues (trip speeds, reported heavy traffic) keep the stronger part, so its reasons add up to its score. */
+const strongest = (a, b) => (a && b ? (b.score > a.score ? b : a) : a ?? b);
 
 /**
  * v3 crowd traffic (TRD §24): median speed of shared trips on this stretch vs what the road should

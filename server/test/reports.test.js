@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { composite, weatherHazard, trafficHazard } from '../services/scoring.js';
 import { MMR_WEIGHTS, scoreMmrPlace, timeHazard, modelPart, fastScore, crowdHazard } from '../services/mmr/score.js';
-import { reportsPart, reportsScore, trust, freshness, reach, REPORT_TYPES } from '../services/reports.js';
+import { reportsPart, reportsScore, trust, freshness, reach, expiryFor, incidentsOf, trafficEvidence, publicIncident, REPORT_TYPES } from '../services/reports.js';
 import { speedsFrom, MIN_MOVE_M } from '../services/crowd.js';
 
 const NOW = Date.UTC(2026, 11, 11, 6, 0); // 11:30 IST
@@ -47,8 +47,72 @@ test('reports fade with distance and are gone beyond 750 m', () => {
 test('reports fade over their lifetime and expire', () => {
   const r = report();
   assert.equal(freshness(r, NOW), 1);
-  assert.ok(Math.abs(freshness(r, r.expiresAt - 1) - 0.3) < 0.01);
+  assert.ok(Math.abs(freshness(r, NOW + r.expiresAt - r.createdAt) - 0) < 0.001); // zero at expiry, not 0.3
+  assert.ok(freshness(r, r.expiresAt - 1) < 0.001);
   assert.equal(reportsPart(19.04, 72.86, r.expiresAt + 1, [r]), null);
+});
+
+const MIN = 60000;
+const vote = (user, value, at) => ({ user, value, at });
+
+test('heavy traffic lasts 15 minutes; other kinds keep their normal lifetime', () => {
+  assert.equal(REPORT_TYPES.traffic.lifetimeMin, 15);
+  assert.equal(expiryFor('traffic', NOW, []), NOW + 15 * MIN);
+  assert.equal(expiryFor('accident', NOW, []), NOW + 180 * MIN);
+});
+
+test('a "still there" vote restarts the clock: latest vote + lifetime, with no maximum', () => {
+  // Reported at minute 1, confirmed at minute 2 -> ends at minute 17.
+  assert.equal(expiryFor('traffic', NOW + 1 * MIN, [vote('a', 'still', NOW + 2 * MIN)]), NOW + 17 * MIN);
+  // The LATEST vote counts, however many there are or however long it goes on.
+  const votes = [vote('a', 'still', NOW + 2 * MIN), vote('b', 'still', NOW + 40 * MIN), vote('c', 'still', NOW + 300 * MIN)];
+  assert.equal(expiryFor('traffic', NOW, votes), NOW + 315 * MIN);
+  assert.equal(expiryFor('accident', NOW, [vote('a', 'still', NOW + 60 * MIN)]), NOW + 240 * MIN);
+  // "Gone" votes never extend it.
+  assert.equal(expiryFor('traffic', NOW, [vote('a', 'gone', NOW + 5 * MIN)]), NOW + 15 * MIN);
+});
+
+test('a restarted report is fresh again', () => {
+  const r = report({ type: 'traffic', createdAt: NOW, expiresAt: expiryFor('traffic', NOW, [vote('a', 'still', NOW + 10 * MIN)]) });
+  assert.equal(freshness(r, NOW + 10 * MIN), 1);
+  assert.ok(Math.abs(freshness(r, NOW + 17.5 * MIN) - 0.5) < 0.001);
+});
+
+const at = (northM, o = {}) => report({ id: o.id ?? `r${northM}`, lat: 19.04 + northM / 110574, ...o });
+
+test('same kind within 200 m is one incident; farther or another kind is not', () => {
+  assert.equal(incidentsOf([at(0), at(150, { user: 'u2' })], NOW).length, 1);
+  assert.equal(incidentsOf([at(0), at(250, { user: 'u2' })], NOW).length, 2);
+  assert.equal(incidentsOf([at(0), at(50, { user: 'u2', type: 'waterlogging', expiresAt: NOW + 6 * 60 * MIN })], NOW).length, 2);
+});
+
+test('people do not add: an incident is worth its strongest report, with trust raised per reporter', () => {
+  const one = incidentsOf([at(0, { gpsVerified: true })], NOW)[0];
+  const three = incidentsOf([at(0, { gpsVerified: true }), at(20, { user: 'u2' }), at(40, { user: 'u3' })], NOW)[0];
+  assert.equal(three.reporters, 3);
+  assert.equal(three.members.length, 3);
+  assert.ok(three.trust > one.trust || one.trust === 1);
+  const pts = (list) => reportsPart(19.04, 72.86, NOW, list).score;
+  const a = pts([at(0, { gpsVerified: true })]);
+  const b = pts([at(0, { gpsVerified: true }), at(20, { user: 'u2' }), at(40, { user: 'u3' })]);
+  assert.ok(b >= a && b <= REPORT_TYPES.accident.points); // never three times the points
+  assert.ok(b < a * 2);
+  assert.equal(incidentsOf([at(0, { gpsVerified: true }), at(20, { user: 'u2' }), at(40, { user: 'u3' }), at(60, { user: 'u4' }), at(80, { user: 'u5' })], NOW)[0].trust, 1); // capped
+  assert.equal(publicIncident(three, null).reporters, 3);
+});
+
+test('heavy traffic feeds the traffic part, not the reports part', () => {
+  const jam = [at(0, { type: 'traffic', expiresAt: NOW + 15 * MIN })];
+  assert.equal(reportsPart(19.04, 72.86, NOW, jam), null);
+  assert.equal(reportsScore(19.04, 72.86, NOW, jam), null);
+  const ev = trafficEvidence(19.04, 72.86, NOW, jam);
+  assert.ok(ev.score > 0);
+  assert.match(ev.factors[0].detail, /unverified user report/);
+  const noTomTom = scoreMmrPlace({ cellIndex: 0, pred, weather, traffic: { available: false }, now: NOW, trafficReports: ev });
+  assert.equal(noTomTom.components.reports, null);
+  assert.equal(noTomTom.components.traffic.score, ev.score);
+  const withTomTom = scoreMmrPlace({ cellIndex: 0, pred, weather, traffic, now: NOW, trafficReports: ev });
+  assert.equal(withTomTom.components.traffic.score, trafficHazard(traffic).score); // real data wins
 });
 
 test('GPS-verified and confirmed reports are trusted more; "gone" votes lower trust', () => {

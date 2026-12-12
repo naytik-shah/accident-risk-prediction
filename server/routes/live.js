@@ -4,7 +4,7 @@ import Report from '../models/Report.js';
 import { requireAdmin, requireUser } from '../middleware/auth.js';
 import { rateLimiter } from '../middleware/rateLimit.js';
 import { addClient, broadcast, eventsSince } from '../services/live.js';
-import { REPORT_TYPES, activeReports, broadcastReport, metres, publicReport, sweep, tally, track, HIDE_AFTER_GONE } from '../services/reports.js';
+import { REPORT_TYPES, activeReports, broadcastReport, expiryFor, incidentsOf, metres, publicIncident, publicIncidentOf, sweep, tally, track, HIDE_AFTER_GONE } from '../services/reports.js';
 import { addPoints, crowdCells, endTrip, sweepCrowd, tripDots, tripOwner } from '../services/crowd.js';
 import { startSimulation, stopSimulation, simulationRunning } from '../services/simulate.js';
 import { applyLive } from '../services/mmr/engine.js';
@@ -42,7 +42,7 @@ const reportLimit = rateLimiter({ limit: 5, windowMs: 10 * 60 * 1000, key: byUse
 const voteLimit = rateLimiter({ limit: 30, windowMs: 10 * 60 * 1000, key: byUser, message: 'Too many votes — please wait a few minutes.' });
 
 router.get('/reports', (req, res) => {
-  res.json({ types: REPORT_TYPES, reports: activeReports().map((r) => publicReport(r, req.user)) });
+  res.json({ types: REPORT_TYPES, reports: incidentsOf().map((i) => publicIncident(i, req.user)) });
 });
 
 router.post('/reports', requireUser, reportLimit, wrap(async (req, res) => {
@@ -77,7 +77,7 @@ router.post('/reports', requireUser, reportLimit, wrap(async (req, res) => {
   const r = track(doc);
   broadcast('report:new', broadcastReport(r));
   pushPatch([{ lat, lng }]);
-  res.status(201).json({ report: publicReport(r, req.user) });
+  res.status(201).json({ report: publicIncidentOf(r.id, req.user) });
 }));
 
 router.post('/reports/:id/vote', requireUser, voteLimit, wrap(async (req, res) => {
@@ -88,15 +88,17 @@ router.post('/reports/:id/vote', requireUser, voteLimit, wrap(async (req, res) =
   if (!doc || doc.status !== 'active' || doc.expiresAt <= new Date()) return res.status(404).json({ error: 'That report has expired or was removed.' });
   if (String(doc.user) === req.user.id) return res.status(400).json({ error: "You can't vote on your own report." });
   doc.votes = doc.votes.filter((v) => String(v.user) !== req.user.id);
-  doc.votes.push({ user: req.user.id, value });
+  doc.votes.push({ user: req.user.id, value, at: new Date() });
   const { still, gone } = tally({ votes: doc.votes.map((v) => ({ value: v.value })) });
   // Hidden for everyone once enough people say it's gone, or at once when an admin does.
   if ((gone >= HIDE_AFTER_GONE && gone > still) || (value === 'gone' && req.user.isAdmin)) doc.status = 'hidden';
+  // "Still there" restarts the clock: it now ends one full lifetime after the latest such vote.
+  doc.expiresAt = new Date(expiryFor(doc.type, doc.createdAt, doc.votes));
   await doc.save();
   const r = track(doc);
   broadcast(r.status === 'active' ? 'report:update' : 'report:remove', broadcastReport(r));
   pushPatch([{ lat: r.lat, lng: r.lng }]);
-  res.json({ report: publicReport(r, req.user), hidden: r.status !== 'active', goneNeeded: HIDE_AFTER_GONE });
+  res.json({ report: r.status === 'active' ? publicIncidentOf(r.id, req.user) : null, hidden: r.status !== 'active', goneNeeded: HIDE_AFTER_GONE });
 }));
 
 router.delete('/reports/:id', requireUser, wrap(async (req, res) => {

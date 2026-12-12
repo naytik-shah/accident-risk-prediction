@@ -65,6 +65,7 @@ export default function ReportCard({ report: r, user, onVote, onRemove, onClose,
         <Chip icon="check">
           <span className="mono">{r.still}</span> confirmed
         </Chip>
+        {r.reporters > 1 && <Chip icon="user">Reported by {r.reporters} people</Chip>}
       </div>
 
       {r.note && <p className="mt-3 text-[13px] leading-snug">“{r.note}”</p>}

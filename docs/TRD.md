@@ -766,7 +766,7 @@ live in Express; FastAPI and the trained model are unchanged.
 | accident | 3 h | 100 |
 | landslide / debris | 12 h | 100 |
 | waterlogging | 6 h | 80 |
-| heavy traffic | 1 h | 60 |
+| heavy traffic | 15 min | 60 |
 | road work / closure | 12 h | 50 |
 | pothole / bad road | 24 h | 40 |
 
@@ -776,6 +776,14 @@ live in Express; FastAPI and the trained model are unchanged.
   the phone within 300 m of the point.
 - The same person reporting the same type within 200 m while theirs is still
   active gets "already reported" (409).
+- **How long a report lasts.** `expiresAt` = the time of the LATEST "still
+  there" vote + the type's lifetime (`expiryFor`); with no such vote it is
+  `createdAt` + lifetime. There is no maximum. "Gone" votes never move it.
+  Example: heavy traffic reported at minute 1 and confirmed at minute 2 ends at
+  minute 17.
+- **One incident per place.** Reports of the same type within 200 m are merged
+  when read (`incidentsOf`): the map shows one pin that keeps the oldest
+  report's id and place, and the card says "reported by N people".
 - Votes: "still" or "gone", one per user per report (a new vote replaces the
   old one), never on your own report. Hidden when gone ≥ 3 and gone > still.
   The reporter or an admin can remove it.
@@ -790,11 +798,23 @@ For a point, every active report within **750 m** adds:
 
 ```
 points = typePoints × freshness × reach × trust
-freshness = 1 → 0.3, linearly over the report's lifetime
+freshness = 1 → 0, linearly over the report's lifetime counted from the last
+            "still there" vote (so it is 0 at expiry)
 reach     = 1 within 150 m → 0 at 750 m
 trust     = clamp(0.6 + 0.2·gpsVerified + min(0.3, 0.1·still) − 0.25·gone, 0.1, 1)
 reports   = min(100, Σ points)        (null when there are none)
 ```
+
+**Merged incidents.** Points do not add across people. An incident (same type,
+within 200 m, §22) counts once, at its strongest report's points (freshest ×
+most trusted). Its trust is the strongest report's trust + 0.1 for each extra
+distinct reporter, capped at 1.0. The sum above is over incidents.
+
+**Heavy traffic is not a reports-part item.** Heavy-traffic incidents are
+excluded from `reports` and instead feed the **traffic** part as crowd evidence
+(`trafficEvidence`, same shape as §24's crowd part), so traffic is never counted
+twice. Real TomTom data wins where there is any; where there is none, the
+stronger of trip speeds (§24) and a heavy-traffic report is used.
 
 Each report becomes a ranked reason in the §4 format, e.g. "Accident reported
 12 min ago — 130 m away · 1 confirmed · GPS-verified · unverified user report".
