@@ -85,7 +85,7 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
 
       {!ok && (
         <Section title="Unavailable">
-          <p className="t2 text-[13px]">Live weather couldn't be fetched for this location, so no score is shown rather than a stale one.</p>
+          <p className="t2 text-[13px]">We could not get live weather here, so there is no score. We never show an old one.</p>
         </Section>
       )}
 

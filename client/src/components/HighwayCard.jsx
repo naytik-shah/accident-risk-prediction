@@ -84,8 +84,8 @@ export default function HighwayCard({ pick, highways, onClose }) {
         </p>
       )}
       <p className="t3 mt-3 text-[11px] leading-snug">
-        Same statewide score as the weather grid: live weather from the nearest grid point, the district's crash record and the road
-        profile. Traffic isn't fetched for every stretch — tap the road itself for a live TomTom reading.
+        This score uses live weather nearby, the district's crash record and the type of road. Traffic is counted only where we have live
+        data (inside the Mumbai region). Tap the road itself to see its traffic right now.
       </p>
     </div>
   );

@@ -44,13 +44,13 @@ export default function AreaCard({ area: a, stats, spots, onClose, onSpot }) {
         <span className="t2 text-[12.5px]">road-layout risk · average of {n(stats?.cells)} road stretches</span>
       </div>
       <p className="t3 mt-1 text-[11px]">
-        Riskiest tenth of its roads: <span className="mono">{stats?.modelP90 == null ? '–' : Math.round(stats.modelP90)}</span> · live now:{' '}
+        Risk on its riskiest tenth of roads: <span className="mono">{stats?.modelP90 == null ? '–' : Math.round(stats.modelP90)}</span> · live now:{' '}
         <span className="mono">{stats?.liveMean == null ? '–' : Math.round(stats.liveMean)}</span>
       </p>
 
       <div className="mt-3 grid grid-cols-2 gap-1.5">
         <Stat label="Black spots" value={spots.length} sub={`${n(deaths)} deaths`} />
-        <Stat label="Police unit" value={`${n(a.unitDeaths2022)} deaths`} sub={`${n(a.unitCrashes2022)} crashes`} />
+        <Stat label="Police area" value={`${n(a.unitDeaths2022)} deaths`} sub={`${n(a.unitCrashes2022)} crashes`} />
       </div>
 
       {top.length > 0 && (
@@ -66,8 +66,8 @@ export default function AreaCard({ area: a, stats, spots, onClose, onSpot }) {
       )}
 
       <p className="t3 mt-3 text-[11px] leading-snug">
-        Police-unit figures are for the whole {a.policeUnitLabel}, not this area alone (Maharashtra Road Crash Report 2022). Black spots:
-        Highway Police list 2021–23. No official per-area death counts exist, so areas are shaded by the model, not by deaths.
+        The police figures are for the whole {a.policeUnitLabel}, not just this area (Maharashtra Road Crash Report 2022). Black spots come
+        from the Highway Police list 2021–23. Nobody publishes death counts for each area, so the colour shows how risky the road layout is, not deaths.
       </p>
     </div>
   );

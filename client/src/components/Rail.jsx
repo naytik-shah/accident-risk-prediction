@@ -66,7 +66,7 @@ function DistrictList({ districts, selectedDistrict, onDistrictSelect }) {
         <div className="mt-1 flex items-baseline gap-2">
           <span className="mono text-[44px] leading-none font-medium tracking-[-0.05em]">{deaths ? deaths.toLocaleString('en-IN') : '–'}</span>
         </div>
-        <div className="t2 mt-1.5 text-[12px]">Ranked by deaths per lakh people · official data</div>
+        <div className="t2 mt-1.5 text-[12px]">Ranked by road deaths per 1 lakh (100,000) people · official data</div>
       </div>
       <div className="line mx-2.5 mt-4 border-t" />
       <div className="mt-3">
@@ -117,7 +117,7 @@ export default function Rail({ items, mode, selectedSlug, onSelect, open, setOpe
       <div className="chip mx-2.5 mt-4 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[12px]">
         <Icon name="tap" size={16} stroke={2} className="shrink-0" style={{ color: 'var(--accent)' }} />
         <span className="t2">
-          <span className="font-medium text-[var(--text)]">Tap any road</span> on the map to score it live — anywhere in Maharashtra.
+          <span className="font-medium text-[var(--text)]">Tap any road</span> to see its risk right now, anywhere in Maharashtra.
         </span>
       </div>
 

@@ -23,7 +23,7 @@ export function PopoverLoading({ onClose }) {
         </span>
         <div className="flex-1">
           <div className="text-[14px] font-semibold">Scoring this road…</div>
-          <div className="t3 text-[12px]">Live weather, traffic, terrain & district history</div>
+          <div className="t3 text-[12px]">Checking the weather, traffic, hills and past crashes</div>
         </div>
         <button type="button" onClick={onClose} aria-label="Cancel" className="hover-row t3 grid h-7 w-7 place-items-center rounded-full">
           <Icon name="close" size={14} stroke={2.2} />
@@ -151,7 +151,7 @@ export default function Popover({ item, mode, onDetails, onClose, extra = null }
           )}
         </>
       ) : (
-        <p className="t2 mt-3 text-[12.5px]">Live weather couldn't be fetched here, so there's no score rather than a stale one.</p>
+        <p className="t2 mt-3 text-[12.5px]">We could not get live weather here, so there is no score. We never show an old one.</p>
       )}
 
       {extra}

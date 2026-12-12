@@ -33,7 +33,7 @@ export default function DistrictCard({ district: d, onClose }) {
 
       <div className="mt-3.5 flex items-baseline gap-2">
         <span className="mono text-[34px] leading-none font-medium tracking-[-0.04em]">{d.deathsPerLakh}</span>
-        <span className="t2 text-[12.5px]">road deaths per lakh people</span>
+        <span className="t2 text-[12.5px]">road deaths per 1 lakh (100,000) people</span>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-1.5">

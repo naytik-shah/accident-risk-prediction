@@ -24,7 +24,7 @@ export default function ReportSheet({ open, onClose, desktop, types, picked, onP
   const useMyLocation = () => {
     setError(null);
     if (!('geolocation' in navigator) || !window.isSecureContext) {
-      setError('Location needs a secure link (https). Use "Pick on map" instead, or open the share link.');
+      setError('Your browser only shares your location on a secure (https) link. Tap "Pick on map" instead.');
       return;
     }
     setLocating(true);
@@ -35,7 +35,7 @@ export default function ReportSheet({ open, onClose, desktop, types, picked, onP
         setLocating(false);
       },
       (err) => {
-        setError(err.code === 1 ? 'Location permission was denied. Use "Pick on map" instead.' : 'Could not get your location. Try "Pick on map".');
+        setError(err.code === 1 ? 'You did not allow location access. Tap "Pick on map" instead.' : 'We could not find your location. Tap "Pick on map".');
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
@@ -61,7 +61,7 @@ export default function ReportSheet({ open, onClose, desktop, types, picked, onP
   };
 
   return (
-    <Modal open={open} onClose={onClose} desktop={desktop} caption="Live report" title="What's happening on the road?">
+    <Modal open={open} onClose={onClose} desktop={desktop} caption="Tell others" title="What's happening on the road?">
       <form onSubmit={submit} className="space-y-3.5">
         <div className="grid grid-cols-3 gap-1.5">
           {ORDER.filter((k) => types?.[k]).map((k) => {
@@ -118,8 +118,8 @@ export default function ReportSheet({ open, onClose, desktop, types, picked, onP
         <FormError>{error}</FormError>
         <PrimaryButton disabled={busy || !type || !where}>{busy ? <span className="probe-spin" /> : 'Send report'}</PrimaryButton>
         <p className="t3 text-[11px] leading-snug">
-          Everyone sees reports as <span className="t2">unverified</span>. They fade out on their own (an hour for traffic, up to a day for potholes), and
-          other users can confirm or dismiss them.
+          Nobody checks reports before they appear, so the map marks them <span className="t2">not checked</span>. They disappear on their own: heavy
+          traffic after 15 minutes, a pothole after a day. Others can say it is still there, or that it is gone.
         </p>
       </form>
     </Modal>

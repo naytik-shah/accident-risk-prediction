@@ -39,9 +39,9 @@ export function timeHazard(now = Date.now()) {
     score,
     factors: [
       { key: 'hour', icon: night ? 'moon' : 'sun', short: hourShort, label: `${weekend ? 'Weekend' : 'Weekday'} ${fmtHour(hour)}`,
-        detail: `${h.toFixed(2)}× an average hour for road deaths in Mumbai`, points: r1(score * hShare) },
+        detail: `${h.toFixed(1)} times the usual number of road deaths for this hour in Mumbai`, points: r1(score * hShare) },
       { key: 'month', icon: 'chart', short: m >= 1.1 ? `${MONTHS[month]}'s crash record` : 'the season', label: MONTHS[month],
-        detail: `${m.toFixed(2)}× an average month for fatal crashes in Mumbai`, points: r1(score * (1 - hShare)) },
+        detail: `${m.toFixed(1)} times the usual number of fatal crashes for this month in Mumbai`, points: r1(score * (1 - hShare)) },
     ].filter((f) => f.points > 0),
     hourRel: h,
     monthRel: m,
@@ -148,7 +148,7 @@ export function modelPart(cellIndex, pred) {
         detail: i === 0 ? `riskiest ${top}% of MMR road stretches` : 'a feature the hotspot model weighs',
         points: r1((score * r.importance) / impSum) }))
     : [{ key: 'cell-typical', icon: 'road', short: 'the road layout', label: 'No single road feature stands out',
-        detail: `Hotspot model: riskier than ${Math.round(score)}% of MMR road stretches`, points: score }];
+        detail: `This road layout is riskier than ${Math.round(score)}% of road stretches in the region`, points: score }];
   return { score, factors, hotspotProb: pred.hotspot_prob };
 }
 
@@ -227,8 +227,8 @@ export function crowdHazard(c) {
     score: points,
     factors: points
       ? [{ key: 'crowd', icon: 'car', short: slow > 0.4 ? 'heavy congestion' : 'slow traffic',
-          label: `${slow > 0.4 ? 'Heavy congestion' : 'Slow traffic'} (crowd)`,
-          detail: `${Math.round(c.speedKmh)} km/h from ${who} vs ~${Math.round(c.expectedKmh)} km/h expected · shared by app users`, points }]
+          label: `${slow > 0.4 ? 'Heavy congestion' : 'Slow traffic'} (from app users)`,
+          detail: `${Math.round(c.speedKmh)} km/h from ${who}, usually about ${Math.round(c.expectedKmh)} km/h here`, points }]
       : [],
   };
 }

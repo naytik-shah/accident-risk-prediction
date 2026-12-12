@@ -53,7 +53,7 @@ export function weatherHazard(w, { lighting = true } = {}) {
       detail: `${mmh.toFixed(1)} mm/h right now`, points: clamp(mmh / 10) * 45 });
   } else if (w.rainLast3h >= 0.5) {
     f.push({ key: 'wet', icon: 'drop', short: 'wet roads', label: 'Wet road surface',
-      detail: `${w.rainLast3h.toFixed(1)} mm fell in the last 3 h`, points: 10 });
+      detail: `${w.rainLast3h.toFixed(1)} mm of rain in the last 3 hours`, points: 10 });
   }
   if (w.visibility < 5000) {
     const km = w.visibility / 1000;
@@ -83,14 +83,14 @@ export function weatherHazard(w, { lighting = true } = {}) {
 export function trafficHazard(t) {
   if (!t?.available) return null;
   if (t.roadClosure) {
-    return { score: 100, factors: [{ key: 'closure', icon: 'cone', short: 'a road closure', label: 'Road closure', detail: 'Reported by TomTom', points: 100 }] };
+    return { score: 100, factors: [{ key: 'closure', icon: 'cone', short: 'a road closure', label: 'Road closure', detail: 'The traffic service says this road is closed', points: 100 }] };
   }
   const slow = clamp((t.freeFlowSpeed - t.currentSpeed) / t.freeFlowSpeed);
   const f = [];
   if (slow >= 0.05) {
     f.push({ key: 'congestion', icon: 'car', short: slow > 0.4 ? 'heavy congestion' : 'slow traffic',
       label: slow > 0.4 ? 'Heavy congestion' : 'Slow traffic',
-      detail: `${t.currentSpeed} km/h vs ${t.freeFlowSpeed} free-flow (${Math.round(slow * 100)}% slower)`,
+      detail: `${t.currentSpeed} km/h now, ${t.freeFlowSpeed} km/h on a clear road (${Math.round(slow * 100)}% slower)`,
       points: clamp(slow / 0.6) * 100 });
   }
   return capped(f);
@@ -104,7 +104,7 @@ export function trafficHazard(t) {
 export function slowdownHazard(t) {
   if (!t || t.slowdown == null) return null;
   if (t.closed) {
-    return { score: 100, factors: [{ key: 'closure', icon: 'cone', short: 'a road closure', label: 'Road closed', detail: 'TomTom says this road is closed', points: 100 }] };
+    return { score: 100, factors: [{ key: 'closure', icon: 'cone', short: 'a road closure', label: 'Road closed', detail: 'The traffic service says this road is closed', points: 100 }] };
   }
   const slow = clamp(t.slowdown);
   const f = [];
@@ -121,7 +121,7 @@ const GEOMETRY = {
   Curve: { points: 40, icon: 'curve', short: 'ghat hairpins', label: 'Ghat road with hairpin bends' },
   Intersection: { points: 30, icon: 'junction', short: 'a busy junction', label: 'Busy junction' },
   Bridge: { points: 20, icon: 'bridge', short: 'an exposed bridge', label: 'Bridge / sea link' },
-  'Straight Road': { points: 10, icon: 'road', short: 'the road itself', label: 'Straight carriageway' },
+  'Straight Road': { points: 10, icon: 'road', short: 'the road itself', label: 'Straight road' },
 };
 const ROAD_TYPE = {
   'National Highway': { points: 15, detail: 'Heavy trucks and buses' },
@@ -136,17 +136,17 @@ export function roadHazard(loc) {
   const f = [{ key: 'geometry', icon: g.icon, short: g.short, label: g.label, detail: loc.locationDetail, points: g.points }];
   if (loc.speedLimit > 30) {
     f.push({ key: 'speed', icon: 'gauge', short: 'high speeds', label: `${loc.speedLimit} km/h speed limit`,
-      detail: 'Higher speed → more severe crashes', points: clamp((loc.speedLimit - 30) / 60) * 25 });
+      detail: 'Faster roads mean worse crashes', points: clamp((loc.speedLimit - 30) / 60) * 25 });
   }
   const rt = ROAD_TYPE[loc.roadType];
   if (rt) f.push({ key: 'roadType', icon: 'truck', short: loc.roadType.toLowerCase(), label: loc.roadType, detail: rt.detail, points: rt.points });
   if (loc.crossing) f.push({ key: 'crossing', icon: 'walk', short: 'pedestrians', label: 'Pedestrian crossing', detail: 'Frequent crossings', points: 10 });
   if (loc.junction && !loc.trafficSignal) {
-    f.push({ key: 'unsignalised', icon: 'junction', short: 'an unsignalised junction', label: 'No traffic signal', detail: 'Unsignalised junction', points: 10 });
+    f.push({ key: 'unsignalised', icon: 'junction', short: 'an unsignalised junction', label: 'No traffic signal', detail: 'A junction with no traffic light', points: 10 });
   }
   if (loc.isLandslideZone) {
     f.push({ key: 'slope', icon: 'mountain', short: 'steep slopes', label: 'Steep hill slope',
-      detail: `Slope factor ${loc.slopeRiskFactor.toFixed(2)}`, points: loc.slopeRiskFactor * 20 });
+      detail: 'Steep roads are easier to lose control on', points: loc.slopeRiskFactor * 20 });
   }
   return capped(f);
 }
@@ -158,7 +158,7 @@ export function roadHazard(loc) {
 export function historyHazard(d) {
   if (!d) return null;
   const f = [
-    { key: 'deathRate', icon: 'chart', short: `${d.name}'s crash record`, label: `${d.name} district: ${d.deathsPerLakh} deaths per lakh`,
+    { key: 'deathRate', icon: 'chart', short: `${d.name}'s crash record`, label: `${d.name} district: ${d.deathsPerLakh} road deaths per 1 lakh people`,
       detail: `${d.deaths.toLocaleString('en-IN')} road deaths in 2022 · #${d.rank} of 35`, points: clamp(d.deathsPerLakh / 20) * 80 },
   ];
   if (d.blackspots > 0) {
@@ -174,8 +174,8 @@ export function modelComponent(pred) {
   const fatal = Math.round((pred.class_probs.High ?? 0) * 100);
   return {
     score: r1(pred.risk_score),
-    factors: [{ key: 'model', icon: 'brain', short: 'the ML model', label: 'ML severity model',
-      detail: `Most likely: ${{ Low: 'Minor', Medium: 'Serious', High: 'Fatal' }[pred.predicted_class]} · P(fatal) ${fatal}%`,
+    factors: [{ key: 'model', icon: 'brain', short: 'the ML model', label: 'Severity model (baseline)',
+      detail: `Most likely outcome: ${{ Low: 'Minor', Medium: 'Serious', High: 'Fatal' }[pred.predicted_class]} · chance of a fatal crash ${fatal}%`,
       points: pred.risk_score }],
   };
 }

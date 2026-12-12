@@ -42,7 +42,7 @@ export default function AuthDialog({ open, onClose, desktop, auth, reason, onDon
   return (
     <Modal open={open} onClose={onClose} desktop={desktop} caption="Your account" title={tab === 'login' ? 'Log in' : 'Create an account'}>
       <p className="t2 text-[12.5px] leading-snug">
-        {reason ? `Log in ${reason}. ` : ''}Viewing the map never needs an account — it's only for sending live reports, confirming them and sharing a trip.
+        {reason ? `Log in ${reason}. ` : ''}You do not need an account to look at the map. You need one only to send a report, confirm a report, or share your trip.
       </p>
       <div className="mt-3 flex">
         <Segmented id="auth-tab" options={TABS} value={tab} onChange={(v) => { setTab(v); setError(null); }} />

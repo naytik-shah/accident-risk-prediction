@@ -37,11 +37,11 @@ const QUERY = new URLSearchParams(window.location.search);
 
 function StatusPill({ health, error, weatherDown }) {
   let msg = null;
-  if (error) msg = `Backend unreachable — ${error}`;
-  else if (health && health.mongo !== 'up') msg = 'Database offline';
-  else if (health && health.ml?.up && !health.ml.mmr) msg = 'MMR model not trained yet';
-  else if (weatherDown) msg = 'Live weather unavailable. Scores use road layout and time of day only.';
-  else if (health && !health.ml?.up) msg = 'Model service offline';
+  if (error) msg = "We can't reach the server right now. Try again in a minute.";
+  else if (health && health.mongo !== 'up') msg = 'Saved data is not available right now.';
+  else if (health && health.ml?.up && !health.ml.mmr) msg = 'The risk model is not ready yet.';
+  else if (weatherDown) msg = 'Live weather is not available, so scores use only the road layout and the time of day.';
+  else if (health && !health.ml?.up) msg = 'The risk model is switched off right now, so some scores may be missing.';
   return (
     <AnimatePresence>
       {msg && (
@@ -116,7 +116,7 @@ function SpotRecord({ b, compact }) {
         Highway Police black-spot list 2021–23 · {b.policeStation} police station · {b.unit.toLowerCase()}.
         {b.totals2122Only && ' This unit printed totals for 2021–22 only; its third year column is unreliable, so it is left blank.'}
         {b.approx && ' Location approximate (no coordinates in the source).'}
-        {!compact && ' Black spots train the hotspot model, so this stretch scores high on road layout by construction.'}
+        {!compact && ' The road-layout model learns from black spots, so a black spot always scores high on road layout.'}
       </p>
     </div>
   );
@@ -428,9 +428,9 @@ export default function MmrApp({ region, setRegion }) {
           const res = await voteReport(report.id, value);
           setReportId(null);
           await feed.reloadReports();
-          if (value === 'still') showToast({ icon: 'check', text: `Thanks, confirmed · ${res.report.still} confirmed` });
+          if (value === 'still') showToast({ icon: 'check', text: `Thanks. Marked as still there (${res.report.still} ${res.report.still === 1 ? 'person says' : 'people say'} so)` });
           else if (res.hidden) showToast({ icon: 'check', text: 'Report removed from the map' });
-          else showToast({ icon: 'check', text: `Hidden on your map · it goes for everyone after ${res.goneNeeded} "Gone" votes` });
+          else showToast({ icon: 'check', text: `Hidden on your map. It leaves everyone's map after ${res.goneNeeded} people say it is gone.` });
         }}
         onRemove={async () => {
           await removeReport(report.id);
@@ -492,7 +492,7 @@ export default function MmrApp({ region, setRegion }) {
     view === 'live' && !heatOnly && shownReports.length ? 'report' : null,
     view === 'live' && !heatOnly && tripDots.length ? 'trip' : null,
   ].filter(Boolean);
-  const legendScope = view === 'areas' ? 'hotspot model · average per area' : mode === 'landslide' ? 'hill roads · rain × slope' : 'live · 500 m road stretches';
+  const legendScope = view === 'areas' ? 'road layout · average per area' : mode === 'landslide' ? 'hill roads · rain × slope' : 'live · 500 m road stretches';
 
   return (
     <main className="relative h-full w-full overflow-hidden">
@@ -588,7 +588,7 @@ export default function MmrApp({ region, setRegion }) {
             key: 'trip',
             icon: 'nav',
             color: '#2a78d6',
-            text: trip.error ?? (trip.fix ? `Sharing your trip · ±${trip.fix.accuracy} m · ${trip.sent} points sent` : 'Sharing your trip · waiting for GPS…'),
+            text: trip.error ?? (trip.fix ? `Sharing your trip · location accurate to ${trip.fix.accuracy} m · ${trip.sent} updates sent` : 'Sharing your trip · finding your location…'),
             action: { label: 'Stop', onClick: () => trip.stop() },
           },
           simulating && !picking && { key: 'sim', icon: 'car', color: '#8c8c95', text: 'Simulated trip running (demo data)' },

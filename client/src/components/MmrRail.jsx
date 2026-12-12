@@ -121,7 +121,7 @@ export default function MmrRail({ stat, risk, mode, view, selectedSlug, onSelect
       <div className="chip mx-2.5 mt-2 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[12px]">
         <Icon name="tap" size={16} stroke={2} className="shrink-0" style={{ color: 'var(--accent)' }} />
         <span className="t2">
-          <span className="font-medium text-[var(--text)]">Tap any road</span> in the region to score it live — the hotspot model, weather, traffic and time.
+          <span className="font-medium text-[var(--text)]">Tap any road</span> to see its risk right now. It uses the road layout, weather, traffic and the time of day.
         </span>
       </div>
       {mode === 'landslide' ? (
@@ -156,7 +156,7 @@ export default function MmrRail({ stat, risk, mode, view, selectedSlug, onSelect
         <div className="t3 text-[10.5px] font-medium tracking-[0.12em] uppercase">MMR · {areas.length} areas</div>
         <div className="mt-1 text-[15px] leading-snug font-medium">Where the road layout is riskiest</div>
         <div className="t2 mt-1 text-[12px] leading-snug">
-          BMC wards, city corporations and the rest of each taluka, ranked by the hotspot model's average over their roads.
+          BMC wards, city corporations and the rest of each taluka, ranked by how risky the road layout is on average.
         </div>
       </div>
       <div className="line mx-2.5 mt-3 border-t" />

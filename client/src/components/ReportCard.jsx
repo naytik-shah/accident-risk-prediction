@@ -50,7 +50,7 @@ export default function ReportCard({ report: r, user, onVote, onRemove, onClose,
             <span className="truncate">{r.area ?? 'Mumbai Metropolitan Region'}</span>
             <span className="t3">•</span>
             <span className="shrink-0 font-medium whitespace-nowrap" style={{ color }}>
-              Unverified report
+              Not checked
             </span>
           </div>
         </div>
@@ -61,16 +61,16 @@ export default function ReportCard({ report: r, user, onVote, onRemove, onClose,
 
       <div className="mt-3 flex flex-wrap gap-1.5">
         <Chip icon="refresh">{now - r.createdAt < 60000 ? 'Just now' : `${mins(now - r.createdAt)} ago`}</Chip>
-        <Chip icon={r.gpsVerified ? 'nav' : 'tap'}>{r.gpsVerified ? 'GPS-verified' : 'Placed on map'}</Chip>
+        <Chip icon={r.gpsVerified ? 'nav' : 'tap'}>{r.gpsVerified ? 'Sent from the spot' : 'Placed on the map'}</Chip>
         <Chip icon="check">
-          <span className="mono">{r.still}</span> confirmed
+          <span className="mono">{r.still}</span> say it is still there
         </Chip>
         {r.reporters > 1 && <Chip icon="user">Reported by {r.reporters} people</Chip>}
       </div>
 
       {r.note && <p className="mt-3 text-[13px] leading-snug">“{r.note}”</p>}
       <p className="t2 mt-2 text-[12px] leading-snug">
-        Reported by a user{r.gpsVerified ? ' standing there' : ''}, not checked by the police. {r.gone ? `${r.gone} said it's gone. ` : ''} Trust <span className="mono text-[var(--text)]">{Math.round(r.trust * 100)}%</span>; it fades out in{' '}
+        An app user sent this{r.gpsVerified ? ' from the spot' : ''}. Nobody has checked it. {r.gone ? `${r.gone} said it's gone. ` : ''} How far we trust it: <span className="mono text-[var(--text)]">{Math.round(r.trust * 100)}%</span>. It disappears in{' '}
         {mins(r.expiresAt - now)}.{r.mine ? ' This is your report.' : ''}
       </p>
 
@@ -86,7 +86,7 @@ export default function ReportCard({ report: r, user, onVote, onRemove, onClose,
       )}
       {!r.mine && (
         <p className="t3 mt-1.5 text-[11px] leading-snug">
-          {user?.isAdmin ? '"Gone" removes it for everyone (admin).' : '"Gone" hides it on your map; 3 "Gone" votes remove it for everyone.'}
+          {user?.isAdmin ? '"Gone" removes it for everyone (admin).' : '"Gone" hides it on your map. If 3 people say "Gone", it leaves everyone\'s map.'}
         </p>
       )}
       {r.canRemove && (

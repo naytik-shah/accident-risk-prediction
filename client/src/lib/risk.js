@@ -79,21 +79,21 @@ export function timeAgo(date, now = Date.now()) {
 // marked as not used in the score (`unused`).
 export const PARTS = [
   { key: 'weather', label: 'Weather', icon: 'cloud' },
-  { key: 'road', label: 'Road & location', icon: 'road' },
+  { key: 'road', label: 'Road type and layout', icon: 'road' },
   { key: 'traffic', label: 'Traffic', icon: 'car' },
-  { key: 'history', label: 'District history', icon: 'chart' },
-  { key: 'model', label: 'Severity model (v1)', icon: 'brain', unused: 'baseline model, not used in the score' },
+  { key: 'history', label: 'Past crashes in this district', icon: 'chart' },
+  { key: 'model', label: 'Old severity model', icon: 'brain', unused: 'baseline model, not used in the score' },
 ];
 
 // MMR score parts (TRD §14).
 export const MMR_PARTS = [
-  { key: 'model', label: 'Road layout (hotspot model)', icon: 'brain' },
+  { key: 'model', label: 'Road layout (learned from black spots)', icon: 'brain' },
   { key: 'weather', label: 'Weather', icon: 'cloud' },
   { key: 'traffic', label: 'Traffic', icon: 'car' },
-  { key: 'time', label: 'Time of day & season', icon: 'moon' },
+  { key: 'time', label: 'Time of day and month', icon: 'moon' },
 ];
 // v3: shown in the breakdown only where live user reports exist, so other cards look exactly as before.
-export const REPORTS_PART = { key: 'reports', label: 'Live user reports (unverified)', icon: 'warning' };
+export const REPORTS_PART = { key: 'reports', label: 'Reports from app users (not checked)', icon: 'warning' };
 
 // What a real 0 means for each part. A part that was checked and found nothing is "0 – <this>";
 // a part that could not be checked is shown as "not checked" instead (never as 0).

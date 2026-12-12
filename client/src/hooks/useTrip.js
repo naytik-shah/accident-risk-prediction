@@ -45,7 +45,7 @@ export function useTrip() {
 
   const start = useCallback(async () => {
     if (!('geolocation' in navigator) || !window.isSecureContext) {
-      setError('Location needs a secure link (https) — open the app through the share link on your phone.');
+      setError('Your browser only shares your location on a secure (https) link. On your phone, open the app with the share link.');
       return false;
     }
     const s = st.current;
@@ -60,7 +60,7 @@ export function useTrip() {
         setFix(p);
         s.buffer.push(p);
       },
-      (err) => setError(err.code === 1 ? 'Location permission was denied.' : 'Could not get your location.'),
+      (err) => setError(err.code === 1 ? 'You did not allow location access.' : 'We could not find your location.'),
       { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 },
     );
     s.timer = setInterval(flush, SEND_EVERY_MS);

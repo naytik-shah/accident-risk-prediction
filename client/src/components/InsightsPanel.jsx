@@ -77,16 +77,6 @@ function Src({ data, refs }) {
   );
 }
 
-function Tile({ label, value, sub }) {
-  return (
-    <div className="chip rounded-xl px-3 py-2.5">
-      <div className="t3 text-[11px]">{label}</div>
-      <div className="mono mt-0.5 text-[19px] font-medium">{value}</div>
-      {sub && <div className="t3 mt-0.5 text-[10.5px] leading-snug">{sub}</div>}
-    </div>
-  );
-}
-
 function Who({ d }) {
   const ru = d.roadUsers;
   const y = ru.years.length - 1;
