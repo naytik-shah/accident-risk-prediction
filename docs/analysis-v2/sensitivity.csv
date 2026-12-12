@@ -1,0 +1,9 @@
+multiplier,change,spearman_all_road_hours,spearman_within_one_hour,roads_changing_colour_%
+time,-50%,0.9943,1.0,1.9
+time,+50%,0.9935,1.0,2.0
+weather,-50%,0.9979,1.0,1.19
+weather,+50%,0.9985,1.0,1.06
+traffic,-50%,0.9983,0.9981,0.65
+traffic,+50%,0.9989,0.9988,0.57
+reports,-50%,0.9999,0.9999,0.02
+reports,+50%,1.0,1.0,0.02

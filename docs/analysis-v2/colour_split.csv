@@ -1,0 +1,8 @@
+system,when,green_%,yellow_%,orange_%,red_%,red_% min,red_% max,samples
+"Old: 0-100 score, whole map",all year,45.4,42.5,12.1,0.0,0.0,0.0,1825
+"Old: 0-100 score, whole map",monsoon (Jun-Sep),44.8,42.5,12.7,0.0,0.0,0.0,610
+"Old: 0-100 score, whole map",rest of year (mostly dry),45.7,42.5,11.8,0.0,0.0,0.0,1215
+New: map colour (road only),always (does not change),84.8,5.0,4.2,5.9,5.9,5.9,1825
+New: live colour (road x time x weather),all year,84.1,4.9,4.4,6.6,3.3,12.5,1825
+New: live colour (road x time x weather),monsoon (Jun-Sep),84.1,4.9,4.4,6.6,3.3,11.4,610
+New: live colour (road x time x weather),rest of year (mostly dry),84.1,4.9,4.4,6.6,4.1,12.5,1215

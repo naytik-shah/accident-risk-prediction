@@ -1,0 +1,3 @@
+model,roc_auc,pr_auc,recall_top10,roc_auc_sd,pr_auc_sd,recall_top10_sd
+"Highway-only (len_trunk, len_motorway, trunk_km)",0.8851,0.0901,0.7162,0.0039,0.0062,0.0047
+"Full model (logreg, 50 road features)",0.9574,0.1877,0.8482,0.0012,0.0144,0.0168
