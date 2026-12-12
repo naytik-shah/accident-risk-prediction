@@ -137,6 +137,8 @@ export default function MmrApp({ region, setRegion }) {
   const [spotLive, setSpotLive] = useState(null); // { slug, item } with live traffic
   const [area, setArea] = useState(null); // { props, latlng }
   const [fly, setFly] = useState(null);
+  // Black-spot history (old data): off in the live view, on in Areas and Why. One switch per view.
+  const [spotsByView, setSpotsByView] = useState({ live: false, areas: true, why: true });
   const probeSeq = useRef(0);
 
   // ---- v3: accounts, live reports, shared trips (TRD §21–§25) ----
@@ -485,6 +487,11 @@ export default function MmrApp({ region, setRegion }) {
   );
 
   const legendMode = view === 'areas' ? 'areas' : mode;
+  const legendRows = [
+    mode === 'accident' && !heatOnly && spotsByView[view] ? 'blackspot' : null,
+    view === 'live' && !heatOnly && shownReports.length ? 'report' : null,
+    view === 'live' && !heatOnly && tripDots.length ? 'trip' : null,
+  ].filter(Boolean);
   const legendScope = view === 'areas' ? 'hotspot model · average per area' : mode === 'landslide' ? 'hill roads · rain × slope' : 'live · 500 m road stretches';
 
   return (
@@ -528,6 +535,7 @@ export default function MmrApp({ region, setRegion }) {
         }}
         tripDots={tripDots}
         picking={picking}
+        showSpots={spotsByView[view] ?? false}
       />
 
       <div className={`absolute z-[600] ${desktop ? 'top-4 right-4' : 'top-3 right-3 left-3 flex justify-center'}`}>
@@ -541,6 +549,7 @@ export default function MmrApp({ region, setRegion }) {
           heatOnly={heatOnly}
           setHeatOnly={setHeatOnly}
           compact={!desktop}
+          spots={mode === 'accident' ? { on: spotsByView[view] ?? false, set: (on) => setSpotsByView((s) => ({ ...s, [view]: on })) } : null}
           leading={<RegionToggle region={region} setRegion={setRegion} />}
           extra={
             <>
@@ -651,7 +660,7 @@ export default function MmrApp({ region, setRegion }) {
                 : `absolute bottom-6 z-[500] transition-[right] duration-300 ${showDrawer ? 'right-[436px]' : 'right-4'}`
             }
           >
-            <Legend mode={legendMode} scope={legendScope} large={heatOnly} />
+            <Legend mode={legendMode} scope={legendScope} large={heatOnly} rows={legendRows} />
           </motion.div>
         )}
       </AnimatePresence>

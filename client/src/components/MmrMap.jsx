@@ -1,12 +1,13 @@
 import L from '../lib/leaflet';
 import 'leaflet.heat';
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { GeoJSON, ImageOverlay, MapContainer, Marker, Pane, Polygon, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { useEffect, useMemo, useRef } from 'react';
+import { GeoJSON, ImageOverlay, MapContainer, Marker, Pane, Polygon, Popup, TileLayer, useMap } from 'react-leaflet';
 import { levelFor, rampRGB } from '../lib/risk';
 import { renderCells } from '../lib/surface';
 import { useIsDark } from '../hooks/useMedia';
-import { ATTRIBUTION, PopupClear, PopupPan, STADIA_OK, TILES, TapHandler, WORLD, isolatePopup, markInPopup, pinIcon, probeIcon } from './RiskMap';
+import { ATTRIBUTION, PopupClear, PopupPan, STADIA_OK, TILES, TapHandler, WORLD, isolatePopup, markInPopup, probeIcon } from './RiskMap';
 import { ReportPins, TripDots } from './LiveLayers';
+import { BlackSpotLayer } from './BlackSpotLayer';
 import { useNow } from '../hooks/useMedia';
 
 // The MMR map (TRD §18): ~500 m cell surface from the hotspot model + live weather + time,
@@ -120,70 +121,6 @@ function HillHeat({ points }) {
   return null;
 }
 
-const CLUSTER_X = 58;
-const CLUSTER_Y = 64;
-
-/** Black-spot pins with light clustering (same look as the statewide pins). */
-const SpotPins = memo(function SpotPins({ spots, scores, selectedSlug, onSelect }) {
-  const map = useMap();
-  const [zoom, setZoom] = useState(() => map.getZoom());
-  useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
-  const groups = useMemo(() => {
-    const pts = spots
-      .map((loc) => ({ loc, score: scores?.[loc.blackspot.id]?.riskScore ?? null, p: map.project([loc.lat, loc.lng], zoom) }))
-      .sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
-    const out = [];
-    for (const pt of pts) {
-      const isSel = pt.loc.slug === selectedSlug;
-      const g = !isSel && out.find((grp) => !grp.locked && Math.abs(grp.p.x - pt.p.x) < CLUSTER_X && Math.abs(grp.p.y - pt.p.y) < CLUSTER_Y);
-      if (g) g.members.push(pt);
-      else out.push({ p: pt.p, members: [pt], locked: isSel });
-    }
-    return out;
-  }, [spots, scores, zoom, map, selectedSlug]);
-
-  return groups.map(({ members }) => {
-    const lead = members[0];
-    const loc = lead.loc;
-    if (members.length === 1) {
-      return (
-        <Marker
-          key={loc.slug}
-          position={[loc.lat, loc.lng]}
-          icon={pinIcon({ glyph: 'warning', score: lead.score, color: levelFor(lead.score, 'accident').color, selected: loc.slug === selectedSlug, dim: loc.blackspot.approx })}
-          zIndexOffset={loc.slug === selectedSlug ? 1000 : Math.round(lead.score ?? 0)}
-          eventHandlers={{ click: () => onSelect(loc.slug) }}
-        >
-          {loc.slug !== selectedSlug && (
-            <Tooltip direction="top" offset={[0, -20]} className="tip" opacity={1}>
-              {loc.name} · {loc.blackspot.deaths} deaths{loc.blackspot.approx ? ' · location approximate' : ''}
-            </Tooltip>
-          )}
-        </Marker>
-      );
-    }
-    const lats = members.map((m) => m.loc.lat);
-    const lngs = members.map((m) => m.loc.lng);
-    const center = [lats.reduce((a, b) => a + b) / lats.length, lngs.reduce((a, b) => a + b) / lngs.length];
-    const top = lead.score;
-    return (
-      <Marker
-        key={`c-${members.map((m) => m.loc.slug).join('|')}`}
-        position={center}
-        icon={pinIcon({ glyph: 'cluster', score: top, color: levelFor(top, 'accident').color, label: `${top == null ? '–' : Math.round(top)}<span style="opacity:.5">+${members.length - 1}</span>` })}
-        zIndexOffset={Math.round(top ?? 0)}
-        eventHandlers={{
-          click: () => map.flyToBounds([[Math.min(...lats), Math.min(...lngs)], [Math.max(...lats), Math.max(...lngs)]], { padding: [110, 110], maxZoom: 15, duration: 0.8 }),
-        }}
-      >
-        <Tooltip direction="top" offset={[0, -20]} className="tip" opacity={1}>
-          {members.length} black spots · tap to zoom in
-        </Tooltip>
-      </Marker>
-    );
-  });
-});
-
 function Areas({ data, stats, selectedId, onSelect, dark }) {
   const value = (id) => stats?.[id]?.modelMean ?? null;
   const style = (f) => {
@@ -216,7 +153,7 @@ function Areas({ data, stats, selectedId, onSelect, dark }) {
 }
 
 export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect, onTap, onBlankClick, onAreaSelect, selectedArea, probe, focus, fly, popup, hidePopup, docked, heatOnly, pad,
-  reports = [], selectedReport = null, onReportSelect, tripDots = [], picking = false }) {
+  reports = [], selectedReport = null, onReportSelect, tripDots = [], picking = false, showSpots = false }) {
   const dark = useIsDark();
   const now = useNow(60000);
   const flownRef = useRef(null);
@@ -238,6 +175,13 @@ export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect,
     // The live scores can arrive before the static layers on a slow link; wait for both.
     () => (stat ? risk?.landslides ?? [] : []).map(([i, sc]) => [stat.cells.lat[i], stat.cells.lng[i], Math.max(0.15, sc / 100)]),
     [risk, stat],
+  );
+  // Black spots (neutral diamonds). When the history toggle is off, only a spot you opened stays visible.
+  const spotItems = useMemo(
+    () => (stat?.blackspots ?? [])
+      .filter((b) => showSpots || b.slug === selectedSlug)
+      .map((b) => ({ id: b.slug, lat: b.lat, lng: b.lng, name: b.name, deaths: b.blackspot.deaths, approx: b.blackspot.approx })),
+    [stat, showSpots, selectedSlug],
   );
   const holes = useMemo(() => (rings ? rings.map((r) => r.map(([x, y]) => [y, x])) : []), [rings]);
   const ps = probe?.item?.snapshot;
@@ -289,8 +233,12 @@ export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect,
       {!heatOnly && focus && popup && !hidePopup && !docked && <PopupClear cardKey={`${focus.key}${focus.ready ? ':ready' : ''}`} lat={focus.lat} lng={focus.lng} />}
       {!heatOnly && focus && docked && <DockPan focus={focus} pad={pad} />}
 
-      {live && !heatOnly && mode === 'accident' && stat && (
-        <SpotPins spots={stat.blackspots} scores={risk?.blackspots} selectedSlug={selectedSlug} onSelect={onSelect} />
+      {(live || view === 'areas') && !heatOnly && mode === 'accident' && stat && (
+        <BlackSpotLayer
+          spots={spotItems}
+          selectedId={selectedSlug}
+          onSelect={(s) => onSelect(s.id)}
+        />
       )}
 
       {live && !heatOnly && <ReportPins reports={reports} selectedId={selectedReport} onSelect={onReportSelect} now={now} />}

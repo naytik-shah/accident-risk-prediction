@@ -60,6 +60,7 @@ export default function StateApp({ region, setRegion }) {
   // Major highways layer (TRD §4d) — the only v2 addition to the statewide view.
   const [highways, setHighways] = useState(null);
   const [showHighways, setShowHighways] = useState(true);
+  const [showSpots, setShowSpots] = useState(false); // black-spot history: off in the live view (it is old data)
   const [highwayPick, setHighwayPick] = useState(null); // { kind: 'segment' | 'blackspot', data, latlng }
   const probeSeq = useRef(0);
 
@@ -262,6 +263,7 @@ export default function StateApp({ region, setRegion }) {
         heatOnly={heatOnly}
         pad={pad}
         highways={showHighways && view === 'live' ? highways : null}
+        spots={showSpots && view === 'live' ? highways?.blackspots ?? null : null}
         onHighwayPick={(pick) => {
           setSelectedSlug(null);
           setProbe(null);
@@ -281,6 +283,7 @@ export default function StateApp({ region, setRegion }) {
           setHeatOnly={setHeatOnly}
           compact={!desktop}
           leading={<RegionToggle region={region} setRegion={setRegion} />}
+          spots={view === 'live' && mode === 'accident' ? { on: showSpots, set: setShowSpots } : null}
           extra={
             view === 'live' && mode === 'accident' ? (
               <button
@@ -314,7 +317,7 @@ export default function StateApp({ region, setRegion }) {
                 : `absolute bottom-6 z-[500] transition-[right] duration-300 ${showDrawer ? 'right-[436px]' : 'right-4'}`
             }
           >
-            <Legend mode={view === 'districts' ? 'districts' : mode} large={heatOnly} />
+            <Legend mode={view === 'districts' ? 'districts' : mode} large={heatOnly} rows={showSpots && view === 'live' && mode === 'accident' ? ['blackspot'] : []} />
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,10 +1,11 @@
 import L from '../lib/leaflet';
 import 'leaflet.heat';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { CircleMarker, GeoJSON, ImageOverlay, MapContainer, Marker, Pane, Polygon, Polyline, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { GeoJSON, ImageOverlay, MapContainer, Marker, Pane, Polygon, Polyline, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import { districtValue, levelFor, rampRGB, scoreFor } from '../lib/risk';
 import { renderSurface } from '../lib/surface';
 import { useIsDark } from '../hooks/useMedia';
+import { BlackSpotLayer } from './BlackSpotLayer';
 
 // leaflet.heat bug: a redraw queued via requestAnimationFrame can fire after the
 // layer is removed (StrictMode remount, fast zooms) and crash on a null map.
@@ -296,20 +297,6 @@ const Highways = memo(function Highways({ data, dark, onPick }) {
           </Polyline>
         );
       })}
-      {data.blackspots.map((b) => (
-        <CircleMarker
-          key={b.id}
-          center={[b.lat, b.lng]}
-          radius={Math.min(9, 3.5 + Math.sqrt(b.deaths))}
-          pathOptions={{ color: dark ? '#f4f4f5' : '#18181b', weight: 1.5, fillColor: '#ff453a', fillOpacity: 0.9 }}
-          bubblingMouseEvents={false}
-          eventHandlers={{ click: (e) => onPick({ kind: 'blackspot', data: b, latlng: e.latlng }) }}
-        >
-          <Tooltip direction="top" className="tip" opacity={1}>
-            Black spot · {b.place} · {b.deaths} deaths
-          </Tooltip>
-        </CircleMarker>
-      ))}
     </>
   );
 });
@@ -408,6 +395,7 @@ const Pins = memo(function Pins({ items, mode, selectedSlug, onSelect }) {
 });
 
 export default function RiskMap({
+  spots = null, // statewide black spots (the history toggle), or null when hidden
   items,
   grid,
   boundary,
@@ -533,6 +521,14 @@ export default function RiskMap({
       {!heatOnly && focus && popup && !hidePopup && <PopupClear cardKey={`${focus.key}${focus.ready ? ':ready' : ''}`} lat={focus.lat} lng={focus.lng} />}
 
       {live && !heatOnly && <Pins items={items} mode={mode} selectedSlug={selectedSlug} onSelect={onSelect} />}
+
+      {live && !heatOnly && mode === 'accident' && spots && (
+        <BlackSpotLayer
+          spots={spots.map((b) => ({ id: b.id, lat: b.lat, lng: b.lng, name: b.place, deaths: b.deaths, approx: false }))}
+          selectedId={null}
+          onSelect={(s, latlng) => onHighwayPick({ kind: 'blackspot', data: spots.find((b) => b.id === s.id), latlng })}
+        />
+      )}
 
       {live && !heatOnly && probe && (
         <Marker

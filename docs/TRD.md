@@ -684,7 +684,9 @@ lists what the data can't tell us and is shown at the bottom of the panel.
   (`?region=state`; every v1 link works under it). Two apps behind one
   switch: `MmrApp.jsx` and `StateApp.jsx` (the v1 App, with the highways
   layer).
-- **MMR views:** Live (cell surface, clustered black-spot pins, tap to score) ·
+- **MMR views:** Live (cell surface, tap to score; black spots are a neutral dark-grey
+  diamond with a white "!", never a risk colour, shown by the "History: black spots
+  2021-23" switch in the ⋯ menu: off in Live, on in Areas and Why; clustered at low zoom) ·
   Areas (choropleth, ranked list, area card) · Why (the panel: a left column
   on desktop, the bottom sheet on a phone). Landslide mode and the heatmap
   view are as in v1. Selecting a pin or area flies the map there and

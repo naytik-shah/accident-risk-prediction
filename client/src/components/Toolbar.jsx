@@ -50,7 +50,7 @@ function MenuRow({ icon, label, hint, onClick, right, disabled }) {
  * Heatmap and the region switch (`leading`) sit in the ⋯ menu. On a phone (`compact`) it stacks
  * into two rows so it fits 375 px.
  */
-export default function Toolbar({ view, setView, mode, setMode, heatOnly, setHeatOnly, live, setLive, refresh, refreshing, updatedAt, nextRefreshAt, compact, views = VIEWS, leading = null, extra = null }) {
+export default function Toolbar({ view, setView, mode, setMode, heatOnly, setHeatOnly, live, setLive, refresh, refreshing, updatedAt, nextRefreshAt, compact, views = VIEWS, leading = null, extra = null, spots = null }) {
   const now = useNow(1000);
   const [menu, setMenu] = useState(false);
   const wrap = useRef(null);
@@ -164,6 +164,14 @@ export default function Toolbar({ view, setView, mode, setMode, heatOnly, setHea
                 setHeatOnly(true);
                 setMenu(false);
               }}
+            />
+          )}
+          {spots && (
+            <MenuRow
+              icon="warning"
+              label="History: black spots 2021-23"
+              hint="police list of deadly road stretches"
+              right={<Switch checked={spots.on} onChange={spots.set} label="Show black spots" />}
             />
           )}
           {leading && (

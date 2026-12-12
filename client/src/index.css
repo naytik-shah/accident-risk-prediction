@@ -183,6 +183,51 @@ body {
   border: 2px solid var(--ring, var(--line-2));
   box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.5);
 }
+.bs-pin {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 6px;
+  border-radius: 5px;
+  background: #3f3f46; /* neutral dark grey: black spots are never drawn in a risk colour */
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.45);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.bs-pin > span {
+  transform: rotate(-45deg);
+  color: #ffffff;
+  font: 700 13px/1 var(--font-sans, system-ui);
+}
+.bs-pin:hover {
+  transform: rotate(45deg) scale(1.12);
+}
+.bs-pin.is-dim {
+  opacity: 0.6;
+}
+.bs-pin.is-selected {
+  box-shadow: 0 0 0 3px var(--accent), 0 2px 7px rgba(0, 0, 0, 0.45);
+}
+.bs-pin.is-cluster {
+  width: 26px;
+  height: 26px;
+  margin: 4px;
+}
+.bs-pin.is-cluster > span {
+  font-size: 12px;
+}
+.bs-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: #3f3f46;
+  border: 1.5px solid var(--card);
+  outline: 1px solid var(--line-2);
+  transform: rotate(45deg);
+}
 .pin-pill {
   display: flex;
   align-items: center;
