@@ -1,4 +1,4 @@
-import { composite, landslide, levelOf, trafficHazard, weatherHazard } from '../scoring.js';
+import { composite, landslide, levelOf, slowdownHazard, trafficHazard, weatherHazard } from '../scoring.js';
 import { FEATURE_STATS, INSIGHTS, featureValue } from './data.js';
 
 // MMR accident score (TRD §14): model 40 · weather 25 · traffic 15 · time-of-day & season 20.
@@ -164,7 +164,7 @@ function summarize(score, reasons) {
  * Score one MMR place (black spot, tapped road or cell). Same snapshot shape as the statewide
  * scorePlace() so the card and drawer render both; region: 'mmr' marks the different parts.
  */
-export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlope = null, now = Date.now(), reports = null, crowd = null, trafficReports = null }) {
+export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlope = null, now = Date.now(), reports = null, crowd = null, trafficReports = null, tileTraffic = null }) {
   // Weather isn't a model input in MMR, so if the feed is down its weight is shared over the other
   // parts (like traffic) instead of blanking the score; the snapshot says so.
   const weatherOk = Boolean(weather) && !weather.error;
@@ -174,7 +174,9 @@ export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlop
     weather: weatherOk ? weather : null,
     weatherAvailable: weatherOk,
     traffic,
-    trafficAvailable: Boolean(traffic?.available),
+    trafficAvailable: Boolean(traffic?.available) || Boolean(tileTraffic),
+    // Whole-map TomTom tile data for this road (TRD §19): shown when the exact tap call has no answer.
+    trafficTile: !traffic?.available && tileTraffic ? { slowdown: tileTraffic.slowdown, closed: tileTraffic.closed, confidence: tileTraffic.confidence ?? null } : null,
     // v3: crowd speed from shared trips stands in for traffic only where TomTom has no data (TRD §24).
     crowd: !traffic?.available && crowd ? crowd : null,
     reportsCount: reports ? reports.factors.length : 0,
@@ -196,7 +198,8 @@ export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlop
     {
       model: modelPart(cellIndex, pred),
       weather: weatherOk ? weatherHazard(weather, { lighting: false }) : null,
-      traffic: traffic?.available ? trafficHazard(traffic) : strongest(crowd ? crowdHazard(crowd) : null, trafficReports),
+      // Best answer first: TomTom's exact call, then TomTom's whole-map tiles, then what app users tell us.
+      traffic: traffic?.available ? trafficHazard(traffic) : slowdownHazard(tileTraffic) ?? strongest(crowd ? crowdHazard(crowd) : null, trafficReports),
       time: timeHazard(now),
       reports,
     },

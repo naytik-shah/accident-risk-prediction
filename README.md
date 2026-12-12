@@ -80,7 +80,7 @@ React (Vite, :5173)
    │  /api  (Vite dev proxy)
    ▼
 Express (:5000) ──► Open-Meteo   (MMR: one batched call, 75 points · state: 18 points + grid)
-   │           ──► TomTom Flow  (on tap / card open only)
+   │           ──► TomTom Flow  (whole map: tiles every 15 min · exact: on tap / card open)
    │           ──► FastAPI (:8000)  /predict/mmr/batch (v2) · /predict, /predict/batch (v1)
    ▼
 MongoDB (:27017, Docker)  ← Location + RiskSnapshot (v1) and MmrSnapshot (black-spot trends)

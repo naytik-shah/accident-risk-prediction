@@ -47,8 +47,10 @@ Keep the existing section numbers: code comments cite them.
   (no public per-ward counts). Case studies keep the reports' own hedges
   ("preliminary", "police said").
 - **Traffic is not a trained feature** in either model. TomTom is a separate
-  rule-based part of the composite, never sent into a model. In MMR it is
-  fetched only on tap or card open (free quota).
+  rule-based part of the composite, never sent into a model. In MMR (v3.1) TomTom
+  Traffic Flow tiles are fetched every 15 min for the whole map (`TRD.md` §19) and
+  the exact Flow Segment call runs on tap or card open. A request counter keeps both
+  inside TomTom's free monthly tier. Missing traffic is `null`, never 0.
 - **Landslide risk is entirely rule-based** — rainfall × slope factor
   (`TRD.md` §5). No dataset, no model.
 - **Points:** MMR = official black spots + tap-anywhere in MMR. Statewide =

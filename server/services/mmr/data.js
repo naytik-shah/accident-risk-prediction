@@ -94,6 +94,13 @@ export const featureValue = (i, f) => C.X[f][i];
 const byId = new Map(C.id.map((id, i) => [id, i]));
 export const cellIndexById = (id) => byId.get(Number(id)) ?? null;
 
+/** The index of the road cell that contains this point exactly, else null (no nearest-cell guess). */
+export function cellIndexExact(lat, lng) {
+  const [lat0, lng0] = CELL_META.origin;
+  const d = CELL_META.cellDeg;
+  return byId.get(Math.floor((lat - lat0) / d) * CELL_META.nCols + Math.floor((lng - lng0) / d)) ?? null;
+}
+
 /** The road cell under a point (or the nearest road cell within ~1 km), else null. */
 export function cellAt(lat, lng) {
   const [lat0, lng0] = CELL_META.origin;

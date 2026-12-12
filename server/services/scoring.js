@@ -93,6 +93,27 @@ export function trafficHazard(t) {
   return capped(f);
 }
 
+/**
+ * Traffic hazard from a slowdown alone (0 = free-flowing, 1 = standstill), for the whole-map tile data
+ * where TomTom gives a fraction of free-flow speed rather than two speeds. Same scale and reasons as
+ * trafficHazard(). Returns null when there is no data — never 0 for "unknown".
+ */
+export function slowdownHazard(t) {
+  if (!t || t.slowdown == null) return null;
+  if (t.closed) {
+    return { score: 100, factors: [{ key: 'closure', icon: 'cone', short: 'a road closure', label: 'Road closed', detail: 'TomTom says this road is closed', points: 100 }] };
+  }
+  const slow = clamp(t.slowdown);
+  const f = [];
+  if (slow >= 0.05) {
+    f.push({ key: 'congestion', icon: 'car', short: slow > 0.4 ? 'heavy congestion' : 'slow traffic',
+      label: slow > 0.4 ? 'Heavy congestion' : 'Slow traffic',
+      detail: `Traffic is moving ${Math.round(slow * 100)}% slower than when the road is clear`,
+      points: clamp(slow / 0.6) * 100 });
+  }
+  return capped(f);
+}
+
 const GEOMETRY = {
   Curve: { points: 40, icon: 'curve', short: 'ghat hairpins', label: 'Ghat road with hairpin bends' },
   Intersection: { points: 30, icon: 'junction', short: 'a busy junction', label: 'Busy junction' },

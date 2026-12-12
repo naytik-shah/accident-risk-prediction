@@ -5,9 +5,11 @@ import { fetchTraffic } from '../traffic.js';
 import { mmrMeta, predictMmrBatch } from '../model.js';
 import { landslide, weatherHazard } from '../scoring.js';
 import { AREAS, AREA_PROPS, BLACKSPOTS, CELLS, FEATURES, MMR_BOUNDS, cellAt, cellIndexById, insideMmr, rowsFor } from './data.js';
+import { slowdownHazard } from '../scoring.js';
 import { HILL_GRADIENT_PCT, crowdHazard, fastScore, scoreMmrPlace, setImportance, slopeFactor, timeHazard } from './score.js';
 import { REACH_M, activeReports, metres as reportMetres, reportsPart, reportsScore, trafficEvidence } from '../reports.js';
 import { cellSpeeds, crowdAtCell } from '../crowd.js';
+import { trafficAtCell, trafficStatus } from '../tiletraffic.js';
 
 // Live MMR state (TRD §19): weather on a ~0.1° grid (one batched Open-Meteo call, cached 10 min),
 // the hotspot model over every road cell (served live by FastAPI), the composite surface,
@@ -121,7 +123,7 @@ export function refreshMmr() {
         const s = scoreMmrPlace({ cellIndex: idx, pred: idx != null ? predFor(idx) : null,
           weather: weather[nearestPoint(b.lat, b.lng)], traffic: null, now,
           reports: reps.length ? reportsPart(b.lat, b.lng, now, reps) : null, crowd: crowdAtCell(idx, speeds),
-          trafficReports: reps.length ? trafficEvidence(b.lat, b.lng, now, reps) : null });
+          trafficReports: reps.length ? trafficEvidence(b.lat, b.lng, now, reps) : null, tileTraffic: trafficAtCell(idx, now) });
         return { id: b.id, snapshot: s };
       });
       MmrSnapshot.insertMany(
@@ -151,6 +153,7 @@ export function refreshMmr() {
         updatedAt: new Date(now),
         modelAvailable: Boolean(p),
         weatherAvailable: weather.some((w) => !w.error),
+        traffic: trafficStatus(),
         scores,
         model: p ? p.risk_score : null,
         landslides,
@@ -178,7 +181,9 @@ function cellScore(i, now, reps, speeds) {
   // Trip speeds and reported heavy traffic both stand in for traffic (the stronger one counts).
   const clue = reps.length ? trafficEvidence(c.lat, c.lng, now, reps)?.score ?? null : null;
   const trips = crowd ? crowdHazard(crowd).score : null;
-  return fastScore(model ? model[i] : null, ws[i], time, rep, trips != null || clue != null ? Math.max(trips ?? 0, clue ?? 0) : null);
+  // TomTom's whole-map tiles come first; without them (or with none for this road) the user clues stand in.
+  const tile = slowdownHazard(trafficAtCell(i, now))?.score ?? null;
+  return fastScore(model ? model[i] : null, ws[i], time, rep, tile ?? (trips != null || clue != null ? Math.max(trips ?? 0, clue ?? 0) : null));
 }
 
 /**
@@ -211,7 +216,8 @@ export function applyLive(points, cellIdx = []) {
     const near = points.some((p) => reportMetres(p.lat, p.lng, b.lat, b.lng) < reach) || (idx != null && touched.has(idx));
     if (!near) continue;
     const s = scoreMmrPlace({ cellIndex: idx, pred: idx != null ? predFor(idx) : null, weather: lastWeather?.[nearestPoint(b.lat, b.lng)] ?? null,
-      traffic: null, now, reports: reportsPart(b.lat, b.lng, now, reps), crowd: crowdAtCell(idx, speeds), trafficReports: trafficEvidence(b.lat, b.lng, now, reps) });
+      traffic: null, now, reports: reportsPart(b.lat, b.lng, now, reps), crowd: crowdAtCell(idx, speeds), trafficReports: trafficEvidence(b.lat, b.lng, now, reps),
+      tileTraffic: trafficAtCell(idx, now) });
     const spot = latest.blackspots.find((x) => x.id === b.id);
     if (spot) spot.snapshot = s;
     blackspots[b.id] = s;
@@ -236,7 +242,7 @@ export async function scoreMmrProbe(location, weather, traffic) {
   };
   return scoreMmrPlace({ cellIndex: idx, pred: idx != null ? predFor(idx) : null, weather, traffic,
     landslideSlope: location.isLandslideZone ? location.slopeRiskFactor : null,
-    reports: reportsPart(location.lat, location.lng), crowd: crowdAtCell(idx), trafficReports: trafficEvidence(location.lat, location.lng) });
+    reports: reportsPart(location.lat, location.lng), crowd: crowdAtCell(idx), trafficReports: trafficEvidence(location.lat, location.lng), tileTraffic: trafficAtCell(idx) });
 }
 
 // ---- one black spot with live traffic (card open) ----
@@ -256,7 +262,7 @@ export async function scoreSpot(id) {
   if (!preds) await modelNow();
   const idx = cellIndexById(b.cell);
   const snapshot = scoreMmrPlace({ cellIndex: idx, pred: idx != null ? predFor(idx) : null, weather: hit.w, traffic: hit.traffic,
-    reports: reportsPart(b.lat, b.lng), crowd: crowdAtCell(idx), trafficReports: trafficEvidence(b.lat, b.lng) });
+    reports: reportsPart(b.lat, b.lng), crowd: crowdAtCell(idx), trafficReports: trafficEvidence(b.lat, b.lng), tileTraffic: trafficAtCell(idx) });
   return { location: blackspotLocation(b), snapshot };
 }
 

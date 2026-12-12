@@ -619,7 +619,7 @@ accident_risk = 0.40·model + 0.25·weather + 0.15·traffic + 0.20·time
 |---|---|---|
 | model | FastAPI `/predict/mmr` (§13) | the cell's `risk_score` (percentile) |
 | weather | Open-Meteo, live | as §4 weather **without** the night / twilight points (they are in `time`) |
-| traffic | TomTom, live | as §4. Fetched only on tap / card open; absent on the surface |
+| traffic | TomTom, live | the road's slowdown `s = (free-flow − current) / free-flow`, scored as §4. Whole map: TomTom Traffic Flow tiles every 15 min (§19). Exact: the Flow Segment call on tap / card open, which wins when it answers. `null` (never 0) where TomTom has nothing |
 | time | Mumbai crash record (`insights.json` → `scoreFactors`) | `time = clamp((0.7·hourRel + 0.3·monthRel − 0.5)/1.5)×100` |
 
 - `hourRel` = deaths in that hour ÷ the mean hour, from the 1,559 Mumbai road
@@ -708,7 +708,24 @@ lists what the data can't tell us and is shown at the bottom of the panel.
   good data and is not retried for a minute (Open-Meteo's free tier can
   rate-limit); if there never was any, scores run without weather (§14).
 - **Model:** `/predict/mmr/batch` over all 13,642 cells on each refresh.
-- **TomTom:** only on tap or when a black-spot card opens, cached 5 minutes.
+- **TomTom, whole map (v3.1):** every 15 minutes `tiletraffic.js` fetches the Traffic
+  Flow **vector tiles** at zoom 11 (`/traffic/map/4/tile/flow/relative/11/x/y.pbf`) for
+  the 35 tiles that hold a road cell. Each road line carries `traffic_level`, the current
+  speed as a fraction of free-flow speed (0–1), and `road_closure`. Every road cell
+  crossed by a line gets `s = 1 − level` (length-weighted over both directions; closed
+  roads count as closed), used as the traffic part on the map surface and on black-spot
+  cards. A cell no line crosses, or whose tile failed for more than 35 minutes, has
+  `null` traffic — never 0. The tiles carry no confidence value, so it is stored as
+  `null` for tile data; the exact call keeps TomTom's own `confidence`. Live values
+  sit in memory next to `cells.json` (which is built offline and stays static) and are
+  copied to `server/.cache/` so a restart does not spend requests.
+- **TomTom, exact:** the Flow Segment Data call on tap or when a black-spot card opens,
+  cached 5 minutes. It wins over the tile value for that road.
+- **TomTom free tier (docs.tomtom.com/pricing, Dec 2026) is monthly:** 200,000 tile
+  requests and 20,000 Flow Segment Data requests. Zoom 11 uses 35 × 96 = 3,360 tile
+  requests a day (about 104,000 a month, 52%). `tomtomQuota.js` counts every request on
+  disk and refuses new ones at 190,000 tiles / 18,000 segment calls a month. Zoom 12
+  would need about 4× as many tiles (too many); zoom 11 shows main and connecting roads only.
 - **Mongo:** one `MmrSnapshot` per black spot per refresh (for the trend line
   on its card, expiring after 30 days); the surface is kept in memory.
 - `POST /api/mmr/refresh` recomputes at most once a minute; a refresh takes a

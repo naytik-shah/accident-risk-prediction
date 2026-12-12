@@ -1,5 +1,6 @@
 import { config } from '../config/index.js';
 import { fetchJson } from './http.js';
+import { takeQuota } from './tomtomQuota.js';
 
 const BASE = 'https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json';
 
@@ -12,6 +13,7 @@ export const congestionFactorFor = (freeFlow, current) =>
  */
 export async function fetchTraffic({ lat, lng }, { geometry = false } = {}) {
   if (!config.tomtomKey) return { available: false, reason: 'No TomTom API key configured' };
+  if (!takeQuota('segments')) return { available: false, reason: 'TomTom free monthly limit reached' };
   const url = `${BASE}?point=${lat},${lng}&unit=KMPH&key=${config.tomtomKey}`;
   try {
     const { flowSegmentData: f } = await fetchJson(url);

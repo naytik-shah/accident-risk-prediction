@@ -8,7 +8,8 @@ import { REPORT_TYPES, activeReports, broadcastReport, expiryFor, incidentsOf, m
 import { addPoints, crowdCells, endTrip, sweepCrowd, tripDots, tripOwner } from '../services/crowd.js';
 import { startSimulation, stopSimulation, simulationRunning } from '../services/simulate.js';
 import { applyLive } from '../services/mmr/engine.js';
-import { cellAt, insideMmr, AREA_PROPS } from '../services/mmr/data.js';
+import { cellAt, insideMmr, AREA_PROPS, CELLS } from '../services/mmr/data.js';
+import { onTrafficUpdate } from '../services/tiletraffic.js';
 
 // v3 live layer (TRD §22–§25): user reports, shared trips and the event stream every map listens to.
 const router = Router();
@@ -167,6 +168,9 @@ router.post('/trips/simulate/stop', requireAdmin, (req, res) => {
   pushTrips(true);
   res.json({ ok: true });
 });
+
+// New TomTom tile traffic (every 15 min): re-score every road cell and push only the ones that changed.
+onTrafficUpdate(() => pushPatch([], CELLS.map((c) => c.i)));
 
 // ---- housekeeping: expire reports and old trip speeds every 30 s ----
 setInterval(() => {
