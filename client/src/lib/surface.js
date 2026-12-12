@@ -79,7 +79,7 @@ export function renderSurface({ points, rings, width = 420, power = 2, smoothing
  * MMR surface (TRD §18): each ~500 m road cell drawn as its own square, coloured by score,
  * clipped to the border. `values[i]` aligns with `lat[i]`/`lng[i]` (cell centres).
  */
-export function renderCells({ lat, lng, values, cellDeg, rings, alphaFor = () => 1, pxPerCell = 4 }) {
+export function renderCells({ lat, lng, values, cellDeg, rings, alphaFor = () => 1, colorOf = null, pxPerCell = 4 }) {
   const [[s, w], [n, e]] = boundsOf(rings);
   const yN = merc(n);
   const yS = merc(s);
@@ -95,9 +95,10 @@ export function renderCells({ lat, lng, values, cellDeg, rings, alphaFor = () =>
   for (let i = 0; i < values.length; i++) {
     const v = values[i];
     if (v == null) continue;
-    const a = alphaFor(v);
+    // colorOf(v) → [r, g, b, alpha] lets the new road-colour system use four flat colours instead of the 0–100 ramp.
+    const a = colorOf ? colorOf(v)[3] : alphaFor(v);
     if (a <= 0.01) continue;
-    const [r, g, b] = LUT[Math.max(0, Math.min(100, Math.round(v)))];
+    const [r, g, b] = colorOf ? colorOf(v) : LUT[Math.max(0, Math.min(100, Math.round(v)))];
     ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
     const x0 = X(lng[i] - half);
     const y0 = Y(lat[i] + half);

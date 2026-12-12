@@ -2,7 +2,7 @@ import L from '../lib/leaflet';
 import 'leaflet.heat';
 import { useEffect, useMemo, useRef } from 'react';
 import { GeoJSON, ImageOverlay, MapContainer, Marker, Pane, Polygon, Popup, TileLayer, useMap } from 'react-leaflet';
-import { levelFor, rampRGB } from '../lib/risk';
+import { baseBand, fmtX, levelFor, rampRGB } from '../lib/risk';
 import { renderCells } from '../lib/surface';
 import { useIsDark } from '../hooks/useMedia';
 import ZoomButtons from './ZoomButtons';
@@ -168,6 +168,15 @@ export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect,
 
   const surface = useMemo(() => {
     if (!rings || !risk?.scores || mode !== 'accident' || !live) return null;
+    if (risk.calibration === 'multiple') {
+      // Road colour: four flat colours from the road's multiple of an average road. Most roads are green, so green stays faint.
+      const strength = heatOnly ? { green: 0.45, yellow: 0.7, orange: 0.85, red: 0.95 } : { green: 0.16, yellow: 0.5, orange: 0.72, red: 0.9 };
+      const colorOf = (v) => {
+        const b = baseBand(v);
+        return [...[1, 3, 5].map((k) => parseInt(b.color.slice(k, k + 2), 16)), strength[b.key]];
+      };
+      return renderCells({ lat: stat.cells.lat, lng: stat.cells.lng, values: risk.scores, cellDeg: stat.cells.cellDeg, rings, colorOf });
+    }
     const alphaFor = heatOnly ? (v) => Math.min(1, 0.35 + (v / 70) * 0.65) : (v) => Math.min(0.95, Math.max(0, (v - 28) / 30));
     return renderCells({ lat: stat.cells.lat, lng: stat.cells.lng, values: risk.scores, cellDeg: stat.cells.cellDeg, rings, alphaFor });
   }, [rings, risk, stat, mode, heatOnly, live]);
@@ -186,7 +195,8 @@ export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect,
   );
   const holes = useMemo(() => (rings ? rings.map((r) => r.map(([x, y]) => [y, x])) : []), [rings]);
   const ps = probe?.item?.snapshot;
-  const probeScore = ps ? (mode === 'landslide' && ps.landslideScore != null ? ps.landslideScore : ps.riskScore) : null;
+  const multiple = ps?.live && !(mode === 'landslide' && ps.landslideScore != null);
+  const probeScore = multiple ? fmtX(ps.live.live) : ps ? (mode === 'landslide' && ps.landslideScore != null ? ps.landslideScore : ps.riskScore) : null;
   const probeMode = ps && mode === 'landslide' && ps.landslideScore != null ? 'landslide' : 'accident';
 
   return (
@@ -249,7 +259,7 @@ export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect,
       {live && !heatOnly && probe && (
         <Marker
           position={probe.item ? [probe.item.location.lat, probe.item.location.lng] : [probe.tapped.lat, probe.tapped.lng]}
-          icon={probeIcon(!probe.item, probeScore == null ? '#71717a' : levelFor(probeScore, probeMode).color, probeScore)}
+          icon={probeIcon(!probe.item, probeScore == null ? '#71717a' : multiple ? ps.live.liveBand.color : levelFor(probeScore, probeMode).color, probeScore)}
           zIndexOffset={2000}
           interactive={false}
         />

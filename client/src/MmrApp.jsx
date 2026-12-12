@@ -492,7 +492,7 @@ export default function MmrApp({ region, setRegion }) {
     view === 'live' && !heatOnly && shownReports.length ? 'report' : null,
     view === 'live' && !heatOnly && tripDots.length ? 'trip' : null,
   ].filter(Boolean);
-  const legendScope = view === 'areas' ? 'average per area' : mode === 'landslide' ? 'hill roads · rain × slope' : 'live · 500 m road stretches';
+  const legendScope = view === 'areas' ? 'average per area' : mode === 'landslide' ? 'hill roads · rain × slope' : data.risk?.calibration === 'multiple' ? 'every 500 m of road' : 'live · 500 m road stretches';
 
   return (
     <main className="relative h-full w-full overflow-hidden">
@@ -660,7 +660,7 @@ export default function MmrApp({ region, setRegion }) {
                 : `absolute bottom-6 z-[500] transition-[right] duration-300 ${showDrawer ? 'right-[482px]' : 'right-[62px]'}`
             }
           >
-            <Legend mode={legendMode} scope={legendScope} large={heatOnly} rows={legendRows} />
+            <Legend mode={legendMode} scope={legendScope} large={heatOnly} rows={legendRows} multiple={data.risk?.calibration === 'multiple'} />
           </motion.div>
         )}
       </AnimatePresence>

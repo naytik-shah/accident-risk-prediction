@@ -309,7 +309,7 @@ export const probeIcon = (loading, color, score) =>
     iconAnchor: [30, 17],
     html: `<div class="pin is-selected">
       <div class="pin-disc">${loading ? '<span class="probe-spin"></span>' : svg(GLYPH.tap)}</div>
-      <div class="pin-pill"><span class="pin-dot" style="background:${loading ? 'var(--text-3)' : color}"></span>${loading ? '…' : score == null ? '–' : Math.round(score)}</div>
+      <div class="pin-pill"><span class="pin-dot" style="background:${loading ? 'var(--text-3)' : color}"></span>${loading ? '…' : score == null ? '–' : typeof score === 'string' ? score : Math.round(score)}</div>
     </div>`,
   });
 

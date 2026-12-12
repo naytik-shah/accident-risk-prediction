@@ -27,6 +27,17 @@ function level(raw, table) {
   const [, key, label] = table.find(([min]) => s >= min);
   return { key, label, color: LEVEL_COLORS[key] };
 }
+// MMR "road colour" (TRD §14): the road's hotspot probability as a multiple of an average road.
+// Mirrors server/services/mmr/multipliers.js (BASE_BANDS).
+export const BASE_BANDS = [
+  { key: 'green', min: 0, color: '#30d158', label: 'Below average' },
+  { key: 'yellow', min: 1, color: '#ffd60a', label: 'Above average' },
+  { key: 'orange', min: 2, color: '#ff9f0a', label: 'High' },
+  { key: 'red', min: 4, color: '#ff453a', label: 'Very high' },
+];
+export const baseBand = (m) => (m == null ? null : [...BASE_BANDS].reverse().find((b) => m >= b.min));
+export const fmtX = (m) => (m == null ? '–' : `${m >= 10 ? Math.round(m) : m.toFixed(1)}×`);
+
 export const accidentLevel = (s) => level(s, ACCIDENT);
 export const landslideLevel = (s) => level(s, LANDSLIDE);
 export const levelFor = (s, mode) => (mode === 'landslide' ? landslideLevel(s) : accidentLevel(s));
