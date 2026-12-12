@@ -114,6 +114,14 @@ export default function Popover({ item, mode, onDetails, onClose, extra = null }
                         <span className="mono">{s.traffic.currentSpeed}</span> km/h
                       </>
                     )
+                  ) : s.trafficTile ? (
+                    s.trafficTile.closed ? (
+                      'Closure'
+                    ) : (
+                      <>
+                        <span className="mono">{Math.round(s.trafficTile.slowdown * 100)}%</span> slower
+                      </>
+                    )
                   ) : s.crowd ? (
                     <>
                       <span className="mono">{Math.round(s.crowd.speedKmh)}</span> km/h{s.crowd.simulated ? ' (sim)' : ''}

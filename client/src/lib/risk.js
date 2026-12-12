@@ -93,6 +93,18 @@ export const MMR_PARTS = [
 // v3: shown in the breakdown only where live user reports exist, so other cards look exactly as before.
 export const REPORTS_PART = { key: 'reports', label: 'Live user reports (unverified)', icon: 'warning' };
 
+// What a real 0 means for each part. A part that was checked and found nothing is "0 – <this>";
+// a part that could not be checked is shown as "not checked" instead (never as 0).
+export const ZERO_TEXT = {
+  weather: 'dry, clear, good visibility',
+  traffic: 'traffic is flowing freely',
+  road: 'a plain road with nothing risky',
+  history: 'few crashes on record here',
+  model: 'a road layout unlike the crash-heavy ones',
+  time: 'a low-risk time of day and year',
+  reports: 'no live reports',
+};
+
 // District choropleth: deaths per lakh people (2022) on the same colour ramp
 // (≈20/lakh reads as high).
 export const districtValue = (deathsPerLakh) => Math.min(100, deathsPerLakh * 4);

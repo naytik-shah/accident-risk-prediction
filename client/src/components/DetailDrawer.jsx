@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { getHistory } from '../api/client';
-import { PARTS, accidentLevel, landslideLevel, rampRGB } from '../lib/risk';
+import { PARTS, ZERO_TEXT, accidentLevel, landslideLevel, rampRGB } from '../lib/risk';
 import { headline, userReasons } from '../lib/why';
 import CountUp from './reactbits/CountUp';
 import Icon, { weatherIcon } from './Icon';
@@ -111,16 +111,28 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
             <div className="space-y-3">
               {parts.map(({ key, label, icon }) => {
                 const p = s.components?.[key];
+                // Three different things: a real 0 (checked, nothing found), a score, and "not checked" (no data).
+                const zero = p && Math.round(p.score) === 0;
                 return (
-                  <div key={key}>
-                    <div className="flex items-center justify-between text-[13px]">
+                  <div key={key} className={p ? '' : 'opacity-70'}>
+                    <div className="flex items-start justify-between gap-3 text-[13px]">
                       <span className="flex items-center gap-2">
                         <Icon name={icon} size={14} stroke={2} className="t2" /> {label}
                       </span>
-                      <span className="mono t2 text-[12px]">{p ? `${Math.round(p.score)}/100` : 'no data'}</span>
+                      <span className="mono t2 shrink-0 text-right text-[12px]">
+                        {!p ? (
+                          <span className="t3">not checked</span>
+                        ) : zero ? (
+                          `0 – ${ZERO_TEXT[key] ?? 'nothing found'}`
+                        ) : (
+                          <>
+                            {Math.round(p.score)} of 100 · adds <span className="text-[var(--text)]">{p.contribution}</span> pts
+                          </>
+                        )}
+                      </span>
                     </div>
                     <div className="mt-1.5 h-[4px] overflow-hidden rounded-full bg-[var(--card-2)]">
-                      {p && (
+                      {p && !zero && (
                         <motion.div
                           className="h-full rounded-full"
                           style={{ background: rgb(p.score) }}
@@ -196,12 +208,23 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
             <div className="grid grid-cols-2 gap-2">
               <Stat label="Rain now" value={w.precipitationRate} unit="mm/h" sub={`${w.rainfall24h} mm in 24 h`} />
               <Stat label="Visibility" value={vis[0]} unit={vis[1]} />
-              <Stat
-                label="Traffic"
-                value={s.trafficAvailable ? (t.roadClosure ? 'Closed' : t.currentSpeed) : '–'}
-                unit={s.trafficAvailable && !t.roadClosure ? 'km/h' : ''}
-                sub={s.trafficAvailable && !t.roadClosure ? `free-flow ${t.freeFlowSpeed}` : s.trafficAvailable ? 'road closure' : 'no data'}
-              />
+              {t?.available ? (
+                <Stat
+                  label="Traffic"
+                  value={t.roadClosure ? 'Closed' : t.currentSpeed}
+                  unit={t.roadClosure ? '' : 'km/h'}
+                  sub={t.roadClosure ? 'road closure' : `clear road: ${t.freeFlowSpeed}`}
+                />
+              ) : s.trafficTile ? (
+                <Stat
+                  label="Traffic"
+                  value={s.trafficTile.closed ? 'Closed' : `${Math.round(s.trafficTile.slowdown * 100)}%`}
+                  unit={s.trafficTile.closed ? '' : 'slower'}
+                  sub={s.trafficTile.closed ? 'road closure' : 'than a clear road'}
+                />
+              ) : (
+                <Stat label="Traffic" value="–" sub="not checked" />
+              )}
               <Stat label="Wind gusts" value={Math.round(w.windGusts)} unit="km/h" />
               <Stat label="Temperature" value={`${Math.round(w.temperature)}°`} sub={`road ${w.roadCondition.toLowerCase()}`} />
               <Stat label="Daylight" value={w.sunrise.slice(11)} sub={`sunset ${w.sunset.slice(11)}`} />

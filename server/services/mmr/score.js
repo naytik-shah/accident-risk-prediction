@@ -174,7 +174,7 @@ export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlop
     weather: weatherOk ? weather : null,
     weatherAvailable: weatherOk,
     traffic,
-    trafficAvailable: Boolean(traffic?.available) || Boolean(tileTraffic),
+    trafficAvailable: Boolean(traffic?.available), // the exact call answered (speeds in `traffic`)
     // Whole-map TomTom tile data for this road (TRD §19): shown when the exact tap call has no answer.
     trafficTile: !traffic?.available && tileTraffic ? { slowdown: tileTraffic.slowdown, closed: tileTraffic.closed, confidence: tileTraffic.confidence ?? null } : null,
     // v3: crowd speed from shared trips stands in for traffic only where TomTom has no data (TRD §24).
