@@ -89,6 +89,7 @@ const PATHS = {
       <circle cx="12" cy="9.5" r="2.5" />
     </>
   ),
+  download: <path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   warning: <path d="M12 4 2.5 20h19zM12 10v4.5M12 17.4v.1" />,
   tap: (

@@ -21,10 +21,6 @@ const VEHICLE = {
   Cyclist: 'Cyclist',
   Missing: 'Vehicle not identified',
 };
-const UNIT = {
-  'MUMBAI CITY': 'Mumbai City', 'THANE CITY': 'Thane City', 'NAVI MUMBAI': 'Navi Mumbai', 'M-B-V-V': 'Mira-Bhayandar Vasai-Virar',
-  'THANE RURAL': 'Thane Rural', PALGHAR: 'Palghar', RAIGAD: 'Raigad',
-};
 
 function Section({ id, icon, title, lead, children }) {
   return (
@@ -33,7 +29,12 @@ function Section({ id, icon, title, lead, children }) {
         <Icon name={icon} size={15} stroke={2} className="t2" />
         <h3 className="t3 text-[10.5px] font-medium tracking-[0.12em] uppercase">{title}</h3>
       </div>
-      {lead && <p className="mt-2 text-[15px] leading-snug font-medium">{lead}</p>}
+      {lead && (
+        <p className="mt-2 text-[15px] leading-snug font-medium">
+          <span className="t3 font-semibold">In short: </span>
+          {lead}
+        </p>
+      )}
       <div className="mt-3 space-y-4">{children}</div>
     </section>
   );
@@ -99,18 +100,18 @@ function Who({ d }) {
     <Section
       id="who"
       icon="walk"
-      title="Who dies"
-      lead={`${pct(ped + two, total)}% of the people killed on Mumbai's roads were walking or on a two- or three-wheeler (latest report).`}
+      title="Who dies on the road"
+      lead={`most people killed are not in cars. They are walking or on two-wheelers (${pct(ped + two, total)}% in the latest report).`}
     >
-      <Block title="Deaths by road user, Mumbai" src={<Src data={d} refs={{ source: ru.source, page: ru.page, figure: 'Figure 4' }} />}>
+      <Block title="People killed, by how they were travelling (Mumbai)" src={<Src data={d} refs={{ source: ru.source, page: ru.page, figure: 'Figure 4' }} />}>
         <Lines x={ru.years.map(String)} series={Object.entries(ru.series).map(([label, values]) => ({ label, values }))} />
       </Block>
       <Block
-        title={`Hit-and-run: ${hrLast}% of fatal crashes (latest report)`}
+        title={`Hit-and-run (the driver ran away): ${hrLast}% of fatal crashes in the latest report`}
         src={<Src data={d} refs={Object.values(hr.refs)} />}
       >
         <p className="t2 text-[12px] leading-snug">
-          The driver fled in {Math.min(...hr.shareOfFatalCrashes.filter((v) => v != null))}–{Math.max(...hr.shareOfFatalCrashes.filter((v) => v != null))}% of fatal crashes across the reports. Most hit-and-run victims are pedestrians
+          Across the reports, the driver ran away in {Math.min(...hr.shareOfFatalCrashes.filter((v) => v != null))}–{Math.max(...hr.shareOfFatalCrashes.filter((v) => v != null))}% of fatal crashes. Most hit-and-run victims were people walking
           {hr.pedestrianShareOfVictims[hr.years.length - 1] ? ` (${hr.pedestrianShareOfVictims[hr.years.length - 1]}% in the latest report)` : ''}. {hr.note}
         </p>
       </Block>
@@ -133,10 +134,10 @@ function When({ d }) {
     <Section
       id="when"
       icon="moon"
-      title="When"
-      lead={`Deaths peak around ${HOUR(peak)}, but the night is no safe hour: 22:00 to 05:00 is 29% of the clock and ${pct(night, w.n)}% of deaths.`}
+      title="When crashes happen"
+      lead={`deaths peak around ${HOUR(peak)} and stay high all night. Night is not safer: 10 pm to 5 am is 29% of the day but ${pct(night, w.n)}% of deaths. The quietest hour is ${HOUR(low)}.`}
     >
-      <Block title={`Road deaths by hour of day, Mumbai (n = ${n(w.n)})`} src={<Src data={d} refs={w.source} />}>
+      <Block title={`Deaths by hour of the day, Mumbai (${n(w.n)} deaths in total)`} src={<Src data={d} refs={w.source} />}>
         <Lines
           x={w.hours.map((_, h) => (h % 3 === 0 ? String(h) : ''))}
           tipLabels={w.hours.map((_, h) => `${HOUR(h)}–${HOUR((h + 1) % 24)}`)}
@@ -147,18 +148,18 @@ function When({ d }) {
           unit="deaths"
         />
         <p className="t3 mt-1 text-[11px] leading-snug">
-          Fewest at {HOUR(low)}. Pooled 2019–21 and 2023 (2022's hourly table mixes deaths with injuries, so it's left out). The 2023 report
-          notes deaths clustering on Monday nights 01:00–03:00 and Friday nights 21:00–23:00.
+          Fewest deaths at {HOUR(low)}. This uses 2019–2021 and 2023 together. 2022 is left out because its hour table mixes deaths with injuries.
+          The 2023 report says deaths bunch up on Monday nights (1–3 am) and Friday nights (9–11 pm).
         </p>
       </Block>
       <Block
-        title="Fatal crashes by month (average across reports)"
+        title="Fatal crashes by month of the year (average of the reports)"
         src={<Src data={d} refs={months.map(([, m]) => ({ source: m.source, page: m.page, figure: m.figure }))} />}
       >
         <Columns labels={w.monthLabels.map((m) => m[0])} values={avg.map((v) => Math.round(v * 10) / 10)} unit="fatal crashes" highlight={[hiM]} />
         <p className="t3 mt-1 text-[11px] leading-snug">
-          Most in {w.monthLabels[hiM]}, fewest in {w.monthLabels[loM]}. The Mumbai Traffic Police find no clear seasonal pattern and flag the
-          July dip for further study. {w.months.note} Rain therefore raises the live score through the weather part, not the season part.
+          Most in {w.monthLabels[hiM]}, fewest in {w.monthLabels[loM]}. Rain does not make the monsoon months the deadliest in Mumbai. The Mumbai
+          Traffic Police see no clear pattern by season. {w.months.note} So in our score, rain counts through the live weather, not through the month.
         </p>
       </Block>
     </Section>
@@ -173,10 +174,14 @@ function Where({ d, onFocus }) {
     <Section
       id="where"
       icon="mapPin"
-      title="Where"
-      lead={`MMR has ${bs.count} official black spots: ${n(bs.deaths)} deaths. ${pct(nh, bs.deaths)}% of those deaths were on national highways and expressways.`}
+      title="Where crashes happen"
+      lead={`deaths gather at a small number of places: ${bs.count} official black spots (${n(bs.deaths)} deaths in 2021–23), big junctions and a few highways. ${pct(nh, bs.deaths)}% of the black-spot deaths were on national highways and expressways.`}
     >
-      <Block title="Deadliest black spots (tap to see on the map)" src={<Src data={d} refs={{ source: 'hp_blackspots' }} />}>
+      <p className="t2 text-[12px] leading-snug">
+        <span className="font-medium">What is a black spot?</span> The government calls a stretch of road about 500 m long a black spot if, in 3 years,
+        it had 5 or more crashes with deaths or serious injuries, or 10 or more deaths.
+      </p>
+      <Block title="Deadliest black spots (tap one to see it on the map)" src={<Src data={d} refs={{ source: 'hp_blackspots' }} />}>
         <HBars
           rows={bs.top.slice(0, 8).map((t) => ({ label: t.place, value: t.deaths, sub: `${t.road} · ${t.unit.toLowerCase()} · ${t.crashes} crashes`, ...t }))}
           unit="deaths"
@@ -184,13 +189,13 @@ function Where({ d, onFocus }) {
         />
         <p className="t3 mt-1 text-[11px]">{bs.note}</p>
       </Block>
-      <Block title="Mumbai's deadliest junctions (deaths within 250 m)" src={<Src data={d} refs={{ source: w.junctions.source, page: w.junctions.page }} />}>
+      <Block title="Mumbai's deadliest junctions, 2021–23 (deaths counted within 250 m)" src={<Src data={d} refs={{ source: w.junctions.source, page: w.junctions.page }} />}>
         <HBars rows={[...w.junctions.rows].sort((a, b) => b.deaths - a.deaths).slice(0, 6).map((j) => ({ label: j.name, value: j.deaths, sub: `${j.fatalSeriousCrashes} fatal or serious crashes` }))} unit="deaths" />
       </Block>
-      <Block title="Most dangerous corridors (deaths + serious injuries per km)" src={<Src data={d} refs={{ source: w.corridors.source, page: w.corridors.page }} />}>
+      <Block title="Most dangerous roads per km, 2021–23 (deaths and serious injuries per km)" src={<Src data={d} refs={{ source: w.corridors.source, page: w.corridors.page }} />}>
         <HBars rows={w.corridors.rows.slice(0, 6).map((c) => ({ label: `${c.name} (${c.km} km)`, value: c.perKm, sub: `${c.deaths} deaths and ${c.seriousInjuries} serious injuries in total` }))} unit="/km" color="var(--series-2)" />
       </Block>
-      <Block title="MMR police units" src={<Src data={d} refs={{ source: w.policeUnits.source }} />}>
+      <Block title="Police areas, 2022 (whole areas; some also cover land outside MMR)" src={<Src data={d} refs={{ source: w.policeUnits.source }} />}>
         <HBars rows={w.policeUnits.rows.map((u) => ({ label: u.unit, value: u.deaths, sub: `${n(u.crashes)} crashes · ${n(u.grievous)} seriously injured` }))} unit="deaths" color="var(--series-3)" />
         <p className="t3 mt-1 text-[11px]">{w.policeUnits.note}</p>
       </Block>
@@ -211,14 +216,14 @@ function Why({ d }) {
     <Section
       id="why"
       icon="warning"
-      title="Why"
-      lead={`"${v.items[0][0].replace(/ \(.*\)/, '')}" is the charge in ${n(v.items[0][1])} crash cases — more than any other. Buses, trucks and other heavy vehicles killed ${pct(heavy(moto), motoTotal)}% of the motorcyclists who died (latest report).`}
+      title="Why crashes happen"
+      lead={`the police mostly record careless and dangerous driving, and heavy vehicles (buses, trucks, tempos) killed ${pct(heavy(moto), motoTotal)}% of the motorcyclists who died.`}
     >
-      <Block title="Charges filed in crash cases, Mumbai" src={<Src data={d} refs={{ source: v.source, page: v.page, figure: v.figure }} />}>
+      <Block title="Charge filed by police in crash cases, Mumbai (number of cases)" src={<Src data={d} refs={{ source: v.source, page: v.page, figure: v.figure }} />}>
         <HBars rows={v.items.map(([label, value]) => ({ label, value }))} unit="cases" />
         <p className="t3 mt-1 text-[11px] leading-snug">{v.note}</p>
       </Block>
-      <Block title="Who hit them? Fatal crashes, Mumbai" src={<Src data={d} refs={{ source: iv.source, page: iv.page }} />}>
+      <Block title="What hit them? Fatal crashes, Mumbai (latest report)" src={<Src data={d} refs={{ source: iv.source, page: iv.page }} />}>
         <div className="grid grid-cols-2 gap-2">
           {[
             ['Pedestrians killed', ped, pedTotal],
@@ -241,7 +246,7 @@ function Why({ d }) {
         </div>
         <p className="t3 mt-1 text-[11px] leading-snug">{iv.note}</p>
       </Block>
-      <Block title="Deaths recorded as drink-driving, Mumbai" src={<Src data={d} refs={{ source: dd.source, page: dd.page, figure: dd.figure }} />}>
+      <Block title="Deaths the police recorded as drunk driving, Mumbai" src={<Src data={d} refs={{ source: dd.source, page: dd.page, figure: dd.figure }} />}>
         <Columns labels={dd.years.map(String)} values={dd.deaths} unit="deaths" />
         <p className="t3 mt-1 text-[11px] leading-snug">{dd.note}</p>
       </Block>
@@ -251,7 +256,7 @@ function Why({ d }) {
 
 function Cases({ d, onFocus }) {
   return (
-    <Section id="cases" icon="info" title="Major crashes and what caused them">
+    <Section id="cases" icon="info" title="Six major crashes and what caused them" lead="the same causes repeat: speed, drink driving, unsafe heavy vehicles, and dangerous ghat roads.">
       {d.caseStudies.map((c) => (
         <article key={c.id} className="chip rounded-2xl p-3.5">
           <div className="t3 flex items-center justify-between text-[11px]">
@@ -298,122 +303,81 @@ function Model({ d }) {
   const m = d.model;
   if (!m) {
     return (
-      <Section id="model" icon="brain" title="What the model learned">
-        <p className="t2 text-[12.5px]">The model service isn't reachable right now, so its evaluation can't be shown.</p>
+      <Section id="model" icon="brain" title="What our model learned">
+        <p className="t2 text-[12.5px]">The model is not reachable right now, so its test results cannot be shown.</p>
       </Section>
     );
   }
   const r = m.cv.results[m.model];
   const hold = m.holdout_check;
+  const units = Object.values(m.leave_one_unit_out ?? {}).map((v) => v.roc_auc);
+  const top10 = Math.round(r.recall_top10[0] * 100);
+  const rows = [
+    ['Tested on unseen areas', `${top10}% of black spots in the top 10%`, 'The model was scored only on 5 km blocks of the map it never trained on.'],
+    units.length && ['Tested on unseen police areas', `Score ${Math.min(...units).toFixed(2)} to ${Math.max(...units).toFixed(2)} (1.0 = perfect)`, 'Trained without one police area, then tested on that area.'],
+    hold?.n > 0 && ['Independent junction check', `${Math.round(hold.share_top10 * hold.n)} of ${hold.n} in the riskiest 10%`, `${hold.n} dangerous junctions from Mumbai Traffic Police that the model never saw.`],
+    ['Ranking score (ROC-AUC)', r.roc_auc[0].toFixed(2), `Picks a black spot over a normal road ${Math.round(r.roc_auc[0] * 100)}% of the time.`],
+    ['Precision score (PR-AUC)', `${r.pr_auc[0].toFixed(2)} vs ${m.base_rate.toFixed(3)} by chance`, `About ${Math.round(r.pr_auc[0] / m.base_rate)} times better than guessing.`],
+  ].filter(Boolean);
   return (
     <Section
       id="model"
       icon="brain"
-      title="What the model learned"
-      lead={`Checking just the riskiest 10% of MMR's road stretches would find ${Math.round(r.recall_top10[0] * 100)}% of the official black spots, and the model was only ever scored on parts of the map it hadn't trained on.`}
+      title="What our model learned"
+      lead={`by checking only the riskiest 10% of road stretches, our model finds ${top10}% of all black spots.`}
     >
-      <div className="grid grid-cols-3 gap-2">
-        <Tile label="ROC-AUC" value={r.roc_auc[0].toFixed(2)} sub={`± ${r.roc_auc[1].toFixed(2)} · 0.5 = chance`} />
-        <Tile label="PR-AUC" value={r.pr_auc[0].toFixed(2)} sub={`chance = ${m.base_rate.toFixed(3)}`} />
-        <Tile label="Top-10% recall" value={`${Math.round(r.recall_top10[0] * 100)}%`} sub="of black spots" />
-      </div>
-      {r.main_roc_auc && (
-        <p className="t2 text-[12px] leading-snug">
-          Harder test — main roads only (secondary road or bigger, chance = {r.main_base_rate[0].toFixed(3)}): ROC-AUC{' '}
-          <span className="mono">{r.main_roc_auc[0].toFixed(2)}</span>, PR-AUC <span className="mono">{r.main_pr_auc[0].toFixed(2)}</span>. So it
-          does more than spot "big roads".
-        </p>
-      )}
-      <Block title="How it was tested">
-        <p className="t2 text-[12px] leading-snug">
-          {n(m.trained_cells)} road cells of ~500 m, {m.positives} with an official black spot. Spatial cross-validation: whole ~5 km
-          blocks are held out (5 folds × 3 ways of cutting the map), settings tuned only on training blocks. {MODEL_NAMES[m.model]} won on
-          held-out PR-AUC:
-        </p>
-        <div className="mt-2 space-y-1 text-[12px]">
-          {Object.entries(m.cv.results).map(([k, v]) => (
-            <div key={k} className="flex items-center justify-between gap-2">
-              <span className={k === m.model ? 'font-medium' : 't2'}>
-                {MODEL_NAMES[k] ?? k}
-                {k === m.model && ' ✓'}
-              </span>
-              <span className="mono t2 text-[11.5px]">
-                ROC {v.roc_auc[0].toFixed(3)} · PR {v.pr_auc[0].toFixed(3)} · top-10% {Math.round(v.recall_top10[0] * 100)}%
-              </span>
+      <p className="t2 text-[12px] leading-snug">
+        <span className="font-medium">What the model does:</span> it splits the Mumbai region into {n(m.trained_cells)} road stretches of about 500 m. For
+        each one it looks at the road design from OpenStreetMap: road type, junctions, signals, crossings, bus stops, slope and more ({m.features.length}{' '}
+        features). It learns which designs look like the official black spots. The method is {MODEL_NAMES[m.model].toLowerCase()}.
+      </p>
+      <Block title="Test results">
+        <div className="space-y-2">
+          {rows.map(([test, result, meaning]) => (
+            <div key={test} className="chip rounded-xl px-3 py-2.5 text-[12px] leading-snug">
+              <div className="t3 text-[11px]">{test}</div>
+              <div className="mono mt-0.5 text-[13px] font-medium">{result}</div>
+              <div className="t2 mt-0.5">{meaning}</div>
             </div>
           ))}
         </div>
       </Block>
-      <Block title="Black spots found vs road checked">
+      <Block title="Black spots found, compared with road checked">
         <Lines
           x={m.lift.map((l) => ([10, 20, 50, 100].includes(l.cells_pct) ? `${l.cells_pct}%` : ''))}
           xPos={m.lift.map((l) => l.cells_pct)}
           tipLabels={m.lift.map((l) => `riskiest ${l.cells_pct}% of road checked`)}
-          series={[{ label: 'Model', values: m.lift.map((l) => Math.round(l.blackspots_pct)) }, { label: 'Random guess', values: m.lift.map((l) => l.cells_pct) }]}
+          series={[{ label: 'Our model', values: m.lift.map((l) => Math.round(l.blackspots_pct)) }, { label: 'Random guess', values: m.lift.map((l) => l.cells_pct) }]}
           yMax={100}
-          unit="% of black spots"
+          unit="% of black spots found"
         />
-        <p className="t3 mt-1 text-[11px]">Along the bottom: share of MMR road stretches checked, riskiest first.</p>
+        <p className="t3 mt-1 text-[11px] leading-snug">
+          Along the bottom: how much of the road we check, riskiest first. This chart is the final model on the whole region. When it is tested only
+          on areas it never trained on, it finds {top10}% (first row above).
+        </p>
       </Block>
-      {hold?.n > 0 && (
-        <Block title="Independent check: junctions it never saw">
-          <p className="t2 text-[12px] leading-snug">
-            {hold.n} Mumbai Traffic Police high-risk junctions (from their annual reports) that are <em>not</em> official black spots were kept out of
-            training. The model ranks them at a median of the <span className="mono">{Math.round(hold.median_percentile)}</span>th percentile of MMR
-            roads; <span className="mono">{Math.round(hold.share_top20 * 100)}%</span> land in its riskiest 20%.
-          </p>
-        </Block>
-      )}
-      <Block title="What makes a stretch risky (feature importance)">
+      <Block title="What makes a road stretch risky (most important first)">
         <HBars
-          rows={m.importance.slice(0, 8).map((f) => ({ label: f.desc, value: Math.round(f.importance * 1000) / 10 }))}
+          rows={m.importance.slice(0, 6).map((f) => ({ label: f.desc, value: Math.round(f.importance * 1000) / 10 }))}
           unit="pts"
           color="var(--series-1)"
         />
-        <p className="t3 mt-1 text-[11px] leading-snug">Drop in held-out PR-AUC (×100) when the feature is shuffled.</p>
+        <p className="t2 mt-1 text-[12px] leading-snug">
+          <span className="font-medium">In plain words:</span> big, fast roads with main-road junctions and bus stops are where black spots appear.
+        </p>
+        <p className="t3 mt-1 text-[11px] leading-snug">Bar length: how much worse the model gets when that fact is scrambled.</p>
       </Block>
-      {m.partial_dependence?.length > 0 && (
-        <Block title="How the strongest features push risk">
-          <div className="grid grid-cols-2 gap-3">
-            {m.partial_dependence.slice(0, 4).map((p) => (
-              <div key={p.feature}>
-                <div className="t2 mb-0.5 truncate text-[11px]" title={p.desc}>
-                  {p.desc}
-                </div>
-                <Lines x={p.x.map((v, i) => (i === 0 || i === p.x.length - 1 ? `${Math.round(v * 10) / 10}` : ''))} series={[{ label: 'Hotspot probability', values: p.y.map((v) => Math.round(v * 1000) / 10) }]} height={80} unit="%" />
-              </div>
-            ))}
-          </div>
-        </Block>
-      )}
-      {Object.keys(m.leave_one_unit_out ?? {}).length > 0 && (
-        <Block title="Leave one police unit out">
-          <div className="space-y-0.5 text-[12px]">
-            {Object.entries(m.leave_one_unit_out).map(([u, v]) => (
-              <div key={u} className="flex justify-between gap-2">
-                <span className="t2">
-                  {UNIT[u] ?? u} <span className="t3">({v.positives} black spots)</span>
-                </span>
-                <span className="mono t2 text-[11.5px]">
-                  ROC {v.roc_auc.toFixed(2)} · top-10% {Math.round(v.recall_top10 * 100)}%
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="t3 mt-1 text-[11px]">Trained without that unit's area, tested only on it.</p>
-        </Block>
-      )}
       {m.history?.length > 0 && (
-        <Block title="What we tried (every training round, including the ones that didn't help)">
+        <Block title="What we tried (every round, including the ones that did not help)">
           <ol className="space-y-2 text-[12px]">
             {m.history.map((h, i) => {
               const lastKept = m.history.reduce((acc, x, j) => (x.kept === false ? acc : j), -1);
-              const status = h.kept === false ? `Not kept: ${h.reason ?? 'no improvement'}.` : i === lastKept ? 'Kept: this is the served model.' : 'Kept at the time, then improved on.';
+              const status = h.kept === false ? `Not kept: ${h.reason ?? 'no improvement'}.` : i === lastKept ? 'Kept: this is the model in use.' : 'Kept at the time, then improved on.';
               return (
                 <li key={h.round} className="flex gap-2">
                   <span className="t3 mono">{h.round}.</span>
                   <span className="min-w-0">
-                    {h.note} <span className="t3 mono">PR-AUC {h.pr_auc.toFixed(3)}.</span>
+                    {h.note} <span className="t3 mono">Precision score {h.pr_auc.toFixed(3)}.</span>
                     <span className={h.kept === false ? 't3' : 'font-medium'}> {status}</span>
                   </span>
                 </li>
@@ -421,8 +385,8 @@ function Model({ d }) {
             })}
           </ol>
           <p className="t3 mt-1.5 text-[11px] leading-snug">
-            A round replaces the served model only if its held-out PR-AUC is higher <em>and</em> it does no worse on police units it never saw.
-            Differences of about 0.01 PR-AUC are within the noise between block offsets.
+            A new round replaces the model in use only if its precision score is higher on unseen areas and it does no worse on unseen police areas.
+            Gaps of about 0.01 are just noise.
           </p>
         </Block>
       )}
@@ -431,13 +395,13 @@ function Model({ d }) {
 }
 
 const NAV = [
-  ['trend', 'Trend'],
-  ['who', 'Who'],
+  ['trend', 'Each year'],
+  ['who', 'Who dies'],
   ['when', 'When'],
   ['where', 'Where'],
   ['why', 'Why'],
-  ['cases', 'Crashes'],
-  ['model', 'Model'],
+  ['cases', 'Big crashes'],
+  ['model', 'Our model'],
 ];
 
 /** The panel. `onFocus({lat, lng, spot?})` flies the map there. */
@@ -469,6 +433,14 @@ export default function InsightsPanel({ onClose, onFocus }) {
         <div>
           <div className="t3 text-[10.5px] font-medium tracking-[0.12em] uppercase">Mumbai Metropolitan Region</div>
           <h2 className="mt-1 text-[22px] leading-tight font-semibold tracking-tight">Why crashes happen</h2>
+          <p className="t2 mt-1 text-[12.5px] leading-snug">A simple look at official crash data. Each section starts with one line, “In short”. Every number names its source.</p>
+          <a
+            href="/why-crashes-happen-mmr.pdf"
+            download
+            className="chip mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium"
+          >
+            <Icon name="download" size={13} stroke={2} /> Download the full analysis (PDF)
+          </a>
         </div>
         {onClose && (
           <button type="button" onClick={onClose} aria-label="Close" className="hover-row t2 -mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full">
@@ -487,8 +459,8 @@ export default function InsightsPanel({ onClose, onFocus }) {
       <Section
         id="trend"
         icon="chart"
-        title="The trend"
-        lead={`Mumbai's road deaths have fallen ${pct(first - last, first)}% since the start of the record, but still average about one a day (${n(last)} in the latest report).`}
+        title="Road deaths each year"
+        lead={`road deaths in Mumbai fell from ${n(first)} (${t.years[0]}) to ${n(last)} (${t.years[t.years.length - 1]}), but it is still about one death a day.`}
       >
         <Block src={<Src data={d} refs={{ source: t.source, page: t.page, figure: t.figure }} />}>
           <Lines x={t.years.map(String)} series={[{ label: 'Deaths', values: t.deaths }, { label: 'Fatal crashes', values: t.fatalCrashes }]} />
@@ -503,7 +475,7 @@ export default function InsightsPanel({ onClose, onFocus }) {
       <Cases d={d} onFocus={onFocus} />
       <Model d={d} />
 
-      <Section id="gaps" icon="info" title="What the data can't tell us">
+      <Section id="gaps" icon="info" title="What this data cannot tell us" lead="the public data has gaps, so some results are estimates.">
         <ul className="t2 space-y-1.5 text-[12px] leading-snug">
           {d.gaps.map((g) => (
             <li key={g} className="flex gap-2">
