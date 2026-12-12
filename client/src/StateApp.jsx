@@ -314,7 +314,7 @@ export default function StateApp({ region, setRegion }) {
             className={
               heatOnly
                 ? 'absolute bottom-6 left-1/2 z-[500] -translate-x-1/2'
-                : `absolute bottom-6 z-[500] transition-[right] duration-300 ${showDrawer ? 'right-[436px]' : 'right-4'}`
+                : `absolute bottom-6 z-[500] transition-[right] duration-300 ${showDrawer ? 'right-[482px]' : 'right-[62px]'}`
             }
           >
             <Legend mode={view === 'districts' ? 'districts' : mode} large={heatOnly} rows={showSpots && view === 'live' && mode === 'accident' ? ['blackspot'] : []} />

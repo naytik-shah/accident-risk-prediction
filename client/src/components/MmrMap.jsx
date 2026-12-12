@@ -5,6 +5,7 @@ import { GeoJSON, ImageOverlay, MapContainer, Marker, Pane, Polygon, Popup, Tile
 import { levelFor, rampRGB } from '../lib/risk';
 import { renderCells } from '../lib/surface';
 import { useIsDark } from '../hooks/useMedia';
+import ZoomButtons from './ZoomButtons';
 import { ATTRIBUTION, PopupClear, PopupPan, STADIA_OK, TILES, TapHandler, WORLD, isolatePopup, markInPopup, probeIcon } from './RiskMap';
 import { ReportPins, TripDots } from './LiveLayers';
 import { BlackSpotLayer } from './BlackSpotLayer';
@@ -198,7 +199,7 @@ export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect,
       maxZoom={17}
       zoomSnap={0.25}
       zoomDelta={0.5}
-      wheelPxPerZoomLevel={110}
+      wheelPxPerZoomLevel={60}
       wheelDebounceTime={20}
       inertiaDeceleration={2400}
       maxBounds={[[17.6, 71.8], [20.9, 74.6]]}
@@ -228,6 +229,7 @@ export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect,
       {live && mode === 'landslide' && <HillHeat points={hillPoints} />}
       <Camera bounds={bounds} fly={fly} resetKey={`${view}-${heatOnly}`} pad={pad} flownRef={flownRef} />
       <PickCursor on={picking} />
+      <ZoomButtons pad={pad} />
       {!heatOnly && <TapHandler onTap={live || picking ? onTap : onBlankClick} />}
       {!heatOnly && focus && !hidePopup && !docked && <PopupPan focus={focus} pad={pad} flownRef={flownRef} />}
       {!heatOnly && focus && popup && !hidePopup && !docked && <PopupClear cardKey={`${focus.key}${focus.ready ? ':ready' : ''}`} lat={focus.lat} lng={focus.lng} />}

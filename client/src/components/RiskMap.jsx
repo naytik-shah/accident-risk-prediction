@@ -5,6 +5,7 @@ import { GeoJSON, ImageOverlay, MapContainer, Marker, Pane, Polygon, Polyline, P
 import { districtValue, levelFor, rampRGB, scoreFor } from '../lib/risk';
 import { renderSurface } from '../lib/surface';
 import { useIsDark } from '../hooks/useMedia';
+import ZoomButtons from './ZoomButtons';
 import { BlackSpotLayer } from './BlackSpotLayer';
 
 // leaflet.heat bug: a redraw queued via requestAnimationFrame can fire after the
@@ -458,7 +459,7 @@ export default function RiskMap({
       maxZoom={14}
       zoomSnap={0.25}
       zoomDelta={0.5}
-      wheelPxPerZoomLevel={110}
+      wheelPxPerZoomLevel={60}
       wheelDebounceTime={20}
       inertiaDeceleration={2400}
       maxBounds={[
@@ -516,6 +517,7 @@ export default function RiskMap({
 
       {live && mode === 'landslide' && <LandslideHeat points={landslidePoints} />}
       <Camera fly={focus?.fly ? focus : null} resetKey={`${view}-${heatOnly}`} pad={pad} />
+      <ZoomButtons pad={pad} />
       {!heatOnly && <TapHandler onTap={live ? onTap : onBlankClick} />}
       {!heatOnly && focus && !focus.fly && !hidePopup && <PopupPan focus={focus} pad={pad} />}
       {!heatOnly && focus && popup && !hidePopup && <PopupClear cardKey={`${focus.key}${focus.ready ? ':ready' : ''}`} lat={focus.lat} lng={focus.lng} />}
