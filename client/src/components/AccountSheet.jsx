@@ -36,14 +36,13 @@ export default function AccountSheet({ open, onClose, desktop, auth, trip, simul
       {notice ? (
         <div className="space-y-3">
           <p className="t2 text-[12.5px] leading-snug">
-            While sharing, this page sends your phone's location every ~10 seconds so the map can show how fast traffic is moving on each road stretch.
+            Your phone's location is used to measure road speeds. It is deleted after 30 minutes and never shown with your name.
           </p>
           <ul className="t2 space-y-1 text-[12.5px] leading-snug">
             {[
-              'Others see only an anonymous dot and its speed — never your name.',
-              'Speeds are used only after you have moved 200 m, so parking or waiting does not count.',
-              'Points are deleted automatically after 30 minutes.',
-              'Keep this page open; it stops when you tap Stop or close it.',
+              'Others see only a dot and its speed.',
+              'Speeds count only after you have moved 200 m, so parking does not count.',
+              'Keep this page open. Sharing stops when you tap Stop or close the page.',
             ].map((t) => (
               <li key={t} className="flex gap-2">
                 <Icon name="check" size={13} stroke={2.4} className="mt-[2px] shrink-0 text-[var(--accent)]" />
