@@ -113,8 +113,8 @@ export default function MmrRail({ stat, risk, mode, view, selectedSlug, onSelect
         <div className="chip mx-2.5 mt-3 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[12px]">
           <Icon name={t.factors?.[0]?.icon ?? 'moon'} size={16} stroke={2} className="t2 shrink-0" />
           <span className="t2">
-            <span className="font-medium text-[var(--text)]">{t.factors?.[0]?.label ?? 'Now'}</span> is{' '}
-            <span className="mono text-[var(--text)]">{t.hourRel.toFixed(1)}×</span> an average hour for road deaths in Mumbai.
+            <span className="font-medium text-[var(--text)]">{t.factors?.[0]?.label ?? 'Now'}</span> has{' '}
+            <span className="mono text-[var(--text)]">{t.hourRel.toFixed(1)}</span> times the usual road deaths for this hour in Mumbai.
           </span>
         </div>
       )}

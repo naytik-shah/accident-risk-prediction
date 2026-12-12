@@ -492,7 +492,7 @@ export default function MmrApp({ region, setRegion }) {
     view === 'live' && !heatOnly && shownReports.length ? 'report' : null,
     view === 'live' && !heatOnly && tripDots.length ? 'trip' : null,
   ].filter(Boolean);
-  const legendScope = view === 'areas' ? 'road layout · average per area' : mode === 'landslide' ? 'hill roads · rain × slope' : 'live · 500 m road stretches';
+  const legendScope = view === 'areas' ? 'average per area' : mode === 'landslide' ? 'hill roads · rain × slope' : 'live · 500 m road stretches';
 
   return (
     <main className="relative h-full w-full overflow-hidden">
