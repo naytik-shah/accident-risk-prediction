@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import Icon from './Icon';
 import CountUp from './reactbits/CountUp';
-import { levelFor, rampRGB } from '../lib/risk';
+import { fmtX, levelFor, rampRGB } from '../lib/risk';
 
 const n = (v) => (v == null ? '–' : Number(v).toLocaleString('en-IN'));
 
@@ -15,8 +15,9 @@ function Section({ title, children }) {
 }
 
 function SpotRow({ loc, snap, selected, onSelect }) {
-  const score = snap?.riskScore ?? null;
-  const lvl = levelFor(score, 'accident');
+  const live = snap?.live ?? null; // new road-colour system: show the live multiple
+  const score = live ? live.live : snap?.riskScore ?? null;
+  const lvl = live ? { color: live.liveBand.color } : levelFor(score, 'accident');
   const b = loc.blackspot;
   return (
     <button
@@ -31,7 +32,7 @@ function SpotRow({ loc, snap, selected, onSelect }) {
           {b.areaName || b.unit.toLowerCase()} · {b.deaths} deaths{b.approx ? ' · approx.' : ''}
         </div>
       </div>
-      <span className="mono text-[13px] font-medium">{score == null ? '–' : Math.round(score)}</span>
+      <span className="mono text-[13px] font-medium">{live ? fmtX(score) : score == null ? '–' : Math.round(score)}</span>
     </button>
   );
 }
@@ -63,7 +64,11 @@ export default function MmrRail({ stat, risk, mode, view, selectedSlug, onSelect
   const cellScores = (risk?.scores ?? []).filter((v) => v != null);
   const avg = cellScores.length ? cellScores.reduce((a, b) => a + b, 0) / cellScores.length : null;
   // Many black spots tie on the rounded score (they all sit at the top of the model's range): ties go to the deadlier one.
-  const sc = (loc) => Math.round(snaps[loc.blackspot.id]?.riskScore ?? -1);
+  const multiple = risk?.calibration === 'multiple';
+  const sc = (loc) => {
+    const s = snaps[loc.blackspot.id];
+    return multiple ? s?.live?.live ?? -1 : Math.round(s?.riskScore ?? -1);
+  };
   const sorted = [...spots].sort((a, b) => sc(b) - sc(a) || b.blackspot.deaths - a.blackspot.deaths);
   const peak = sorted[0];
   const lvl = levelFor(avg, 'accident');
@@ -75,8 +80,26 @@ export default function MmrRail({ stat, risk, mode, view, selectedSlug, onSelect
     <div className="flex items-start justify-between px-2.5 pt-1">
       <div>
         <div className="t3 text-[10.5px] font-medium tracking-[0.12em] uppercase">
-          Mumbai region · {mode === 'landslide' ? 'landslide' : 'accident'} index
+          {multiple && mode !== 'landslide' ? 'Mumbai region · right now' : `Mumbai region · ${mode === 'landslide' ? 'landslide' : 'accident'} index`}
         </div>
+        {multiple && mode !== 'landslide' ? (
+          <>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="mono text-[44px] leading-none font-medium tracking-[-0.05em]">
+                {risk?.now ? `×${risk.now.factor.toFixed(1)}` : '–'}
+              </span>
+              <span className="text-[13px] font-medium">
+                {!risk?.now ? 'Loading' : risk.now.arrow === 'up' ? '↑ riskier than usual' : risk.now.arrow === 'down' ? '↓ calmer than usual' : 'normal right now'}
+              </span>
+            </div>
+            {risk?.now?.why?.length > 0 && <div className="t2 mt-1.5 text-[12px]">{risk.now.why.join(' + ')}</div>}
+            {peak && sc(peak) >= 0 && (
+              <div className="t2 mt-1 text-[12px]">
+                Highest black spot now: <span className="mono text-[var(--text)]">{fmtX(sc(peak))}</span> · {peak.name}
+              </div>
+            )}
+          </>
+        ) : (
         <div className="mt-1 flex items-baseline gap-2">
           <span className="mono text-[44px] leading-none font-medium tracking-[-0.05em]">
             {mode === 'landslide' ? (maxSlide == null ? '–' : Math.round(maxSlide)) : avg == null ? '–' : <CountUp to={Math.round(avg)} duration={0.8} />}
@@ -92,7 +115,8 @@ export default function MmrRail({ stat, risk, mode, view, selectedSlug, onSelect
             )}
           </span>
         </div>
-        {mode !== 'landslide' && peak && snaps[peak.blackspot.id]?.riskScore != null && (
+        )}
+        {!multiple && mode !== 'landslide' && peak && snaps[peak.blackspot.id]?.riskScore != null && (
           <div className="t2 mt-1.5 text-[12px]">
             Peak <span className="mono text-[var(--text)]">{Math.round(snaps[peak.blackspot.id].riskScore)}</span> · {peak.name}
           </div>
@@ -199,7 +223,7 @@ export default function MmrRail({ stat, risk, mode, view, selectedSlug, onSelect
             <span className="t2">{areas.length} areas</span>
           ) : (
             <>
-              <span className="mono">{avg == null ? '–' : Math.round(avg)}</span>
+              <span className="mono">{multiple ? (risk?.now ? `×${risk.now.factor.toFixed(1)}` : '–') : avg == null ? '–' : Math.round(avg)}</span>
               <span className="t2">· {spots.length} black spots</span>
             </>
           )}

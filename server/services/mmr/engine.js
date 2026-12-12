@@ -9,7 +9,7 @@ import { slowdownHazard } from '../scoring.js';
 import { HILL_GRADIENT_PCT, crowdHazard, fastScore, scoreMmrPlace, setImportance, slopeFactor, timeHazard } from './score.js';
 import { REACH_M, activeReports, metres as reportMetres, reportsPart, reportsScore, trafficEvidence } from '../reports.js';
 import { cellSpeeds, crowdAtCell } from '../crowd.js';
-import { CALIBRATION, currentBaseRate, roadMultiple, setBaseRate } from './multipliers.js';
+import { CALIBRATION, currentBaseRate, regionNow, roadMultiple, setBaseRate } from './multipliers.js';
 import { trafficAtCell, trafficStatus } from '../tiletraffic.js';
 
 // Live MMR state (TRD §19): weather on a ~0.1° grid (one batched Open-Meteo call, cached 10 min),
@@ -158,6 +158,7 @@ export function refreshMmr() {
         traffic: trafficStatus(),
         calibration: CALIBRATION === 'new' ? 'multiple' : 'score',
         baseRate: currentBaseRate(),
+        now: CALIBRATION === 'new' ? regionNow(weather, now) : null,
         scores,
         model: p ? p.risk_score : null,
         landslides,

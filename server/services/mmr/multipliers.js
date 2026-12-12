@@ -148,3 +148,17 @@ export function liveMultiplier({ prob, weather = null, slowdown = null, accident
   out.liveBand = liveBand && { key: liveBand.key, label: liveBand.label, color: liveBand.color };
   return out;
 }
+
+/**
+ * One line for the whole region right now (the rail header): the time curve × the average weather
+ * multiplier over the weather grid. Traffic and reports are local, so they are left out here.
+ */
+export function regionNow(weatherList, now = Date.now(), severity = SEVERITY) {
+  const time = timeMultiplier(now);
+  const wx = (weatherList ?? []).filter((w) => w && !w.error).map((w) => weatherMultiplier(w, { now, severity }));
+  const mean = wx.length ? wx.reduce((s, w) => s + w.x, 0) / wx.length : 1;
+  const worst = wx.reduce((a, b) => (b.x > (a?.x ?? 0) ? b : a), null);
+  const factor = r2(time.x * mean);
+  const why = [time.label, worst && worst.x > 1.05 ? worst.label : null].filter(Boolean);
+  return { factor, arrow: arrowOf(factor), why, weatherKnown: wx.length > 0 };
+}

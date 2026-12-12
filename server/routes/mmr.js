@@ -38,6 +38,7 @@ const payload = (s) =>
     traffic: s.traffic,
     calibration: s.calibration,
     baseRate: s.baseRate,
+    now: s.now,
     scores: s.scores,
     model: s.model,
     landslides: s.landslides,

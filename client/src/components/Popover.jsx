@@ -1,5 +1,6 @@
 import Icon, { weatherIcon } from './Icon';
-import { levelFor, scoreFor } from '../lib/risk';
+import { fmtX, levelFor, scoreFor } from '../lib/risk';
+import { LiveLines } from './LiveRisk';
 import { headline, userReasons } from '../lib/why';
 
 const GLYPH = { Curve: 'curve', Intersection: 'junction', Bridge: 'bridge', 'Straight Road': 'road' };
@@ -59,7 +60,8 @@ export default function Popover({ item, mode, onDetails, onClose, extra = null }
   const landslide = mode === 'landslide' && loc.isLandslideZone;
   const scoreMode = landslide ? 'landslide' : 'accident';
   const score = scoreFor(item, scoreMode);
-  const lvl = levelFor(score, scoreMode);
+  const live = !landslide && s?.live ? s.live : null; // the new road-colour card (MMR)
+  const lvl = live ? { color: live.band.color, label: live.band.label } : levelFor(score, scoreMode);
   const w = s?.weather;
   const ok = s && s.status !== 'unavailable';
   // v3: a live user report is news, so it leads the list when there is one (otherwise unchanged).
@@ -78,7 +80,7 @@ export default function Popover({ item, mode, onDetails, onClose, extra = null }
             <span className="truncate">{loc.region}</span>
             <span className="t3">•</span>
             <span style={{ color: lvl.color }} className="shrink-0 font-medium whitespace-nowrap">
-              {lvl.label} {landslide ? 'landslide' : 'risk'}
+              {live ? `${lvl.label} road risk` : `${lvl.label} ${landslide ? 'landslide' : 'risk'}`}
             </span>
           </div>
         </div>
@@ -91,7 +93,7 @@ export default function Popover({ item, mode, onDetails, onClose, extra = null }
         <>
           <div className="mt-3 grid grid-cols-3 gap-1.5">
             <Chip icon={landslide ? 'mountain' : 'spark'}>
-              <span className="mono">{score == null ? '–' : Math.round(score)}</span>
+              <span className="mono">{live ? fmtX(live.live) : score == null ? '–' : Math.round(score)}</span>
             </Chip>
             {landslide ? (
               <>
@@ -135,7 +137,7 @@ export default function Popover({ item, mode, onDetails, onClose, extra = null }
           </div>
 
           <div className="mt-3.5 text-[14px] leading-snug font-semibold">
-            {landslide ? headline(s.landslide.summary) : headline(s.summary)}
+            {live ? <LiveLines live={live} /> : landslide ? headline(s.landslide.summary) : headline(s.summary)}
           </div>
           {!landslide && reasons.length > 0 && (
             <ul className="t2 mt-1.5 space-y-0.5 text-[12.5px]">

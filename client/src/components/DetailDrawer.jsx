@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { getHistory } from '../api/client';
-import { PARTS, ZERO_TEXT, accidentLevel, landslideLevel, rampRGB } from '../lib/risk';
+import { PARTS, ZERO_TEXT, accidentLevel, fmtX, landslideLevel, rampRGB } from '../lib/risk';
+import { LiveBreakdown, LiveLines } from './LiveRisk';
 import { headline, userReasons } from '../lib/why';
 import CountUp from './reactbits/CountUp';
 import Icon, { weatherIcon } from './Icon';
@@ -48,9 +49,10 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loc.slug, loc.probe, updatedAt]);
 
-  const acc = accidentLevel(s?.riskScore);
+  const live = s?.live ?? null; // the new road-colour card (MMR); statewide and legacy cards have none
+  const acc = live ? { color: live.liveBand.color, label: live.liveBand.label } : accidentLevel(s?.riskScore);
   const w = s?.weather;
-  const ok = s?.riskScore != null;
+  const ok = live ? live.live != null : s?.riskScore != null;
   const reasons = userReasons(s);
   const t = s?.traffic;
   const vis = w && !w.error ? (w.visibility >= 1000 ? [(w.visibility / 1000).toFixed(1), 'km'] : [Math.round(w.visibility), 'm']) : null;
@@ -69,11 +71,11 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
 
       <div className="flex items-end gap-4 px-5 pt-4 pb-5">
         <span className="mono text-[64px] leading-[0.85] font-medium tracking-[-0.06em]">
-          {ok ? <CountUp to={Math.round(s.riskScore)} duration={0.8} /> : '–'}
+          {ok ? live ? fmtX(live.live) : <CountUp to={Math.round(s.riskScore)} duration={0.8} /> : '–'}
         </span>
         <div className="pb-1">
           <div className="flex items-center gap-1.5 text-[14px] font-medium">
-            <span className="h-2 w-2 rounded-full" style={{ background: acc.color }} /> {acc.label} accident risk
+            <span className="h-2 w-2 rounded-full" style={{ background: acc.color }} /> {live ? `${acc.label} risk now, compared with an average road` : `${acc.label} accident risk`}
           </div>
           {w && !w.error && (
             <div className="t2 mt-0.5 flex items-center gap-1.5 text-[12.5px]">
@@ -92,7 +94,7 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
       {ok && (
         <>
           <Section title="Why this score">
-            <p className="text-[15px] leading-snug font-medium">{headline(s.summary)}.</p>
+            {live ? <LiveLines live={live} /> : <p className="text-[15px] leading-snug font-medium">{headline(s.summary)}.</p>}
             <ul className="mt-2 space-y-1.5">
               {reasons.map((r) => (
                 <li key={`${r.component}-${r.key}`} className="flex items-start gap-2.5 text-[13px]">
@@ -107,8 +109,8 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
 
           {extra}
 
-          <Section title="Score breakdown">
-            <div className="space-y-3">
+          <Section title={live ? 'How the live risk adds up' : 'Score breakdown'}>
+            {live ? <LiveBreakdown live={live} /> : <div className="space-y-3">
               {parts.map(({ key, label, icon, unused }) => {
                 const p = s.components?.[key];
                 if (unused) {
@@ -158,7 +160,7 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
                   </div>
                 );
               })}
-            </div>
+            </div>}
           </Section>
 
           {loc.isLandslideZone && s.landslide && (
@@ -245,7 +247,7 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
           </Section>
           )}
 
-          {!loc.probe && (
+          {!loc.probe && !live && (
             <Section title={`Trend · last ${history.length} updates`}>
               <div style={{ color: 'var(--text)' }}>
                 <Sparkline values={history.map((h) => h.riskScore)} color="currentColor" />
