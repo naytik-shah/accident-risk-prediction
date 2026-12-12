@@ -115,9 +115,9 @@ Bands: **Low** <30 · **Moderate** 30–50 · **High** 50–70 · **Severe** ≥
 
 ### Maharashtra view (v1, unchanged)
 
-`0.30 × weather + 0.20 × road + 0.15 × traffic + 0.15 × district history +
-0.20 × model`, where the model is a baseline trained on a near-synthetic
-Kaggle file (CV accuracy 0.33 = chance) and is disclosed as such.
+`0.375 × weather + 0.25 × road + 0.1875 × traffic + 0.1875 × district history`.
+The old v1 model is a baseline trained on a near-synthetic Kaggle file (CV accuracy 0.33 =
+chance), so its weight is 0: it is shown as "baseline model, not used in the score".
 
 ### Landslide risk
 

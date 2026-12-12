@@ -101,8 +101,13 @@ dataset has ~no signal), so a multiplier on top of it could never read "Low".
 The final score is a weighted sum of four explainable 0–100 parts:
 
 ```
-accident_risk = 0.30·weather + 0.20·road + 0.15·traffic + 0.15·history + 0.20·model
+accident_risk = 0.375·weather + 0.25·road + 0.1875·traffic + 0.1875·history + 0·model
 ```
+
+**v3.1:** the v1 Kaggle model (CV accuracy 0.33 = chance) now has **weight 0**: it is still
+computed and listed in the breakdown as "baseline model, not used in the score", and its old 20%
+is shared over the other four parts in the same proportions (30:20:15:15). Before v3.1 the
+weights were 0.30 · 0.20 · 0.15 · 0.15 · 0.20.
 
 | Part | Source | How it's scored (points, capped at 100) |
 |---|---|---|
@@ -177,8 +182,8 @@ min per ~100 m. Not stored in Mongo (no trend for probes).
 simplified to ~1,600 vertices). Each refresh they get live Open-Meteo weather
 (one batched call, cached 10 min to stay in the free quota) and the model via
 `POST /predict/batch`, scored with the same composite using a generic road
-profile (State Highway, straight, 60 km/h), traffic assumed free-flowing
-(no TomTom calls) and the cell's district history. Grid cells only paint the map; the 18 locations remain the
+profile (State Highway, straight, 60 km/h), **no traffic part** (missing, so its weight is shared;
+not assumed free-flowing; no TomTom calls) and the cell's district history. Grid cells only paint the map; the 18 locations remain the
 clickable detail points.
 
 ## 4d. Statewide view — major highways (v2 addition, built)
@@ -196,7 +201,8 @@ The only v2 change to the statewide view (`PRD.md` §9).
   weather of the nearest weather-grid point (§4a, cached, so **no extra
   Open-Meteo calls**) and the same statewide composite as the grid. The road
   profile is National Highway at 80 km/h (100 on the expressways), traffic is
-  assumed free-flowing, and history is the segment's district. There are
+  the mean TomTom tile slowdown (§19) of the MMR road cells the segment passes through, or
+  `null` outside MMR / with no data (never assumed free-flowing), and history is the segment's district. There are
   **no TomTom calls per refresh** (free quota). Tapping a highway uses the
   normal probe (§4c), which does call TomTom. Scores refresh with the statewide
   refresh (`services/highways.js`).

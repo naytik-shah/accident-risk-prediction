@@ -75,12 +75,14 @@ export function timeAgo(date, now = Date.now()) {
   return `${Math.floor(m / 60)} h ago`;
 }
 
-// User-facing parts of the score (the ML baseline is intentionally not shown in the UI).
+// User-facing parts of the statewide score. The v1 baseline model has weight 0: it is listed, but
+// marked as not used in the score (`unused`).
 export const PARTS = [
   { key: 'weather', label: 'Weather', icon: 'cloud' },
   { key: 'road', label: 'Road & location', icon: 'road' },
   { key: 'traffic', label: 'Traffic', icon: 'car' },
   { key: 'history', label: 'District history', icon: 'chart' },
+  { key: 'model', label: 'Severity model (v1)', icon: 'brain', unused: 'baseline model, not used in the score' },
 ];
 
 // MMR score parts (TRD §14).

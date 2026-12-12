@@ -51,7 +51,6 @@ function buildGrid() {
 
 export const GRID = buildGrid();
 
-const FREE_FLOW = { score: 0, factors: [] };
 
 let weatherCache = { at: 0, data: null };
 let latest = { updatedAt: null, cells: [] };
@@ -79,7 +78,7 @@ export async function refreshGrid() {
     const s = composite({
       model: modelComponent(preds[i]),
       weather: weatherHazard(c.w),
-      traffic: FREE_FLOW,
+      traffic: null, // no live traffic in the statewide grid: missing, not "free flowing"
       road,
       history: historyHazard(districtFor(c.lat, c.lng)),
     });

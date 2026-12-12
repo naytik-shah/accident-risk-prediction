@@ -16,6 +16,10 @@ import HighwayCard from './components/HighwayCard';
 import { getBoundary, getDistricts, getHighways, probeAt } from './api/client';
 
 const ease = { type: 'spring', stiffness: 380, damping: 38 };
+const STATE_VIEWS = [
+  { value: 'live', label: 'Overview' },
+  { value: 'districts', label: 'Districts' },
+];
 const isProbe = (key) => typeof key === 'string' && key.startsWith('probe:');
 // Demo links, read once: ?view=heat | ?view=districts[&district=Nashik] | ?probe=lat,lng
 const QUERY = new URLSearchParams(window.location.search);
@@ -277,6 +281,7 @@ export default function StateApp({ region, setRegion }) {
           {...data}
           view={view}
           setView={setView}
+          views={STATE_VIEWS}
           mode={mode}
           setMode={setMode}
           heatOnly={heatOnly}

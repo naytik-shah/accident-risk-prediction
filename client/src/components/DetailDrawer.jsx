@@ -109,8 +109,21 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
 
           <Section title="Score breakdown">
             <div className="space-y-3">
-              {parts.map(({ key, label, icon }) => {
+              {parts.map(({ key, label, icon, unused }) => {
                 const p = s.components?.[key];
+                if (unused) {
+                  // A part shown for reference only (weight 0): never drawn as part of the score.
+                  return (
+                    <div key={key} className="opacity-70">
+                      <div className="flex items-start justify-between gap-3 text-[13px]">
+                        <span className="flex items-center gap-2">
+                          <Icon name={icon} size={14} stroke={2} className="t2" /> {label}
+                        </span>
+                        <span className="t3 mono shrink-0 text-right text-[12px]">{unused}</span>
+                      </div>
+                    </div>
+                  );
+                }
                 // Three different things: a real 0 (checked, nothing found), a score, and "not checked" (no data).
                 const zero = p && Math.round(p.score) === 0;
                 return (

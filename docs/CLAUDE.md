@@ -73,9 +73,9 @@ Keep the existing section numbers: code comments cite them.
   - MMR (`TRD.md` §14): model 40 · weather 25 · traffic 15 · time-of-day /
     season 20 (from real crash distributions). A missing weather or traffic
     part is dropped and its weight shared; the UI says so.
-  - Statewide (`TRD.md` §4, unchanged): weather 30 · road 20 · traffic 15 ·
-    district history 15 · model 20. That model is the v1 Kaggle baseline
-    (CV ≈ chance): disclosed, never stretched.
+  - Statewide (`TRD.md` §4, v3.1): weather 37.5 · road 25 · traffic 18.75 ·
+    district history 18.75 · model 0. That model is the v1 Kaggle baseline
+    (CV ≈ chance): shown as "not used in the score", never stretched.
 - **Server reads the served model's feature list** (`/mmr/meta`) and sends
   exactly those columns of `cells.json`, so the data can grow without breaking
   whichever model is deployed.

@@ -3,7 +3,10 @@
 // model; weather, traffic and road hazards are disclosed rule-based scores.
 // All point values are illustrative defaults — not calibrated against data.
 
-export const WEIGHTS = { weather: 0.3, road: 0.2, traffic: 0.15, history: 0.15, model: 0.2 };
+// The v1 Kaggle model is a baseline (cross-validated accuracy 0.33 = chance), so it has weight 0:
+// it is still computed and shown, labelled "not used in the score". Its old 20% is shared over the
+// other four parts in the same proportions (30:20:15:15 → 37.5:25:18.75:18.75).
+export const WEIGHTS = { weather: 0.375, road: 0.25, traffic: 0.1875, history: 0.1875, model: 0 };
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -196,6 +199,8 @@ export function composite(parts, weights = WEIGHTS) {
   }
   for (const k of Object.keys(weights)) if (!components[k]) components[k] = null;
   reasons.sort((a, b) => b.contribution - a.contribution);
+  // Nothing that counts was available (e.g. only a weight-0 part): no score, never a made-up 0.
+  if (!wsum) return { score: null, components, reasons, summary: null };
   const score = r1(Math.min(100, total));
   return { score, components, reasons, summary: summarize(score, reasons) };
 }

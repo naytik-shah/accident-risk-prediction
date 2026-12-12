@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { buildFeatures, predictBatch } from './model.js';
-import { composite, historyHazard, modelComponent, roadHazard, weatherHazard } from './scoring.js';
+import { composite, historyHazard, modelComponent, roadHazard, slowdownHazard, weatherHazard } from './scoring.js';
 import { districtFor } from './districts.js';
 import { gridWeather } from './grid.js';
+import { cellIndexExact } from './mmr/data.js';
+import { trafficAtCell } from './tiletraffic.js';
 
 // Statewide view: major highways (TRD §4d). Each ~10 km segment is scored with the same statewide
 // composite as the weather grid, using the grid's cached weather at the nearest grid point
@@ -10,7 +12,21 @@ import { gridWeather } from './grid.js';
 
 export const HIGHWAYS = JSON.parse(readFileSync(new URL('../data/highways.geo.json', import.meta.url), 'utf8'));
 
-const FREE_FLOW = { score: 0, factors: [] };
+/**
+ * Live traffic for one ~10 km stretch from TomTom's whole-map tiles: the mean slowdown of the MMR road
+ * cells its line passes through. Outside MMR (no tiles) or with no data it is null — not "free flowing".
+ */
+export function segmentTraffic(seg) {
+  const cells = new Set();
+  for (const [lng, lat] of seg.coords ?? []) {
+    const i = cellIndexExact(lat, lng);
+    if (i != null) cells.add(i);
+  }
+  const found = [...cells].map((i) => trafficAtCell(i)).filter(Boolean);
+  if (!found.length) return null;
+  const closed = found.filter((f) => f.closed).length > found.length / 2;
+  return { slowdown: found.reduce((s, f) => s + f.slowdown, 0) / found.length, closed, cells: found.length };
+}
 const ROAD = (route) => ({
   roadType: 'National Highway',
   speedLimit: route === 'samruddhi' || route === 'mumbai-pune-expressway' ? 100 : 80,
@@ -52,7 +68,7 @@ export async function refreshHighways() {
     const c = composite({
       model: modelComponent(preds[i]),
       weather: weatherHazard(w),
-      traffic: FREE_FLOW,
+      traffic: slowdownHazard(segmentTraffic(s)),
       road: roadHazard(ROAD(s.route)),
       history: historyHazard(districtFor(s.lat, s.lng)),
     });
