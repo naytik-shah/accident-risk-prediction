@@ -1,5 +1,6 @@
 import { composite, landslide, levelOf, slowdownHazard, trafficHazard, weatherHazard } from '../scoring.js';
 import { FEATURE_STATS, INSIGHTS, featureValue } from './data.js';
+import { ACCIDENT_REPORT_M, CALIBRATION, liveMultiplier } from './multipliers.js';
 
 // MMR accident score (TRD §14): model 40 · weather 25 · traffic 15 · time-of-day & season 20.
 // Black spots are the model's labels, so they are never a separate part (no leakage).
@@ -209,7 +210,27 @@ export function scoreMmrPlace({ cellIndex, pred, weather, traffic, landslideSlop
   snap.components = result.components;
   snap.reasons = result.reasons;
   snap.summary = summarize(result.score, result.reasons);
+  if (CALIBRATION === 'new' && pred) {
+    // "Road colour + live arrow" (TRD §14): the card reads from snap.live; the 0–100 score above stays for the legacy view.
+    snap.calibration = 'multiple';
+    snap.live = liveMultiplier({
+      prob: pred.hotspot_prob,
+      weather: weatherOk ? weather : null,
+      slowdown: slowdownOf(traffic, tileTraffic, crowd, trafficReports),
+      accidentNear: Boolean(reports?.factors.some((f) => f.type === 'accident' && f.distanceM <= ACCIDENT_REPORT_M)),
+      now,
+    });
+  }
   return snap;
+}
+
+/** The best slowdown (0 = free-flowing, 1 = standstill) we have for a road, or null when nobody knows. A closure has no multiplier. */
+function slowdownOf(traffic, tileTraffic, crowd, trafficReports) {
+  if (traffic?.available) return traffic.roadClosure ? null : clamp((traffic.freeFlowSpeed - traffic.currentSpeed) / traffic.freeFlowSpeed);
+  if (tileTraffic) return tileTraffic.closed ? null : tileTraffic.slowdown;
+  if (crowd) return clamp((crowd.expectedKmh - crowd.speedKmh) / crowd.expectedKmh);
+  if (trafficReports?.score > 0) return 0.6; // PLACEHOLDER: a reported jam counts as heavy traffic (speed ratio 0.4)
+  return null;
 }
 
 /** Of two traffic clues (trip speeds, reported heavy traffic) keep the stronger part, so its reasons add up to its score. */

@@ -129,3 +129,17 @@ test('missing weather or traffic never turns into 0: the multiplier is 1.0 and "
   assert.ok(r.live > 0);
   assert.equal(liveMultiplier({ prob: null, now: NOON }).live, null);
 });
+
+test('CALIBRATION=legacy keeps the old 0-100 score and adds no multiplier; the default adds it', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const code = `import('./services/mmr/score.js').then(({ scoreMmrPlace }) => {
+    const w = { precipitationRate: 0, rainLast3h: 0, visibility: 10000, lighting: 'Day', windGusts: 5, weatherCode: 0 };
+    const s = scoreMmrPlace({ cellIndex: 0, pred: { hotspot_prob: 0.02, risk_score: 90 }, weather: w, traffic: null });
+    console.log(JSON.stringify({ cal: process.env.CALIBRATION ?? 'default', hasLive: Boolean(s.live), hasScore: typeof s.riskScore === 'number' }));
+  })`;
+  const run = (env) => JSON.parse(execFileSync(process.execPath, ['-e', code], { cwd: new URL('..', import.meta.url), env: { ...process.env, ...env }, encoding: 'utf8' }).trim().split('\n').pop());
+  assert.deepEqual(run({ CALIBRATION: 'legacy' }), { cal: 'legacy', hasLive: false, hasScore: true });
+  const d = run({ CALIBRATION: '' });
+  assert.equal(d.hasLive, true);
+  assert.equal(d.hasScore, true);
+});

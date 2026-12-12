@@ -9,6 +9,7 @@ import { slowdownHazard } from '../scoring.js';
 import { HILL_GRADIENT_PCT, crowdHazard, fastScore, scoreMmrPlace, setImportance, slopeFactor, timeHazard } from './score.js';
 import { REACH_M, activeReports, metres as reportMetres, reportsPart, reportsScore, trafficEvidence } from '../reports.js';
 import { cellSpeeds, crowdAtCell } from '../crowd.js';
+import { CALIBRATION, currentBaseRate, roadMultiple, setBaseRate } from './multipliers.js';
 import { trafficAtCell, trafficStatus } from '../tiletraffic.js';
 
 // Live MMR state (TRD §19): weather on a ~0.1° grid (one batched Open-Meteo call, cached 10 min),
@@ -80,6 +81,7 @@ async function modelNow() {
     const feats = meta?.features ?? FEATURES;
     preds = await predictMmrBatch(feats, rowsFor(feats));
     setImportance(meta?.importance);
+    setBaseRate(meta?.base_rate);
   } catch (err) {
     console.error(`MMR model service: ${err.message}`);
     if (!preds) return null;
@@ -154,6 +156,8 @@ export function refreshMmr() {
         modelAvailable: Boolean(p),
         weatherAvailable: weather.some((w) => !w.error),
         traffic: trafficStatus(),
+        calibration: CALIBRATION === 'new' ? 'multiple' : 'score',
+        baseRate: currentBaseRate(),
         scores,
         model: p ? p.risk_score : null,
         landslides,
@@ -173,6 +177,9 @@ export function refreshMmr() {
 
 /** One surface cell's live score from the last refresh's inputs plus current reports / crowd speeds. */
 function cellScore(i, now, reps, speeds) {
+  // New colour system: the map shows the road itself (hotspot probability ÷ base rate), which live
+  // conditions do not change, so reports and trips never repaint it. They show up on the card's arrow.
+  if (CALIBRATION === 'new') return preds ? roadMultiple(preds.hotspot_prob[i]) : null;
   const { model, ws, time } = surfaceInputs;
   if (ws[i] == null && !model) return null;
   const c = CELLS[i];

@@ -177,7 +177,7 @@ export function reportsPart(lat, lng, now = Date.now(), list = activeReports()) 
       'unverified user report',
     ].filter(Boolean);
     return { key: `report-${inc.id}`, icon: t.icon, short: `a reported ${t.label.toLowerCase()}`, label: `${t.label} reported ${ago(now - inc.createdAt)}`,
-      detail: bits.join(' · '), points: incidentPoints(inc, d, now) };
+      detail: bits.join(' · '), points: incidentPoints(inc, d, now), type: inc.type, distanceM: Math.round(d) };
   });
   const sum = factors.reduce((s, f) => s + f.points, 0);
   if (sum < 0.5) return null;

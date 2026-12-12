@@ -36,6 +36,8 @@ const payload = (s) =>
     modelAvailable: s.modelAvailable,
     weatherAvailable: s.weatherAvailable,
     traffic: s.traffic,
+    calibration: s.calibration,
+    baseRate: s.baseRate,
     scores: s.scores,
     model: s.model,
     landslides: s.landslides,
