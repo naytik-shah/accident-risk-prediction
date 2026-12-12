@@ -9,7 +9,7 @@ import { slowdownHazard } from '../scoring.js';
 import { HILL_GRADIENT_PCT, crowdHazard, fastScore, scoreMmrPlace, setImportance, slopeFactor, timeHazard } from './score.js';
 import { REACH_M, activeReports, metres as reportMetres, reportsPart, reportsScore, trafficEvidence } from '../reports.js';
 import { cellSpeeds, crowdAtCell } from '../crowd.js';
-import { CALIBRATION, currentBaseRate, regionNow, roadMultiple, setBaseRate } from './multipliers.js';
+import { ACCIDENT_REPORT_M, CALIBRATION, currentBaseRate, regionNow, reportsMultiplier, roadMultiple, setBaseRate, timeMultiplier, trafficMultiplier, weatherMultiplier } from './multipliers.js';
 import { trafficAtCell, trafficStatus } from '../tiletraffic.js';
 
 // Live MMR state (TRD §19): weather on a ~0.1° grid (one batched Open-Meteo call, cached 10 min),
@@ -114,6 +114,20 @@ export function refreshMmr() {
       surfaceInputs = { model: p ? p.risk_score : null, ws: CELLS.map((c, i) => wScore[CELL_WEATHER[i]]), time: time?.score ?? null };
       lastWeather = weather;
       const scores = CELLS.map((c, i) => cellScore(i, now, reps, speeds));
+      // "Live now" layer (new colour system): road × time × weather × traffic × reports for every cell, so the map can be
+      // coloured by what is true right now. Weather is the nearest grid point's; traffic is the whole-map tile slowdown.
+      let liveScores = null;
+      if (CALIBRATION === 'new' && p) {
+        const tx = timeMultiplier(now).x;
+        const accidents = reps.filter((r) => r.type === 'accident');
+        liveScores = CELLS.map((c, i) => {
+          const tile = trafficAtCell(i, now);
+          const slow = tile ? (tile.closed ? null : tile.slowdown) : null;
+          const wx = weatherMultiplier(weather[CELL_WEATHER[i]], { speedRatio: slow == null ? null : 1 - slow, now }).x;
+          const near = accidents.some((r) => reportMetres(c.lat, c.lng, r.lat, r.lng) <= ACCIDENT_REPORT_M);
+          return Math.round(roadMultiple(p.hotspot_prob[i]) * tx * wx * trafficMultiplier(slow).x * reportsMultiplier(near).x * 100) / 100;
+        });
+      }
       const landslides = [];
       CELLS.forEach((c, i) => {
         const w = weather[CELL_WEATHER[i]];
@@ -160,6 +174,7 @@ export function refreshMmr() {
         baseRate: currentBaseRate(),
         now: CALIBRATION === 'new' ? regionNow(weather, now) : null,
         scores,
+        liveScores,
         model: p ? p.risk_score : null,
         landslides,
         time,

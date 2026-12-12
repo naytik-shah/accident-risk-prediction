@@ -40,6 +40,7 @@ const payload = (s) =>
     baseRate: s.baseRate,
     now: s.now,
     scores: s.scores,
+    liveScores: s.liveScores ?? null,
     model: s.model,
     landslides: s.landslides,
     time: s.time,

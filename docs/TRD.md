@@ -631,7 +631,9 @@ live multiple = road multiple × time × weather × traffic × reports
 - **Base rate** = 0.00743 (`base_rate` in `ml-service/mmr_model_meta.json`: the share of road cells that are black spots).
 - **Map colour = the road multiple:** green < 1×, yellow 1–2×, orange 2–4×, red ≥ 4×. Measured on the 13,642
   cells: 84.8% green, 5.0% yellow, 4.2% orange, 5.9% red (the model's stored quantiles say 85 / 5 / 4.5 / 5.5).
-  Live conditions do not repaint the map; they show on the card.
+  Live conditions do not repaint the map by default; they show on the card. A **"Live now"** switch in the legend colours
+  every road by its live multiple instead (`liveScores` in `/api/mmr/risk`: road × the hour × the nearest weather point × the
+  whole-map traffic tile × accident reports within 150 m; refreshed with each refresh, not patched by live reports).
 - **Card:** the base colour, "Road risk: 2.0× an average road", an arrow line ("↑ ×1.4 now: night + rain"; ↑ if the
   four live multipliers multiply to more than 1.1, ↓ if below 0.9, else "normal right now"), and
   "Live risk now: 2.8× an average road".

@@ -153,7 +153,7 @@ function Areas({ data, stats, selectedId, onSelect, dark }) {
   );
 }
 
-export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect, onTap, onBlankClick, onAreaSelect, selectedArea, probe, focus, fly, popup, hidePopup, docked, heatOnly, pad,
+export default function MmrMap({ stat, risk, liveLayer = false, view, mode, selectedSlug, onSelect, onTap, onBlankClick, onAreaSelect, selectedArea, probe, focus, fly, popup, hidePopup, docked, heatOnly, pad,
   reports = [], selectedReport = null, onReportSelect, tripDots = [], picking = false, showSpots = false }) {
   const dark = useIsDark();
   const now = useNow(60000);
@@ -175,11 +175,11 @@ export default function MmrMap({ stat, risk, view, mode, selectedSlug, onSelect,
         const b = baseBand(v);
         return [...[1, 3, 5].map((k) => parseInt(b.color.slice(k, k + 2), 16)), strength[b.key]];
       };
-      return renderCells({ lat: stat.cells.lat, lng: stat.cells.lng, values: risk.scores, cellDeg: stat.cells.cellDeg, rings, colorOf });
+      return renderCells({ lat: stat.cells.lat, lng: stat.cells.lng, values: liveLayer && risk.liveScores ? risk.liveScores : risk.scores, cellDeg: stat.cells.cellDeg, rings, colorOf });
     }
     const alphaFor = heatOnly ? (v) => Math.min(1, 0.35 + (v / 70) * 0.65) : (v) => Math.min(0.95, Math.max(0, (v - 28) / 30));
     return renderCells({ lat: stat.cells.lat, lng: stat.cells.lng, values: risk.scores, cellDeg: stat.cells.cellDeg, rings, alphaFor });
-  }, [rings, risk, stat, mode, heatOnly, live]);
+  }, [rings, risk, stat, mode, heatOnly, live, liveLayer]);
 
   const hillPoints = useMemo(
     // The live scores can arrive before the static layers on a slow link; wait for both.

@@ -128,6 +128,7 @@ export default function MmrApp({ region, setRegion }) {
   const { stat, risk, updatedAt, health, error } = data;
   const [mode, setMode] = useState('accident');
   const [view, setViewState] = useState(() => (['areas', 'why'].includes(QUERY.get('view')) ? QUERY.get('view') : 'live'));
+  const [liveLayer, setLiveLayer] = useState(false); // new colour system: colour roads by the live multiple instead of the road alone
   const [heatOnly, setHeatOnlyState] = useState(() => QUERY.get('view') === 'heat');
   const [railOpen, setRailOpen] = useState(true);
   const [sheetExpanded, setSheetExpanded] = useState(() => QUERY.get('view') === 'why');
@@ -499,6 +500,7 @@ export default function MmrApp({ region, setRegion }) {
       <MmrMap
         stat={stat}
         risk={risk}
+        liveLayer={liveLayer}
         view={view === 'why' ? 'live' : view}
         mode={mode}
         selectedSlug={selectedSlug}
@@ -660,7 +662,7 @@ export default function MmrApp({ region, setRegion }) {
                 : `absolute bottom-6 z-[500] transition-[right] duration-300 ${showDrawer ? 'right-[482px]' : 'right-[62px]'}`
             }
           >
-            <Legend mode={legendMode} scope={legendScope} large={heatOnly} rows={legendRows} multiple={data.risk?.calibration === 'multiple'} />
+            <Legend mode={legendMode} scope={legendScope} large={heatOnly} rows={legendRows} multiple={data.risk?.calibration === 'multiple'} liveLayer={liveLayer} onLiveLayer={data.risk?.liveScores ? setLiveLayer : null} />
           </motion.div>
         )}
       </AnimatePresence>
