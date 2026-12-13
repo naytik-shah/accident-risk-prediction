@@ -58,7 +58,9 @@ const vote = (user, value, at) => ({ user, value, at });
 test('heavy traffic lasts 15 minutes; other kinds keep their normal lifetime', () => {
   assert.equal(REPORT_TYPES.traffic.lifetimeMin, 15);
   assert.equal(expiryFor('traffic', NOW, []), NOW + 15 * MIN);
-  assert.equal(expiryFor('accident', NOW, []), NOW + 180 * MIN);
+  assert.equal(expiryFor('accident', NOW, []), NOW + 45 * MIN);
+  assert.deepEqual(Object.fromEntries(Object.entries(REPORT_TYPES).map(([k, v]) => [k, v.lifetimeMin])),
+    { accident: 45, landslide: 120, waterlogging: 60, traffic: 15, roadwork: 120, pothole: 1440 });
 });
 
 test('a "still there" vote restarts the clock: latest vote + lifetime, with no maximum', () => {
@@ -67,7 +69,7 @@ test('a "still there" vote restarts the clock: latest vote + lifetime, with no m
   // The LATEST vote counts, however many there are or however long it goes on.
   const votes = [vote('a', 'still', NOW + 2 * MIN), vote('b', 'still', NOW + 40 * MIN), vote('c', 'still', NOW + 300 * MIN)];
   assert.equal(expiryFor('traffic', NOW, votes), NOW + 315 * MIN);
-  assert.equal(expiryFor('accident', NOW, [vote('a', 'still', NOW + 60 * MIN)]), NOW + 240 * MIN);
+  assert.equal(expiryFor('accident', NOW, [vote('a', 'still', NOW + 60 * MIN)]), NOW + 105 * MIN);
   // "Gone" votes never extend it.
   assert.equal(expiryFor('traffic', NOW, [vote('a', 'gone', NOW + 5 * MIN)]), NOW + 15 * MIN);
 });

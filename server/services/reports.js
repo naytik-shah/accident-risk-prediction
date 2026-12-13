@@ -5,11 +5,11 @@ import Report from '../models/Report.js';
 
 /** Report kinds: how long one stays on the map and how much it can add (illustrative defaults). */
 export const REPORT_TYPES = {
-  accident: { label: 'Accident', icon: 'warning', lifetimeMin: 180, points: 100 },
-  landslide: { label: 'Landslide / debris', icon: 'mountain', lifetimeMin: 720, points: 100 },
-  waterlogging: { label: 'Waterlogging', icon: 'drop', lifetimeMin: 360, points: 80 },
+  accident: { label: 'Accident', icon: 'warning', lifetimeMin: 45, points: 100 },
+  landslide: { label: 'Landslide / debris', icon: 'mountain', lifetimeMin: 120, points: 100 },
+  waterlogging: { label: 'Waterlogging', icon: 'drop', lifetimeMin: 60, points: 80 },
   traffic: { label: 'Heavy traffic', icon: 'car', lifetimeMin: 15, points: 60 },
-  roadwork: { label: 'Road work / closure', icon: 'cone', lifetimeMin: 720, points: 50 },
+  roadwork: { label: 'Road work / closure', icon: 'cone', lifetimeMin: 120, points: 50 },
   pothole: { label: 'Pothole / bad road', icon: 'road', lifetimeMin: 1440, points: 40 },
 };
 
@@ -49,7 +49,17 @@ const plain = (doc) => {
 
 export async function loadReports() {
   const docs = await Report.find({ status: 'active', expiresAt: { $gt: new Date() } }).lean();
-  active = new Map(docs.map((d) => [String(d._id), plain(d)]));
+  // Lifetimes can change (v3.2 shortened them): re-apply the current ones to reports already saved, so an old
+  // accident report does not keep its old 3 h. Only ever shortens; the database copy is updated to match.
+  for (const d of docs) {
+    const due = expiryFor(d.type, d.createdAt, (d.votes ?? []).map((v) => ({ value: v.value, at: v.at ?? d.createdAt })));
+    if (due < +new Date(d.expiresAt)) {
+      d.expiresAt = new Date(due);
+      await Report.updateOne({ _id: d._id }, { expiresAt: d.expiresAt });
+    }
+  }
+  const now = Date.now();
+  active = new Map(docs.filter((d) => +new Date(d.expiresAt) > now).map((d) => [String(d._id), plain(d)]));
   version++;
   return active.size;
 }

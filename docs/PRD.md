@@ -122,8 +122,8 @@ layer (§9).
 - **Live reports:** six types (accident, landslide / debris, waterlogging,
   heavy traffic, road work / closure, pothole / bad road), placed from the
   phone's GPS or by tapping the map, with an optional 140-character note.
-  Each fades out after a lifetime that suits its type (1 h for traffic up to
-  24 h for a pothole).
+  Each fades out after a lifetime that suits its type (15 min for traffic, 45 min for an
+  accident, up to 24 h for a pothole; each "Still there" vote restarts it).
 - **Moderation:** other users mark a report "Still there" or "Gone"; three or
   more "Gone" votes (outnumbering "Still there") hide it. The reporter and
   admins (emails listed in `server/.env`) can remove it.

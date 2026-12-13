@@ -843,12 +843,15 @@ live in Express; FastAPI and the trained model are unchanged.
 
 | Type | Lifetime | Points |
 |---|---|---|
-| accident | 3 h | 100 |
-| landslide / debris | 12 h | 100 |
-| waterlogging | 6 h | 80 |
+| accident | 45 min | 100 |
+| landslide / debris | 2 h | 100 |
+| waterlogging | 1 h | 80 |
 | heavy traffic | 15 min | 60 |
-| road work / closure | 12 h | 50 |
+| road work / closure | 2 h | 50 |
 | pothole / bad road | 24 h | 40 |
+
+Short by design (v3.2): each "Still there" vote restarts the clock, so a report that is still true stays up and one
+nobody confirms leaves quickly. Pothole stays 24 h because potholes last for days.
 
 - A report must be inside MMR and near a mapped road cell (`cellAt`); it
   stores the cell and its area.
