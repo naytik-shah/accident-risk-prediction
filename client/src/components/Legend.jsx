@@ -10,7 +10,7 @@ const TICKS = {
 // One row per kind of thing on the map: what it is · where it comes from · how old it is.
 export const LEGEND_ROWS = {
   blackspot: { swatch: <span className="bs-swatch" />, what: 'Black spot', source: 'Police list of road stretches with many deadly or serious crashes', age: 'crashes from 2021–23' },
-  report: { swatch: <span className="inline-block h-[11px] w-[11px] rounded-full border-[1.5px] border-[#eda100]" />, what: 'Road report', source: 'Sent by app users, not checked by anyone', age: 'fades after 15 min to a day' },
+  report: { swatch: <span className="inline-block h-[11px] w-[11px] rounded-full border-[1.5px] border-[#eda100]" />, what: 'Road report', source: 'From app users, unverified', age: 'fades after 15 min to a day' },
   trip: { swatch: <span className="inline-block h-[9px] w-[9px] rounded-full bg-[var(--accent)]" />, what: 'Car sharing its trip', source: 'App users who chose to share', age: 'last 15 minutes' },
 };
 
@@ -41,9 +41,7 @@ export default function Legend({ mode, large, className = '', scope, rows = [], 
             ))}
           </div>
           <p className="t3 mt-1.5 text-[10.5px] leading-snug">
-            {liveLayer
-              ? 'Colour = the road, times right now: the hour, the weather, traffic and nearby accident reports. Compared with an average road (1×).'
-              : "Colour = how risky the road itself is, compared with an average road (1×). Its card shows an arrow for how today's time, weather and traffic change that."}
+            {liveLayer ? 'The road × the hour, weather, traffic and reports, vs an average road (1×).' : 'The road itself, vs an average road (1×).'}
           </p>
           {onLiveLayer && (
             <div className="pointer-events-auto mt-2 grid grid-cols-2 gap-1 rounded-lg bg-[var(--card-2)] p-0.5 text-[11px] font-medium">

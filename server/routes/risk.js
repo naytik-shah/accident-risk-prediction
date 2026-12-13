@@ -2,7 +2,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import Location from '../models/Location.js';
 import RiskSnapshot from '../models/RiskSnapshot.js';
-import { refreshAll } from '../services/riskEngine.js';
+import { refreshAll, warmStatewide } from '../services/riskEngine.js';
 import { mlHealth } from '../services/model.js';
 import { BOUNDARY, latestGrid } from '../services/grid.js';
 import { DISTRICTS } from '../services/districts.js';
@@ -38,6 +38,7 @@ router.get('/locations', wrap(async (req, res) => {
 
 // Latest stored snapshot per location — no recompute.
 router.get('/risk', wrap(async (req, res) => {
+  await warmStatewide();
   res.json({ updatedAt: new Date(), items: await latestPerLocation(), grid: latestGrid().cells });
 }));
 
@@ -69,10 +70,11 @@ router.get('/districts', (req, res) => {
 });
 
 // Statewide view: major highways with live segment scores and their black spots (TRD §4d).
-router.get('/highways', (req, res) => {
+router.get('/highways', wrap(async (req, res) => {
+  await warmStatewide();
   const { updatedAt, scores } = latestHighways();
   res.json({ ...HIGHWAYS, updatedAt, scores });
-});
+}));
 
 // Each probe costs one TomTom call: cap it per visitor (40 taps / 10 min).
 const probeLimit = rateLimiter({

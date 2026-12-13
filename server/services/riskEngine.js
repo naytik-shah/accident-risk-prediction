@@ -70,6 +70,17 @@ export async function scorePlace(location, weather, traffic) {
 }
 
 let inFlight = null;
+let warm = null;
+
+/**
+ * The statewide grid and highway scores live in memory, so a fresh server has none. Without this the map came up
+ * with every highway grey and no surface until someone pressed refresh. Runs once at startup (weather only, no
+ * TomTom calls); the routes wait for it, so the first page load always gets scored data.
+ */
+export function warmStatewide() {
+  warm ??= refreshGrid().then(() => refreshHighways()).catch((err) => console.error(`Statewide warm-up: ${err.message}`));
+  return warm;
+}
 
 /** Recompute all 18 locations (+ the statewide grid). Concurrent callers share one run. */
 export function refreshAll() {

@@ -114,9 +114,7 @@ function SpotRecord({ b, compact }) {
       </div>
       <p className="t3 mt-1.5 text-[10.5px] leading-snug">
         Highway Police black-spot list 2021–23 · {b.policeStation} police station · {b.unit.toLowerCase()}.
-        {b.totals2122Only && ' This unit printed totals for 2021–22 only; its third year column is unreliable, so it is left blank.'}
-        {b.approx && ' Location approximate (no coordinates in the source).'}
-        {!compact && ' The road-layout model learns from black spots, so a black spot always scores high on road layout.'}
+        {b.approx && ' Location approximate.'}
       </p>
     </div>
   );

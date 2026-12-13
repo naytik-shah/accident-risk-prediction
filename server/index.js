@@ -14,6 +14,7 @@ import { loadReports } from './services/reports.js';
 import { optionalUser } from './middleware/auth.js';
 import { wakeModelService } from './services/model.js';
 import { startTileTraffic } from './services/tiletraffic.js';
+import { warmStatewide } from './services/riskEngine.js';
 
 const app = express();
 app.set('trust proxy', 1); // behind Render's proxy: real client IPs for rate limiting
@@ -55,6 +56,7 @@ for (let attempt = 1; ; attempt++) {
 await seedLocations();
 await loadReports().catch((err) => console.error(`Live reports: ${err.message}`));
 startTileTraffic(); // TomTom traffic for the whole MMR map, every 15 min (TRD §19)
+warmStatewide(); // statewide grid + highway scores, so a restart never shows a blank map
 app.listen(config.port, () => {
   console.log(`API on http://localhost:${config.port}  (ML: ${config.mlServiceUrl})${existsSync(dist) ? ' · serving client/dist' : ''}`);
 });

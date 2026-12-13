@@ -21,7 +21,7 @@ export function useRiskData() {
     try {
       const [data, h] = await Promise.all([refreshRisk(), getHealth().catch(() => null)]);
       setItems(data.items);
-      setGrid(data.grid ?? []);
+      setGrid((cur) => (data.grid?.length ? data.grid : cur)); // an empty reply never wipes the surface
       setUpdatedAt(data.updatedAt);
       setHealth(h);
       setError(null);

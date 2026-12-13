@@ -108,6 +108,24 @@ export const REPORTS_PART = { key: 'reports', label: 'Reports from app users (no
 
 // What a real 0 means for each part. A part that was checked and found nothing is "0 – <this>";
 // a part that could not be checked is shown as "not checked" instead (never as 0).
+/** What was actually measured for weather or traffic, so a 0 / ×1.0 shows its evidence ("no rain · 13 km visibility"). */
+export function measured(key, s) {
+  if (key === 'weather') {
+    const w = s?.weather;
+    if (!w || w.error) return null;
+    const rain = w.precipitationRate > 0 ? `${w.precipitationRate} mm/h rain` : w.rainLast3h >= 0.5 ? 'wet, rain stopped' : 'no rain';
+    const vis = w.visibility >= 1000 ? `${Math.round(w.visibility / 1000)} km` : `${Math.round(w.visibility)} m`;
+    return `${rain} · ${vis} visibility`;
+  }
+  if (key === 'traffic') {
+    const t = s?.traffic;
+    if (t?.available) return t.roadClosure ? 'road closed' : `${t.currentSpeed} of ${t.freeFlowSpeed} km/h`;
+    if (s?.trafficTile) return s.trafficTile.closed ? 'road closed' : `${Math.round(s.trafficTile.slowdown * 100)}% slower than clear`;
+    if (s?.crowd) return `${Math.round(s.crowd.speedKmh)} km/h from shared trips`;
+  }
+  return null;
+}
+
 export const ZERO_TEXT = {
   weather: 'dry, clear, good visibility',
   traffic: 'traffic is flowing freely',

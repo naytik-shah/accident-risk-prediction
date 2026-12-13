@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { getHistory } from '../api/client';
-import { PARTS, ZERO_TEXT, accidentLevel, fmtX, landslideLevel, rampRGB } from '../lib/risk';
+import { PARTS, ZERO_TEXT, accidentLevel, fmtX, landslideLevel, measured, rampRGB } from '../lib/risk';
 import { LiveBreakdown, LiveLines } from './LiveRisk';
 import { headline, userReasons } from '../lib/why';
 import CountUp from './reactbits/CountUp';
@@ -100,7 +100,7 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
                 <li key={`${r.component}-${r.key}`} className="flex items-start gap-2.5 text-[13px]">
                   <Icon name={r.icon} size={15} stroke={2} className="t2 mt-[1px] shrink-0" />
                   <span>
-                    {r.label} <span className="t2">— {r.detail}</span>
+                    {r.label} {r.detail && <span className="t2">— {r.detail}</span>}
                   </span>
                 </li>
               ))}
@@ -110,7 +110,7 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
           {extra}
 
           <Section title={live ? 'How the live risk adds up' : 'Score breakdown'}>
-            {live ? <LiveBreakdown live={live} /> : <div className="space-y-3">
+            {live ? <LiveBreakdown live={live} snap={s} /> : <div className="space-y-3">
               {parts.map(({ key, label, icon, unused }) => {
                 const p = s.components?.[key];
                 if (unused) {
@@ -138,7 +138,7 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
                         {!p ? (
                           <span className="t3">not checked</span>
                         ) : zero ? (
-                          `0 – ${ZERO_TEXT[key] ?? 'nothing found'}`
+                          `0 – ${measured(key, s) ?? ZERO_TEXT[key] ?? 'nothing found'}`
                         ) : (
                           <>
                             {Math.round(p.score)} of 100 · adds <span className="text-[var(--text)]">{p.contribution}</span> pts
@@ -254,15 +254,6 @@ export default function DetailDrawer({ item, updatedAt, onClose, parts = PARTS, 
               </div>
             </Section>
           )}
-
-          <div className="t3 px-5 pt-1 text-[11px]">
-            {loc.probe ? 'Scored on demand · ' : ''}
-            {loc.roadType}
-            {loc.speedLimit ? ` · ${loc.speedLimit} km/h` : ''}
-            {loc.trafficSignal ? ' · signal' : ''}
-            {loc.crossing ? ' · crossing' : ''}
-            {loc.isLandslideZone ? ' · landslide zone' : ''}
-          </div>
         </>
       )}
     </div>

@@ -133,7 +133,7 @@ export default function MmrRail({ stat, risk, mode, view, selectedSlug, onSelect
   const liveBody = (
     <>
       {header}
-      {t && mode !== 'landslide' && (
+      {t && mode !== 'landslide' && !multiple && (
         <div className="chip mx-2.5 mt-3 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[12px]">
           <Icon name={t.factors?.[0]?.icon ?? 'moon'} size={16} stroke={2} className="t2 shrink-0" />
           <span className="t2">
@@ -145,7 +145,7 @@ export default function MmrRail({ stat, risk, mode, view, selectedSlug, onSelect
       <div className="chip mx-2.5 mt-2 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[12px]">
         <Icon name="tap" size={16} stroke={2} className="shrink-0" style={{ color: 'var(--accent)' }} />
         <span className="t2">
-          <span className="font-medium text-[var(--text)]">Tap any road</span> to see its risk right now. It uses the road layout, weather, traffic and the time of day.
+          <span className="font-medium text-[var(--text)]">Tap any road</span> to see its risk.
         </span>
       </div>
       {mode === 'landslide' ? (

@@ -1,4 +1,4 @@
-import { fmtX } from '../lib/risk';
+import { fmtX, measured } from '../lib/risk';
 import Icon from './Icon';
 
 // "Road colour + live arrow" (TRD §14). `live` is the snapshot's `live` object from the server.
@@ -47,7 +47,7 @@ const ROWS = [
 ];
 
 /** How the live risk adds up: the road, four "times" numbers, and the result. */
-export function LiveBreakdown({ live }) {
+export function LiveBreakdown({ live, snap }) {
   return (
     <div className="space-y-2.5 text-[13px]">
       <div className="flex items-start justify-between gap-3">
@@ -61,6 +61,7 @@ export function LiveBreakdown({ live }) {
       {ROWS.map(([key, label, icon, zero]) => {
         const p = live.parts[key];
         const unknown = p.known === false;
+        const seen = measured(key, snap); // the reading behind the number
         return (
           <div key={key} className={unknown ? 'opacity-70' : ''}>
             <div className="flex items-start justify-between gap-3">
@@ -71,11 +72,11 @@ export function LiveBreakdown({ live }) {
                 {unknown ? (
                   <span className="t3">not checked (counts as ×1.0)</span>
                 ) : p.x === 1 ? (
-                  <>×1.0 · {zero}</>
+                  <>×1.0 · {seen ?? zero}</>
                 ) : (
                   <>
                     <span className="text-[var(--text)]">{x1(p.x)}</span>
-                    {p.label ? ` · ${p.label}` : ''}
+                    {seen ? ` · ${seen}` : p.label ? ` · ${p.label}` : ''}
                   </>
                 )}
               </span>
@@ -90,7 +91,7 @@ export function LiveBreakdown({ live }) {
         </span>
       </div>
       <p className="t3 text-[11px] leading-snug">
-        "×1.4" means 1.4 times as many crashes as usual. These numbers are estimates from research, mostly in other countries, not measurements for Mumbai.
+        Multipliers are research estimates, mostly from outside India.
       </p>
     </div>
   );

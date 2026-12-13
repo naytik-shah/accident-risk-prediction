@@ -1,5 +1,5 @@
 import Icon, { weatherIcon } from './Icon';
-import { fmtX, levelFor, scoreFor } from '../lib/risk';
+import { levelFor, scoreFor } from '../lib/risk';
 import { LiveLines } from './LiveRisk';
 import { headline, userReasons } from '../lib/why';
 
@@ -91,10 +91,12 @@ export default function Popover({ item, mode, onDetails, onClose, extra = null }
 
       {ok ? (
         <>
-          <div className="mt-3 grid grid-cols-3 gap-1.5">
-            <Chip icon={landslide ? 'mountain' : 'spark'}>
-              <span className="mono">{live ? fmtX(live.live) : score == null ? '–' : Math.round(score)}</span>
-            </Chip>
+          <div className={`mt-3 grid gap-1.5 ${live ? 'grid-cols-2' : 'grid-cols-3'}`}>
+            {!live && (
+              <Chip icon={landslide ? 'mountain' : 'spark'}>
+                <span className="mono">{score == null ? '–' : Math.round(score)}</span>
+              </Chip>
+            )}
             {landslide ? (
               <>
                 <Chip icon="rain">
@@ -145,7 +147,7 @@ export default function Popover({ item, mode, onDetails, onClose, extra = null }
                 <li key={r.key} className="flex gap-2">
                   <span className="t3">•</span>
                   <span className="min-w-0">
-                    <span className="text-[var(--text)]">{r.label}</span> — {r.detail}
+                    <span className="text-[var(--text)]">{r.label}</span>{r.detail ? ` — ${r.detail}` : ''}
                   </span>
                 </li>
               ))}

@@ -75,7 +75,23 @@ export default function StateApp({ region, setRegion }) {
 
   // Segment scores follow the statewide refresh (they reuse the grid's weather).
   useEffect(() => {
-    getHighways().then(setHighways).catch(() => setHighways(null));
+    // A failed fetch keeps the last highways on screen (it used to blank the whole layer); a reply with no scores yet
+    // (server still starting) is asked for again a few seconds later.
+    let alive = true;
+    let retry;
+    const load = () =>
+      getHighways()
+        .then((h) => {
+          if (!alive) return;
+          setHighways((cur) => (Object.keys(h.scores ?? {}).length || !cur ? h : cur));
+          if (!Object.keys(h.scores ?? {}).length) retry = setTimeout(load, 5000);
+        })
+        .catch(() => alive && (retry = setTimeout(load, 5000)));
+    load();
+    return () => {
+      alive = false;
+      clearTimeout(retry);
+    };
   }, [updatedAt]);
 
   useEffect(() => {

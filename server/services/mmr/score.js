@@ -146,7 +146,7 @@ export function modelPart(cellIndex, pred) {
   const factors = reasons.length
     ? reasons.map((r, i) => ({ key: `cell-${r.feature}`, icon: r.icon, short: r.short, label: r.label,
         // The overall standing is said once, on the first reason; the rest just name the feature.
-        detail: i === 0 ? `riskiest ${top}% of MMR road stretches` : 'a feature the hotspot model weighs',
+        detail: i === 0 ? `riskiest ${top}% of MMR road stretches` : '',
         points: r1((score * r.importance) / impSum) }))
     : [{ key: 'cell-typical', icon: 'road', short: 'the road layout', label: 'No single road feature stands out',
         detail: `This road layout is riskier than ${Math.round(score)}% of road stretches in the region`, points: score }];
