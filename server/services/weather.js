@@ -101,6 +101,7 @@ export async function fetchWeatherForAll(locations) {
       }
     });
   } catch (err) {
+    console.error(`Weather fetch failed (${locations.length} points): ${err.cause?.code ?? ''} ${err.message}`);
     return locations.map(() => ({ error: err.message }));
   }
 }
