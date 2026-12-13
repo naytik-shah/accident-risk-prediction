@@ -1,4 +1,4 @@
-# Mumbai Region Risk Map
+# MargSuraksha
 
 Live accident and landslide risk for the **Mumbai Metropolitan Region (MMR)**,
 with a model trained on **official, located black spots** and an in-app

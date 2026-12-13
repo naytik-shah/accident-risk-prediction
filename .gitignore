@@ -35,3 +35,6 @@ Thumbs.db
 logs/
 
 server/.cache/
+
+# Local upload bundle (not part of the repo)
+Drive upload/

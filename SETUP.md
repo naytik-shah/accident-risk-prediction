@@ -1,6 +1,6 @@
 # SETUP: moving this project to a new machine (Mac)
 
-Mumbai Region (MMR) Accident & Landslide Risk Map. MERN app plus a Python/FastAPI
+MargSuraksha: Mumbai Region (MMR) accident and landslide risk. MERN app plus a Python/FastAPI
 model service. Full docs: `README.md`, `docs/PRD.md`, `docs/TRD.md` (Part B is v2/MMR),
 `docs/CLAUDE.md` (rules and index for AI agents).
 

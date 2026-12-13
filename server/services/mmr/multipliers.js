@@ -5,7 +5,7 @@
 //
 // The road multiple gives the map colour. The other four are "relative risks": how much more (or less)
 // likely a crash is right now than at an ordinary time, in dry weather, free-flowing traffic, no reports.
-// Values come from the research summary in "Claude outputs/Claude.pdf" (page 9, recommended table). Those
+// Values come from the research summary in Research Report 2 (page 9, recommended table). Those
 // studies are mostly Western; Indian studies often disagree (heavy monsoon rain can mean fewer crashes),
 // so heavy rain is capped at 2.0 and every number here is an estimate, not a measurement.
 import { INSIGHTS } from './data.js';

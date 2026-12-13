@@ -1,4 +1,4 @@
-# TRD — Technical Spec
+# TRD — MargSuraksha technical spec
 
 Read alongside `PRD.md` (scope, locations) and `CLAUDE.md` (quick index).
 
@@ -643,7 +643,7 @@ live multiple = road multiple × time × weather × traffic × reports
   "Live risk now: 2.8× an average road".
 - **time** = `hourRel × monthRel` from `insights.json` (`scoreFactors`; weekday and weekend hour curves), used as they
   are. The old `0.7 / 0.3` mix is gone.
-- **weather, traffic, reports:** relative risks from the research summary (`Claude outputs/Claude.pdf`, page 9). Default
+- **weather, traffic, reports:** relative risks from the research summary (Research Report 2, page 9). Default
   column = **all crashes** (`SEVERITY=fatal` switches to the fatal/serious column, where a jam *lowers* risk).
 
 | Condition | All crashes | Fatal/serious |

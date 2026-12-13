@@ -1,4 +1,4 @@
-# PRD — AI-Based Dynamic Accident & Landslide Risk Prediction (MMR)
+# PRD — MargSuraksha (MMR)
 
 Working document for building, not a submission deliverable. Read alongside
 `TRD.md` (technical spec) and `CLAUDE.md` (quick index + non-negotiables).

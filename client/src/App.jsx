@@ -9,7 +9,7 @@ export default function App() {
   const [region, setRegionState] = useState(initial);
 
   useEffect(() => {
-    document.title = region === 'state' ? 'Maharashtra Risk Map · Mumbai Region Risk Map' : 'Mumbai Region Risk Map';
+    document.title = region === 'state' ? 'MargSuraksha · Maharashtra' : 'MargSuraksha';
   }, [region]);
 
   const setRegion = (r) => {
