@@ -48,6 +48,12 @@ export default function AreaCard({ area: a, stats, spots, onClose, onSpot }) {
         <span className="mono">{stats?.liveMean == null ? '–' : Math.round(stats.liveMean)}</span>
       </p>
 
+      {spots.length === 0 && (
+        <p className="t2 mt-2 text-[11.5px] leading-snug">
+          No black spots here. This score comes from the road layout only{stats?.cells != null && stats.cells < 20 ? `, and from just ${stats.cells} road stretches` : ''}.
+        </p>
+      )}
+
       <div className="mt-3 grid grid-cols-2 gap-1.5">
         <Stat label="Black spots" value={spots.length} sub={`${n(deaths)} deaths`} />
         <Stat label="Police area" value={`${n(a.unitDeaths2022)} deaths`} sub={`${n(a.unitCrashes2022)} crashes`} />

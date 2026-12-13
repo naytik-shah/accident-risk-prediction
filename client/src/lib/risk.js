@@ -32,12 +32,12 @@ function level(raw, table) {
 export const BASE_BANDS = [
   { key: 'green', min: 0, color: '#30d158', label: 'Below average' },
   { key: 'yellow', min: 1, color: '#ffd60a', label: 'Above average' },
-  { key: 'orange', min: 2, color: '#ff9f0a', label: 'High' },
-  { key: 'red', min: 4, color: '#ff453a', label: 'Very high' },
+  { key: 'orange', min: 2, color: '#ff9f0a', label: 'Elevated' },
+  { key: 'red', min: 4, color: '#ff453a', label: 'High' },
 ];
 export const baseBand = (m) => (m == null ? null : [...BASE_BANDS].reverse().find((b) => m >= b.min));
 // Display only: above 4× the number is shown as a band, not a figure (the API and colours keep the real value).
-export const fmtX = (m) => (m == null ? '–' : m > 4 ? 'Very high (×4+)' : `${m.toFixed(1)}×`);
+export const fmtX = (m) => (m == null ? '–' : m > 4 ? 'High (×4+)' : `${m.toFixed(1)}×`);
 
 export const accidentLevel = (s) => level(s, ACCIDENT);
 export const landslideLevel = (s) => level(s, LANDSLIDE);

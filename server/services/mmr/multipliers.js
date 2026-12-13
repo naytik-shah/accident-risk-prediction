@@ -55,8 +55,8 @@ export const roadMultiple = (prob, rate = baseRate) => (prob == null || !(rate >
 export const BASE_BANDS = [
   { key: 'green', min: 0, color: '#30d158', label: 'Below average', text: 'safer than an average road' },
   { key: 'yellow', min: 1, color: '#ffd60a', label: 'Above average', text: 'a little riskier than an average road' },
-  { key: 'orange', min: 2, color: '#ff9f0a', label: 'High', text: 'much riskier than an average road' },
-  { key: 'red', min: 4, color: '#ff453a', label: 'Very high', text: 'far riskier than an average road' },
+  { key: 'orange', min: 2, color: '#ff9f0a', label: 'Elevated', text: 'much riskier than an average road' },
+  { key: 'red', min: 4, color: '#ff453a', label: 'High', text: 'far riskier than an average road' },
 ];
 /** Colour band of a road multiple: green < 1, yellow 1–2, orange 2–4, red ≥ 4. */
 export const baseBand = (m) => (m == null ? null : [...BASE_BANDS].reverse().find((b) => m >= b.min));

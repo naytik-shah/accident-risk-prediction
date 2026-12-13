@@ -49,7 +49,7 @@ function AreaRow({ a, st, spots, selected, onSelect }) {
       <div className="min-w-0 flex-1">
         <div className="truncate text-[13.5px] font-medium">{a.name}</div>
         <div className="t3 truncate text-[11.5px]">
-          {spots} black spot{spots === 1 ? '' : 's'} · {a.kind.split(',')[0].toLowerCase()}
+          {spots} black spot{spots === 1 ? '' : 's'} · {st?.cells ?? '–'} road stretches · {a.kind.split(',')[0].toLowerCase()}
         </div>
       </div>
       <span className="mono text-[13px] font-medium">{v == null ? '–' : Math.round(v)}</span>
@@ -180,7 +180,7 @@ export default function MmrRail({ stat, risk, mode, view, selectedSlug, onSelect
         <div className="t3 text-[10.5px] font-medium tracking-[0.12em] uppercase">MMR · {areas.length} areas</div>
         <div className="mt-1 text-[15px] leading-snug font-medium">Where the road layout is riskiest</div>
         <div className="t2 mt-1 text-[12px] leading-snug">
-          BMC wards, city corporations and the rest of each taluka, ranked by how risky the road layout is on average.
+          BMC wards, city corporations and the rest of each taluka, ranked by how risky the road layout is on average. This is the model's view of the roads, not a count of crashes: an area with few road stretches or no black spots can still rank high.
         </div>
       </div>
       <div className="line mx-2.5 mt-3 border-t" />
