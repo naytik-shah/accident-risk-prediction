@@ -30,6 +30,7 @@ app.use('/api', riskRoutes);
 // Production: serve the built React app from the same origin (no CORS, one URL).
 const dist = fileURLToPath(new URL('../client/dist', import.meta.url));
 if (existsSync(dist)) {
+  app.get('/.well-known/assetlinks.json', (req, res) => res.type('json').sendFile(`${dist}/.well-known/assetlinks.json`, { dotfiles: 'allow' }));
   app.get('/sw.js', (req, res) => res.set('Cache-Control', 'no-cache').type('js').sendFile(`${dist}/sw.js`));
   app.use(express.static(dist, { maxAge: '1h', index: false }));
   app.use((req, res, next) => (req.method === 'GET' && !req.path.startsWith('/api') ? res.sendFile(`${dist}/index.html`) : next()));

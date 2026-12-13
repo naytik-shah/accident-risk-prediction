@@ -38,3 +38,9 @@ server/.cache/
 
 # Local upload bundle (not part of the repo)
 Drive upload/
+
+# Android signing keys and Bubblewrap config (may hold passwords)
+*.keystore
+*.jks
+twa-manifest.json
+android-apk/

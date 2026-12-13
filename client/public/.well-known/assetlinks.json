@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.onrender.margsuraksha_ocbt.twa",
+      "sha256_cert_fingerprints": ["7F:E6:1C:DE:E3:BF:98:A5:91:D3:D1:2B:0D:A2:A5:AD:AC:12:B1:6D:9A:43:F0:D4:EA:25:00:3E:7A:DE:5B:2F"]
+    }
+  }
+]
