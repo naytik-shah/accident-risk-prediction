@@ -4,7 +4,7 @@
 services:
   # FastAPI model service (TRD §1): loads risk_model.pkl, exposes /predict.
   - type: web
-    name: maharashtra-risk-ml
+    name: margsuraksha-ml
     runtime: python
     plan: free
     rootDir: ml-service
@@ -14,7 +14,7 @@ services:
 
   # Express API + the built React app on one URL.
   - type: web
-    name: maharashtra-risk
+    name: margsuraksha
     runtime: node
     plan: free
     buildCommand: npm --prefix server ci && npm --prefix client ci --include=dev && npm --prefix client run build
@@ -27,7 +27,7 @@ services:
         sync: false
       - key: TOMTOM_API_KEY
         sync: false
-      - key: ML_SERVICE_URL # public URL of maharashtra-risk-ml, e.g. https://maharashtra-risk-ml.onrender.com
+      - key: ML_SERVICE_URL # public URL of margsuraksha-ml, e.g. https://margsuraksha-ml.onrender.com
         sync: false
       - key: JWT_SECRET # v3: long random string that signs login sessions
         generateValue: true
