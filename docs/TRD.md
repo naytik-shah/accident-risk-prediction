@@ -197,6 +197,10 @@ The only v2 change to the statewide view (`PRD.md` §9).
   Mumbai–Pune–Kolhapur, i.e. the old highway), NH66 (Mumbai–Goa) and
   Mumbai–Nashik–Dhule–Nagpur = NH160 (Thane–Kasara–Nashik) + NH60
   (Nashik–Malegaon–Dhule) + NH53 (Dhule–Nagpur).
+- **Holes (v3.2):** some OSM stretches carry no NH ref, so the routes had holes (up to 10 km on NH160 near
+  Shahapur). `fill_highway_gaps.py` pairs loose line ends and adds the OSRM driving route between them (58 pieces,
+  listed in `meta.gapFills`); ends that would need a U-turn or a long detour are left. On the map, every piece of a
+  route takes the colour of its nearest ~10 km segment, so no part is drawn grey.
 - **Segments:** cut every ~10 km (**368** in all). Each segment takes the
   weather of the nearest weather-grid point (§4a, cached, so **no extra
   Open-Meteo calls**) and the same statewide composite as the grid. The road

@@ -271,14 +271,59 @@ const Highways = memo(function Highways({ data, dark, onPick }) {
     data.segments.forEach((sg) => (byRoute[sg.route] ??= []).push(sg.id));
     return Object.fromEntries(Object.entries(byRoute).map(([r, ids]) => [ids[Math.floor(ids.length / 2)], r]));
   }, [data.segments]);
+  // About 3–6% of each route had no ~10 km stretch on top of it (short pieces, slip roads, the second
+  // carriageway), so zooming in showed grey gaps. Every piece of the route line now takes the colour of the
+  // nearest stretch on the same route, and tapping it opens that stretch.
+  const pieces = useMemo(() => {
+    const byRoute = {};
+    data.segments.forEach((s) => (byRoute[s.route] ??= []).push(s));
+    const out = [];
+    data.features.forEach((f) => {
+      const segs = byRoute[f.properties.id] ?? [];
+      if (!segs.length) return;
+      const g = f.geometry;
+      const lines = g.type === 'MultiLineString' ? g.coordinates : [g.coordinates];
+      const near = (lng, lat) => {
+        let best = segs[0];
+        let bd = Infinity;
+        for (const s of segs) {
+          const d = (s.lat - lat) ** 2 + ((s.lng - lng) * 0.95) ** 2;
+          if (d < bd) [bd, best] = [d, s];
+        }
+        return best;
+      };
+      lines.forEach((l, li) => {
+        let cur = null;
+        for (let i = 1; i < l.length; i++) {
+          const s = near((l[i - 1][0] + l[i][0]) / 2, (l[i - 1][1] + l[i][1]) / 2);
+          if (!cur || cur.seg !== s) {
+            cur = { key: `${f.properties.id}-${li}-${i}`, seg: s, pts: [[l[i - 1][1], l[i - 1][0]]] };
+            out.push(cur);
+          }
+          cur.pts.push([l[i][1], l[i][0]]);
+        }
+      });
+    });
+    return out;
+  }, [data.features, data.segments]);
+  const colorOf = (s) => {
+    const sc = data.scores?.[s.id]?.score ?? null;
+    return sc == null ? base : levelFor(sc, 'accident').color;
+  };
   return (
     <>
-      {data.features.map((f) => (
-        <GeoJSON key={f.properties.id} data={f} style={{ color: base, weight: 2, opacity: 0.7 }} interactive={false} />
+      {pieces.map((p) => (
+        <Polyline
+          key={p.key}
+          positions={p.pts}
+          pathOptions={{ color: colorOf(p.seg), weight: p.seg.route === 'samruddhi' ? 8 : 5, opacity: 0.92, lineCap: 'round' }}
+          bubblingMouseEvents={false}
+          eventHandlers={{ click: (e) => onPick({ kind: 'segment', data: p.seg, latlng: e.latlng }) }}
+        />
       ))}
       {data.segments.map((s) => {
         const sc = data.scores?.[s.id]?.score ?? null;
-        const color = sc == null ? base : levelFor(sc, 'accident').color;
+        const color = colorOf(s);
         return (
           <Polyline
             key={s.id}
@@ -432,7 +477,9 @@ export default function RiskMap({
     if (points.length < 3) return null;
     // Map view: calm areas fade out so only hotspots tint the map.
     // Heatmap view: the full continuous surface.
-    const alphaFor = heatOnly ? (v) => Math.min(1, 0.4 + (v / 70) * 0.6) : (v) => Math.min(1, Math.max(0.05, (v - 20) / 40));
+    // Calm areas keep a light, visible green (it used to fade to almost clear, so the green seemed to vanish when
+    // zooming into a calm place such as Mumbai); riskier areas get stronger.
+    const alphaFor = heatOnly ? (v) => Math.min(1, 0.4 + (v / 70) * 0.6) : (v) => Math.min(1, Math.max(0.3, (v - 10) / 40));
     return renderSurface({ points, rings, alphaFor });
   }, [rings, grid, items, mode, heatOnly, live]);
 
