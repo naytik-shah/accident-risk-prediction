@@ -36,7 +36,8 @@ export const BASE_BANDS = [
   { key: 'red', min: 4, color: '#ff453a', label: 'Very high' },
 ];
 export const baseBand = (m) => (m == null ? null : [...BASE_BANDS].reverse().find((b) => m >= b.min));
-export const fmtX = (m) => (m == null ? '–' : `${m >= 10 ? Math.round(m) : m.toFixed(1)}×`);
+// Display only: above 4× the number is shown as a band, not a figure (the API and colours keep the real value).
+export const fmtX = (m) => (m == null ? '–' : m > 4 ? 'Very high (×4+)' : `${m.toFixed(1)}×`);
 
 export const accidentLevel = (s) => level(s, ACCIDENT);
 export const landslideLevel = (s) => level(s, LANDSLIDE);

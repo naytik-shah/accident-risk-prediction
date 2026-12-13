@@ -14,7 +14,7 @@ export const LEGEND_ROWS = {
   trip: { swatch: <span className="inline-block h-[9px] w-[9px] rounded-full bg-[var(--accent)]" />, what: 'Car sharing its trip', source: 'App users who chose to share', age: 'last 15 minutes' },
 };
 
-const BAND_TICKS = ['below 1×', '1–2×', '2–4×', '4×+'];
+const BAND_TICKS = ['below 1×', '1–2×', '2–4×', 'Very high (×4+)'];
 
 export default function Legend({ mode, large, className = '', scope, rows = [], multiple = false, liveLayer = false, onLiveLayer = null }) {
   const bands = multiple && mode === 'accident';
